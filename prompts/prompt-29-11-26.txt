@@ -6,3 +6,5 @@
 1) Remove the apply keyboard settings in the menu of the keyboard. Rename the "Done" button to "Apply" and it performs the same action the removed button did.
 2) Add a Close button that closes the dialog. Note that closing the dialog should bring the settings to the state when the dialog was first opened. That is all the changes that happened in it should be reverted.
 3) The cog wheel for Keyboard settings is kinda goofy.
+
+29-11-26:12-23-31 Make the cog rendering in views/appView.ts a separate method.

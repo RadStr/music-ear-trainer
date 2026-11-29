@@ -587,30 +587,10 @@ function createAudioSourceControls(): AudioSourceControlsView {
 }
 
 /**
- * Creates the keyboard settings form and exposes its interactive controls.
- * @returns The form and controls used by the application controller.
+ * Creates the decorative gear icon used by the keyboard settings button.
+ * @returns An aria-hidden SVG gear icon.
  */
-function createKeyboardControls(): KeyboardControlsView {
-  const form: HTMLFormElement = document.createElement("form");
-  form.id = "keyboard-settings-form";
-  form.className = "app-controls";
-  const keyCountControl: KeyboardSizeControlView = createKeyboardSizeControl();
-  const audioSourceControls: AudioSourceControlsView = createAudioSourceControls();
-  const chordSettings: ChordSettingsView = createChordSettings();
-  form.append(
-    keyCountControl.element,
-    audioSourceControls.sourceLabel,
-    audioSourceControls.metaAudioMenu.element,
-    audioSourceControls.customSourceButton,
-    audioSourceControls.customSamplePanel.element,
-    chordSettings.button,
-    chordSettings.modeOutput,
-  );
-  const settingsButton: HTMLButtonElement = document.createElement("button");
-  settingsButton.type = "button";
-  settingsButton.className = "btn btn-outline-secondary keyboard-settings-button";
-  settingsButton.setAttribute("aria-haspopup", "dialog");
-  settingsButton.setAttribute("aria-controls", "keyboard-settings-dialog");
+function createKeyboardSettingsIcon(): SVGSVGElement {
   const settingsIcon: SVGSVGElement = document.createElementNS(
     "http://www.w3.org/2000/svg",
     "svg",
@@ -655,6 +635,35 @@ function createKeyboardControls(): KeyboardControlsView {
   gearCenter.setAttribute("stroke", "currentColor");
   gearCenter.setAttribute("stroke-width", "1.5");
   settingsIcon.append(gearPath, gearCenter);
+  return settingsIcon;
+}
+
+/**
+ * Creates the keyboard settings form and exposes its interactive controls.
+ * @returns The form and controls used by the application controller.
+ */
+function createKeyboardControls(): KeyboardControlsView {
+  const form: HTMLFormElement = document.createElement("form");
+  form.id = "keyboard-settings-form";
+  form.className = "app-controls";
+  const keyCountControl: KeyboardSizeControlView = createKeyboardSizeControl();
+  const audioSourceControls: AudioSourceControlsView = createAudioSourceControls();
+  const chordSettings: ChordSettingsView = createChordSettings();
+  form.append(
+    keyCountControl.element,
+    audioSourceControls.sourceLabel,
+    audioSourceControls.metaAudioMenu.element,
+    audioSourceControls.customSourceButton,
+    audioSourceControls.customSamplePanel.element,
+    chordSettings.button,
+    chordSettings.modeOutput,
+  );
+  const settingsButton: HTMLButtonElement = document.createElement("button");
+  settingsButton.type = "button";
+  settingsButton.className = "btn btn-outline-secondary keyboard-settings-button";
+  settingsButton.setAttribute("aria-haspopup", "dialog");
+  settingsButton.setAttribute("aria-controls", "keyboard-settings-dialog");
+  const settingsIcon: SVGSVGElement = createKeyboardSettingsIcon();
   settingsButton.append(settingsIcon, document.createTextNode(localize("Keyboard settings")));
 
   const settingsDialog: HTMLDialogElement = document.createElement("dialog");
