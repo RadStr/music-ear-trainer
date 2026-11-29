@@ -62,6 +62,11 @@ export function createPitchIdentificationView(
     .pitch-game-settings h1 {
       margin-top: 0.75rem;
     }
+    .pitch-game-navigation {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
     .pitch-game-mode-menu {
       display: grid;
       gap: 1rem;
@@ -96,7 +101,7 @@ export function createPitchIdentificationView(
     .pitch-game-panel[hidden],
     .pitch-game-answer-options[hidden],
     .pitch-game-keyboard[hidden],
-    .pitch-game-settings > button[hidden] {
+    .pitch-game-navigation button[hidden] {
       display: none;
     }
     .pitch-game-controls {
@@ -308,6 +313,9 @@ export function createPitchIdentificationView(
   startNewGameButton.className = "btn btn-outline-secondary";
   startNewGameButton.textContent = "Start a new game";
   startNewGameButton.hidden = true;
+  const navigation: HTMLDivElement = document.createElement("div");
+  navigation.className = "pitch-game-navigation";
+  navigation.append(backButton, startNewGameButton);
   const settingsStatus: HTMLOutputElement = document.createElement("output");
   settingsStatus.className = "pitch-game-status";
   settingsStatus.setAttribute("aria-live", "polite");
@@ -413,12 +421,11 @@ export function createPitchIdentificationView(
 
   setKeyboardAnswerMode(kind === "chords", "Your notes");
   settingsPanel.append(
-    backButton,
+    navigation,
     heading,
     instructionParagraph,
     modeMenu,
     form,
-    startNewGameButton,
   );
   gamePanel.append(
     actions,

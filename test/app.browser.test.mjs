@@ -476,6 +476,15 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
     await page.getByRole("button", { name: "Back to keyboard" }).click();
     await page.getByRole("button", { name: "Chord and notes game" }).click();
     const pitchGame = page.locator(".pitch-game-view--chords");
+    const pitchNavigation = pitchGame.locator(".pitch-game-navigation");
+    assert.deepEqual(await pitchNavigation.locator("button").allTextContents(), [
+      "Back to keyboard",
+      "Start a new game",
+    ]);
+    assert.equal(
+      await pitchNavigation.evaluate((element) => getComputedStyle(element).display),
+      "flex",
+    );
     assert.equal(await pitchGame.locator(".pitch-game-mode-card").count(), 3);
     assert.equal(await pitchGame.locator(".pitch-game-controls").isVisible(), false);
     assert.equal(await pitchGame.locator(".pitch-game-panel").isVisible(), false);
@@ -538,6 +547,10 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
     await page.getByRole("button", { name: "Back to keyboard" }).click();
     await page.getByRole("button", { name: "Scale guessing game" }).click();
     const scaleGame = page.locator(".pitch-game-view--scales");
+    assert.deepEqual(
+      await scaleGame.locator(".pitch-game-navigation button").allTextContents(),
+      ["Back to keyboard", "Start a new game"],
+    );
     assert.equal(await scaleGame.locator(".pitch-game-mode-card").count(), 2);
     await scaleGame.getByRole("button", { name: "Identify a scale" }).click();
     assert.equal(await scaleGame.locator(".pitch-game-controls").isVisible(), true);
