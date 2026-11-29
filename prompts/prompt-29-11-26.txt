@@ -1,0 +1,1 @@
+29-11-26:11-46-37 For the chord and scale guessing games. On open the user is presented with big squares, one for each game mode. Only after the user chooses one the other settings are shown. Also once the game is running remove the "Chevron" and replace it with a "Start a new game" button. When clicked it, it will bring back user to the n square menu.

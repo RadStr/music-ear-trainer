@@ -475,16 +475,26 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
 
     await page.getByRole("button", { name: "Back to keyboard" }).click();
     await page.getByRole("button", { name: "Chord and notes game" }).click();
+    const pitchGame = page.locator(".pitch-game-view--chords");
+    assert.equal(await pitchGame.locator(".pitch-game-mode-card").count(), 3);
+    assert.equal(await pitchGame.locator(".pitch-game-controls").isVisible(), false);
+    assert.equal(await pitchGame.locator(".pitch-game-panel").isVisible(), false);
+    await pitchGame.getByRole("button", { name: "Identify 3 random notes" }).click();
+    assert.equal(await pitchGame.locator(".pitch-game-controls").isVisible(), true);
     await page.evaluate(() => {
       Math.random = () => 0.999999;
     });
     await page.getByRole("button", { name: "Start new game" }).click();
+    assert.equal(
+      await pitchGame.getByRole("button", { name: "Start a new game" }).isVisible(),
+      true,
+    );
+    assert.equal(await pitchGame.locator(".pitch-game-settings-toggle").count(), 0);
     const pitchFinishButton = page.getByRole("button", { name: "Finish guess" });
     assert.equal(
       await pitchFinishButton.evaluate((button) => getComputedStyle(button).color),
       "rgb(47, 109, 67)",
     );
-    const pitchGame = page.locator(".pitch-game-view--chords");
     for (const note of ["C4", "D4", "E4"]) {
       await pitchGame.getByRole("button", { name: note, exact: true }).click();
     }
@@ -520,7 +530,18 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
         },
       ],
     );
+    await pitchGame.getByRole("button", { name: "Start a new game" }).click();
+    assert.equal(await pitchGame.locator(".pitch-game-mode-card").count(), 3);
+    assert.equal(await pitchGame.locator(".pitch-game-controls").isVisible(), false);
+    assert.equal(await pitchGame.locator(".pitch-game-panel").isVisible(), false);
+    assert.equal(await pitchGame.locator(".pitch-game-guess").textContent(), "");
     await page.getByRole("button", { name: "Back to keyboard" }).click();
+    await page.getByRole("button", { name: "Scale guessing game" }).click();
+    const scaleGame = page.locator(".pitch-game-view--scales");
+    assert.equal(await scaleGame.locator(".pitch-game-mode-card").count(), 2);
+    await scaleGame.getByRole("button", { name: "Identify a scale" }).click();
+    assert.equal(await scaleGame.locator(".pitch-game-controls").isVisible(), true);
+    await scaleGame.getByRole("button", { name: "Back to keyboard" }).click();
 
     const c4Key = keyboard.getByRole("button", { name: "C4", exact: true });
     await c4Key.hover();

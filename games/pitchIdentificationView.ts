@@ -6,7 +6,10 @@ export type PitchGameKind = "chords" | "scales";
 export interface PitchIdentificationView {
   readonly element: HTMLElement;
   readonly backButton: HTMLButtonElement;
-  readonly settingsToggleButton: HTMLButtonElement;
+  readonly backToModesButton: HTMLButtonElement;
+  readonly startNewGameButton: HTMLButtonElement;
+  readonly modeMenu: HTMLElement;
+  readonly modeButtons: readonly { readonly mode: string; readonly button: HTMLButtonElement }[];
   readonly form: HTMLFormElement;
   readonly modeInputs: readonly HTMLInputElement[];
   readonly failureLimitInput: HTMLInputElement;
@@ -29,7 +32,6 @@ export interface PitchIdentificationView {
   readonly status: HTMLOutputElement;
   readonly selectedPatternIds: () => string[];
   readonly renderAnswerOptions: (patterns: readonly PitchPattern[]) => void;
-  readonly setSettingsExpanded: (expanded: boolean) => void;
   readonly setKeyboardAnswerMode: (enabled: boolean, headingText: string) => void;
 }
 
@@ -60,26 +62,49 @@ export function createPitchIdentificationView(
     .pitch-game-settings h1 {
       margin-top: 0.75rem;
     }
+    .pitch-game-mode-menu {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+      margin-top: 1.5rem;
+    }
+    .pitch-game-mode-card {
+      align-items: center;
+      aspect-ratio: 1;
+      background: linear-gradient(145deg, #fff, #f8f7ff);
+      border: 1px solid #dfe1ea;
+      border-radius: 1rem;
+      color: #393a54;
+      display: flex;
+      font-size: clamp(1.1rem, 2vw, 1.5rem);
+      font-weight: 700;
+      justify-content: center;
+      min-height: 12rem;
+      padding: 1.5rem;
+      text-align: center;
+      transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+    }
+    .pitch-game-mode-card:hover {
+      background: #f0eeff;
+      border-color: #aaa4e3;
+      box-shadow: 0 8px 20px #46408e1a;
+      color: #5146aa;
+      transform: translateY(-2px);
+    }
+    .pitch-game-mode-menu[hidden],
+    .pitch-game-controls[hidden],
+    .pitch-game-panel[hidden],
+    .pitch-game-answer-options[hidden],
+    .pitch-game-keyboard[hidden],
+    .pitch-game-settings > button[hidden] {
+      display: none;
+    }
     .pitch-game-controls {
       align-items: end;
       display: flex;
       flex-wrap: wrap;
       gap: 0.75rem;
       margin: 1.5rem 0 0.5rem;
-    }
-    .pitch-game-controls[hidden],
-    .pitch-game-settings-toggle[hidden],
-    .pitch-game-panel[hidden],
-    .pitch-game-answer-options[hidden],
-    .pitch-game-keyboard[hidden] {
-      display: none;
-    }
-    .pitch-game-settings-toggle {
-      cursor: pointer;
-      padding: 0.35rem 0.75rem;
-    }
-    .pitch-game-settings-toggle svg {
-      display: block;
     }
     .pitch-game-settings fieldset,
     .pitch-game-answer-options {
@@ -174,19 +199,21 @@ export function createPitchIdentificationView(
   const instructionParagraph: HTMLParagraphElement = document.createElement("p");
   instructionParagraph.textContent = instructions;
 
-  const settingsToggleButton: HTMLButtonElement = document.createElement("button");
-  settingsToggleButton.type = "button";
-  settingsToggleButton.className = "btn btn-outline-secondary pitch-game-settings-toggle";
-  settingsToggleButton.setAttribute("aria-controls", `${kind}-game-controls`);
-  settingsToggleButton.hidden = true;
+  const modeMenu: HTMLElement = document.createElement("div");
+  modeMenu.className = "pitch-game-mode-menu";
+  modeMenu.setAttribute("role", "group");
+  modeMenu.setAttribute("aria-label", "Game mode");
 
   const form: HTMLFormElement = document.createElement("form");
   form.id = `${kind}-game-controls`;
   form.className = "pitch-game-controls";
+  form.hidden = true;
 
   const modeInputs: HTMLInputElement[] = [];
+  const modeButtons: { mode: string; button: HTMLButtonElement }[] = [];
   const modeFieldset: HTMLFieldSetElement = document.createElement("fieldset");
   modeFieldset.className = "pitch-game-mode";
+  modeFieldset.hidden = true;
   const modeLegend: HTMLLegendElement = document.createElement("legend");
   modeLegend.textContent = "Game mode";
   modeFieldset.append(modeLegend);
@@ -213,6 +240,13 @@ export function createPitchIdentificationView(
     modeInputs.push(input);
     label.append(input, document.createTextNode(labelText));
     modeFieldset.append(label);
+
+    const modeButton: HTMLButtonElement = document.createElement("button");
+    modeButton.type = "button";
+    modeButton.className = "pitch-game-mode-card";
+    modeButton.textContent = labelText;
+    modeMenu.append(modeButton);
+    modeButtons.push({ mode: value, button: modeButton });
   }
   form.append(modeFieldset);
 
@@ -265,10 +299,26 @@ export function createPitchIdentificationView(
   startButton.type = "submit";
   startButton.className = "btn btn-primary";
   startButton.textContent = "Start new game";
+  const backToModesButton: HTMLButtonElement = document.createElement("button");
+  backToModesButton.type = "button";
+  backToModesButton.className = "btn btn-outline-secondary";
+  backToModesButton.textContent = "Back to game modes";
+  const startNewGameButton: HTMLButtonElement = document.createElement("button");
+  startNewGameButton.type = "button";
+  startNewGameButton.className = "btn btn-outline-secondary";
+  startNewGameButton.textContent = "Start a new game";
+  startNewGameButton.hidden = true;
   const settingsStatus: HTMLOutputElement = document.createElement("output");
   settingsStatus.className = "pitch-game-status";
   settingsStatus.setAttribute("aria-live", "polite");
-  form.append(failureLimitLabel, hintLimitLabel, patternOptions, startButton, settingsStatus);
+  form.append(
+    failureLimitLabel,
+    hintLimitLabel,
+    patternOptions,
+    backToModesButton,
+    startButton,
+    settingsStatus,
+  );
 
   const replayButton: HTMLButtonElement = document.createElement("button");
   replayButton.type = "button";
@@ -330,32 +380,6 @@ export function createPitchIdentificationView(
   details.className = "pitch-game-details";
   details.setAttribute("aria-live", "polite");
 
-  const setSettingsExpanded = (expanded: boolean): void => {
-    form.hidden = !expanded;
-    settingsToggleButton.setAttribute("aria-expanded", String(expanded));
-    settingsToggleButton.setAttribute("aria-label", expanded ? "Hide settings" : "Show settings");
-    const chevron: string = expanded ? "M 6 14 L 12 8 L 18 14" : "M 6 10 L 12 16 L 18 10";
-    const icon: SVGSVGElement = document.createElementNS(
-      "http://www.w3.org/2000/svg",
-      "svg",
-    );
-    icon.setAttribute("viewBox", "0 0 24 24");
-    icon.setAttribute("width", "24");
-    icon.setAttribute("height", "24");
-    icon.setAttribute("aria-hidden", "true");
-    const path: SVGPathElement = document.createElementNS(
-      "http://www.w3.org/2000/svg",
-      "path",
-    );
-    path.setAttribute("d", chevron);
-    path.setAttribute("fill", "none");
-    path.setAttribute("stroke", "currentColor");
-    path.setAttribute("stroke-width", "2");
-    path.setAttribute("stroke-linecap", "round");
-    path.setAttribute("stroke-linejoin", "round");
-    icon.append(path);
-    settingsToggleButton.replaceChildren(icon);
-  };
   const setKeyboardAnswerMode = (enabled: boolean, headingText: string): void => {
     keyboardContainer.hidden = !enabled;
     guessHeading.hidden = !enabled;
@@ -387,9 +411,15 @@ export function createPitchIdentificationView(
     answerOptions.replaceChildren(legend, ...labels);
   };
 
-  setSettingsExpanded(true);
   setKeyboardAnswerMode(kind === "chords", "Your notes");
-  settingsPanel.append(backButton, heading, instructionParagraph, settingsToggleButton, form);
+  settingsPanel.append(
+    backButton,
+    heading,
+    instructionParagraph,
+    modeMenu,
+    form,
+    startNewGameButton,
+  );
   gamePanel.append(
     actions,
     keyboardContainer,
@@ -406,7 +436,10 @@ export function createPitchIdentificationView(
   return {
     element,
     backButton,
-    settingsToggleButton,
+    backToModesButton,
+    startNewGameButton,
+    modeMenu,
+    modeButtons,
     form,
     modeInputs,
     failureLimitInput,
@@ -429,7 +462,6 @@ export function createPitchIdentificationView(
     status,
     selectedPatternIds,
     renderAnswerOptions,
-    setSettingsExpanded,
     setKeyboardAnswerMode,
   };
 }

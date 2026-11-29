@@ -68,29 +68,42 @@ export class PitchIdentificationController {
       event.preventDefault();
       this.startGame();
     });
-    this.view.settingsToggleButton.addEventListener("click", (): void => {
-      this.view.setSettingsExpanded(this.view.form.hidden);
-    });
-    for (const modeInput of this.view.modeInputs) {
-      modeInput.addEventListener("change", (): void => {
-        if (this.gameActive) {
-          return;
+    for (const { mode, button } of this.view.modeButtons) {
+      button.addEventListener("click", (): void => {
+        const selectedInput: HTMLInputElement | undefined = this.view.modeInputs.find(
+          (input: HTMLInputElement): boolean => input.value === mode,
+        );
+        if (!selectedInput) {
+          throw new Error(`Unsupported pitch game mode: ${mode}`);
         }
-        const selected: boolean = modeInput.checked;
-        const isKeyboardMode: boolean =
-          selected && modeInput.value !== "identify-pattern";
+        selectedInput.checked = true;
+        this.view.modeMenu.hidden = true;
+        this.view.form.hidden = false;
+        this.view.backToModesButton.hidden = false;
+        this.view.settingsStatus.textContent = "";
         const headingText: string =
-          modeInput.value === "random-notes"
+          mode === "random-notes"
             ? "Your notes"
             : this.kind === "scales"
               ? "Your scale (in order)"
               : "Your chord (any order)";
         this.view.setKeyboardAnswerMode(
-          isKeyboardMode,
+          mode !== "identify-pattern",
           headingText,
         );
       });
     }
+    this.view.backToModesButton.addEventListener("click", (): void => {
+      this.view.settingsStatus.textContent = "";
+      this.view.failureLimitInput.setCustomValidity("");
+      this.view.hintLimitInput.setCustomValidity("");
+      this.view.form.hidden = true;
+      this.view.backToModesButton.hidden = true;
+      this.view.modeMenu.hidden = false;
+    });
+    this.view.startNewGameButton.addEventListener("click", (): void => {
+      this.resetGame();
+    });
     this.view.replayButton.addEventListener("click", (): void => this.playTarget());
     this.view.hintButton.addEventListener("click", (): void => this.useHint());
     this.view.playGuessButton.addEventListener("click", (): void => this.playGuessNotes());
@@ -133,10 +146,14 @@ export class PitchIdentificationController {
     this.failureLimit = this.view.failureLimitInput.valueAsNumber || 3;
     this.hintsAllowed = this.view.hintLimitInput.valueAsNumber || 0;
     this.view.gamePanel.hidden = true;
-    this.view.settingsToggleButton.hidden = true;
-    this.view.setSettingsExpanded(true);
+    this.view.modeMenu.hidden = false;
+    this.view.form.hidden = true;
+    this.view.backToModesButton.hidden = true;
+    this.view.startNewGameButton.hidden = true;
     this.view.status.textContent = "";
     this.view.settingsStatus.textContent = "";
+    this.view.failureLimitInput.setCustomValidity("");
+    this.view.hintLimitInput.setCustomValidity("");
     this.view.replayButton.hidden = false;
     this.view.replayButton.disabled = true;
     this.view.hintButton.disabled = true;
@@ -243,8 +260,10 @@ export class PitchIdentificationController {
     this.gameActive = true;
     this.guess = [];
     this.submitted = false;
-    this.view.settingsToggleButton.hidden = false;
-    this.view.setSettingsExpanded(false);
+    this.view.modeMenu.hidden = true;
+    this.view.form.hidden = true;
+    this.view.backToModesButton.hidden = true;
+    this.view.startNewGameButton.hidden = false;
     this.view.gamePanel.hidden = false;
     this.view.renderAnswerOptions(availablePatterns);
     const keyboardAnswerMode: boolean = this.gameMode !== "identify-pattern";
@@ -634,10 +653,9 @@ export class PitchIdentificationController {
   }
 
   private showSettingsForValidation(): void {
-    if (this.view.form.hidden) {
-      this.view.settingsToggleButton.hidden = false;
-      this.view.setSettingsExpanded(true);
-    }
+    this.view.modeMenu.hidden = true;
+    this.view.form.hidden = false;
+    this.view.backToModesButton.hidden = false;
   }
 
   private setKeyboardDisabled(disabled: boolean): void {
