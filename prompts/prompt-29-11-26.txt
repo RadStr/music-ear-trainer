@@ -1,3 +1,8 @@
 29-11-26:11-46-37 For the chord and scale guessing games. On open the user is presented with big squares, one for each game mode. Only after the user chooses one the other settings are shown. Also once the game is running remove the "Chevron" and replace it with a "Start a new game" button. When clicked it, it will bring back user to the n square menu.
 
 29-11-26:11-58-29 Put a start a new game next to the back to keyboard button. For both the scale and chord guessing games.
+
+29-11-26:12-04-29 Two things before I run out of tokens:
+1) Remove the apply keyboard settings in the menu of the keyboard. Rename the "Done" button to "Apply" and it performs the same action the removed button did.
+2) Add a Close button that closes the dialog. Note that closing the dialog should bring the settings to the state when the dialog was first opened. That is all the changes that happened in it should be reverted.
+3) The cog wheel for Keyboard settings is kinda goofy.

@@ -20,6 +20,13 @@ export class CustomAudioController {
   }
 
   /**
+   * Removes the currently configured custom sample source.
+   */
+  clearDirectoryUrl(): void {
+    this.source = undefined;
+  }
+
+  /**
    * Resolves a custom sample play method for a MIDI note.
    * @param midiNote The MIDI note to play.
    * @param context The audio context used to decode the sample.

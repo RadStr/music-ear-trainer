@@ -14,6 +14,8 @@ export const english = {
   cycles: "cycles",
   Volume: "Volume",
   "Visualization settings": "Visualization settings",
+  Apply: "Apply",
+  Close: "Close",
   "Audio wave": "Audio wave",
   "Played keys": "Played keys",
   "Sine intersection": "Sine intersection",
@@ -39,7 +41,6 @@ export const english = {
   "Use sample directory": "Use sample directory",
   Waveform: "Waveform",
   "Custom samples…": "Custom samples…",
-  "Apply keyboard settings": "Apply keyboard settings",
   "Keyboard settings": "Keyboard settings",
   "Hold a piano key with the mouse or use A, W, S, E, D, F, T, G, Y, H, U, J, K to play C3 through C4. Press X/C to lower/raise the octave. Notes stop on release unless the release envelope is increased.":
     "Hold a piano key with the mouse or use A, W, S, E, D, F, T, G, Y, H, U, J, K to play C3 through C4. Press X/C to lower/raise the octave. Notes stop on release unless the release envelope is increased.",

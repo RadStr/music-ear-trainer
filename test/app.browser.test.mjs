@@ -112,6 +112,21 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
       await keyboardSettingsDialog.getByRole("button", { name: "Play chords" }).isVisible(),
       true,
     );
+    const originalKeyCount = await keyboardSettingsDialog.locator("#key-count").inputValue();
+    const originalSource = await keyboardSettingsDialog.locator("#sound-source").inputValue();
+    await keyboardSettingsDialog.locator("#key-count").fill("49");
+    await keyboardSettingsDialog.locator("#sound-source").selectOption("square");
+    assert.equal(await keyboardSettingsDialog.locator("#sound-source").inputValue(), "square");
+    await keyboardSettingsDialog.getByRole("button", { name: "Close" }).click();
+    assert.equal(await keyboardSettingsDialog.isVisible(), false);
+    assert.equal(await page.locator("#key-count").inputValue(), originalKeyCount);
+    assert.equal(await page.locator("#sound-source").inputValue(), originalSource);
+    const restoredKeyboardSettings = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("radstr-learning-by-ear.settings")).keyboard,
+    );
+    assert.equal(restoredKeyboardSettings.keyCount, Number(originalKeyCount));
+    assert.equal(restoredKeyboardSettings.audioSource, originalSource);
+    await keyboardSettingsButton.click();
     await keyboardSettingsDialog.getByRole("heading", { name: "Keyboard settings" }).click();
     assert.equal(await keyboardSettingsDialog.isVisible(), true);
     await page.mouse.click(0, 0);
@@ -260,7 +275,7 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
 
     await page.locator("#key-count").blur();
     await keyboardSettingsDialog
-      .getByRole("button", { name: "Apply keyboard settings" })
+      .getByRole("button", { name: "Apply" })
       .click();
     assert.equal(await keyboardSettingsDialog.isVisible(), false);
     await page.keyboard.down("a");
@@ -335,7 +350,7 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
     await chordSelect.selectOption("c-major");
     await chordDialog.getByRole("button", { name: "Done" }).click();
     assert.equal(await chordDialog.isVisible(), false);
-    await keyboardSettingsDialog.getByRole("button", { name: "Done" }).click();
+    await keyboardSettingsDialog.getByRole("button", { name: "Apply" }).click();
     const stoppedBeforeChord = await page.evaluate(
       () => window.__stoppedOscillators.length,
     );
@@ -397,7 +412,7 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
     await chordButton.click();
     await chordSelect.selectOption("single-note");
     await chordDialog.getByRole("button", { name: "Done" }).click();
-    await keyboardSettingsDialog.getByRole("button", { name: "Done" }).click();
+    await keyboardSettingsDialog.getByRole("button", { name: "Apply" }).click();
     const scheduledBeforeSingleNote = await page.evaluate(
       () => window.__scheduledOscillators.length,
     );
@@ -600,7 +615,7 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
     await savedChordDialog.getByRole("button", { name: "Done" }).click();
     await page.locator("#key-count").fill("36");
     await page.locator("#app-volume").fill("55");
-    await page.getByRole("button", { name: "Apply keyboard settings" }).click();
+    await page.getByRole("button", { name: "Apply" }).click();
 
     await page.reload();
     assert.equal(await page.locator("#audio-wave-panel").isVisible(), false);
@@ -616,7 +631,7 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
     assert.equal(await page.locator("#key-count").inputValue(), "36");
     assert.equal(await page.locator("#app-volume").inputValue(), "55");
     await page.getByRole("dialog", { name: "Keyboard settings" })
-      .getByRole("button", { name: "Done" })
+      .getByRole("button", { name: "Close" })
       .click();
     await page.getByRole("button", { name: "Edit envelope" }).click();
     assert.equal(await page.locator("#envelope-attack").inputValue(), "0.42");

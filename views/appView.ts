@@ -14,6 +14,7 @@ export interface AppView {
   readonly volumeOutput: HTMLOutputElement;
   readonly visualizationSettingsButton: HTMLButtonElement;
   readonly visualizationDialog: HTMLDialogElement;
+  readonly keyboardSettingsButton: HTMLButtonElement;
   readonly keyboardSettingsDialog: HTMLDialogElement;
   readonly audioWaveCheckbox: HTMLInputElement;
   readonly playedKeysCheckbox: HTMLInputElement;
@@ -591,14 +592,11 @@ function createAudioSourceControls(): AudioSourceControlsView {
  */
 function createKeyboardControls(): KeyboardControlsView {
   const form: HTMLFormElement = document.createElement("form");
+  form.id = "keyboard-settings-form";
   form.className = "app-controls";
   const keyCountControl: KeyboardSizeControlView = createKeyboardSizeControl();
   const audioSourceControls: AudioSourceControlsView = createAudioSourceControls();
   const chordSettings: ChordSettingsView = createChordSettings();
-  const updateButton: HTMLButtonElement = document.createElement("button");
-  updateButton.type = "submit";
-  updateButton.className = "btn btn-primary";
-  updateButton.textContent = "Apply keyboard settings";
   form.append(
     keyCountControl.element,
     audioSourceControls.sourceLabel,
@@ -607,7 +605,6 @@ function createKeyboardControls(): KeyboardControlsView {
     audioSourceControls.customSamplePanel.element,
     chordSettings.button,
     chordSettings.modeOutput,
-    updateButton,
   );
   const settingsButton: HTMLButtonElement = document.createElement("button");
   settingsButton.type = "button";
@@ -621,30 +618,44 @@ function createKeyboardControls(): KeyboardControlsView {
   settingsIcon.classList.add("keyboard-settings-icon");
   settingsIcon.setAttribute("viewBox", "0 0 24 24");
   settingsIcon.setAttribute("aria-hidden", "true");
-  const gearPath: SVGPathElement = document.createElementNS(
+  for (let tooth: number = 0; tooth < 8; tooth += 1) {
+    const gearTooth: SVGRectElement = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "rect",
+    );
+    gearTooth.setAttribute("x", "10.75");
+    gearTooth.setAttribute("y", "1.25");
+    gearTooth.setAttribute("width", "2.5");
+    gearTooth.setAttribute("height", "4.25");
+    gearTooth.setAttribute("rx", "0.75");
+    gearTooth.setAttribute("transform", `rotate(${tooth * 45} 12 12)`);
+    gearTooth.setAttribute("fill", "none");
+    gearTooth.setAttribute("stroke", "currentColor");
+    gearTooth.setAttribute("stroke-width", "1.5");
+    settingsIcon.append(gearTooth);
+  }
+  const gearPath: SVGCircleElement = document.createElementNS(
     "http://www.w3.org/2000/svg",
-    "path",
+    "circle",
   );
-  gearPath.setAttribute(
-    "d",
-    "M10 2h4l.6 3.1a8 8 0 0 1 1.7 1l2.9-1.1 2 3.5-2.3 2.1a8 8 0 0 1 0 2l2.3 2.1-2 3.5-2.9-1.1a8 8 0 0 1-1.7 1L14 22h-4l-.6-3.1a8 8 0 0 1-1.7-1l-2.9 1.1-2-3.5 2.3-2.1a8 8 0 0 1 0-2L4.8 9.3l2-3.5 2.9 1.1a8 8 0 0 1 1.7-1L10 2z",
-  );
+  gearPath.setAttribute("cx", "12");
+  gearPath.setAttribute("cy", "12");
+  gearPath.setAttribute("r", "6.25");
   gearPath.setAttribute("fill", "none");
   gearPath.setAttribute("stroke", "currentColor");
-  gearPath.setAttribute("stroke-width", "1.6");
-  gearPath.setAttribute("stroke-linejoin", "round");
+  gearPath.setAttribute("stroke-width", "1.5");
   const gearCenter: SVGCircleElement = document.createElementNS(
     "http://www.w3.org/2000/svg",
     "circle",
   );
   gearCenter.setAttribute("cx", "12");
   gearCenter.setAttribute("cy", "12");
-  gearCenter.setAttribute("r", "2.5");
+  gearCenter.setAttribute("r", "2.25");
   gearCenter.setAttribute("fill", "none");
   gearCenter.setAttribute("stroke", "currentColor");
-  gearCenter.setAttribute("stroke-width", "1.6");
+  gearCenter.setAttribute("stroke-width", "1.5");
   settingsIcon.append(gearPath, gearCenter);
-  settingsButton.append(settingsIcon, document.createTextNode("Keyboard settings"));
+  settingsButton.append(settingsIcon, document.createTextNode(localize("Keyboard settings")));
 
   const settingsDialog: HTMLDialogElement = document.createElement("dialog");
   settingsDialog.id = "keyboard-settings-dialog";
@@ -654,18 +665,20 @@ function createKeyboardControls(): KeyboardControlsView {
   const title: HTMLHeadingElement = document.createElement("h2");
   title.id = "keyboard-settings-title";
   title.textContent = "Keyboard settings";
-  const closeForm: HTMLFormElement = document.createElement("form");
-  closeForm.method = "dialog";
   const actions: HTMLDivElement = document.createElement("div");
   actions.className = "visualization-settings-actions";
-  const doneButton: HTMLButtonElement = document.createElement("button");
-  doneButton.type = "submit";
-  doneButton.className = "btn btn-primary";
-  doneButton.textContent = "Done";
-  actions.append(doneButton);
-  closeForm.append(actions);
-  settingsDialog.append(title, form, closeForm, chordSettings.dialog);
-  settingsButton.addEventListener("click", (): void => settingsDialog.showModal());
+  const applyButton: HTMLButtonElement = document.createElement("button");
+  applyButton.type = "submit";
+  applyButton.className = "btn btn-primary";
+  applyButton.setAttribute("form", form.id);
+  applyButton.textContent = localize("Apply");
+  const closeButton: HTMLButtonElement = document.createElement("button");
+  closeButton.type = "button";
+  closeButton.className = "btn btn-outline-secondary";
+  closeButton.textContent = localize("Close");
+  closeButton.addEventListener("click", (): void => settingsDialog.close());
+  actions.append(applyButton, closeButton);
+  settingsDialog.append(title, form, actions, chordSettings.dialog);
 
   return {
     settingsButton,
@@ -938,6 +951,7 @@ export function createAppView(envelopeView: EnvelopeView, locale: Locale): AppVi
     }
     .visualization-settings-actions {
       display: flex;
+      gap: 0.5rem;
       justify-content: flex-end;
       margin-top: 1.25rem;
     }
@@ -1279,6 +1293,7 @@ export function createAppView(envelopeView: EnvelopeView, locale: Locale): AppVi
     volumeOutput: header.volumeOutput,
     visualizationSettingsButton: header.button,
     visualizationDialog: header.dialog,
+    keyboardSettingsButton: keyboardScreen.settingsButton,
     keyboardSettingsDialog: keyboardScreen.settingsDialog,
     audioWaveCheckbox: header.audioWaveCheckbox,
     playedKeysCheckbox: header.playedKeysCheckbox,
