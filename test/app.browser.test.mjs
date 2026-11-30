@@ -195,27 +195,28 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
     });
     assert.ok(Math.abs(c3Left - viewportLeft) < 1, "C3 should start at the viewport's left edge");
 
+    const computerC4Key = keyboard.getByRole("button", { name: "C4", exact: true });
     const oscillatorCountBeforeComputerInput = await page.evaluate(
       () => window.__scheduledOscillators.length,
     );
     await page.keyboard.down("a");
     assert.equal(
-      await c3Key.evaluate((key) => key.classList.contains("piano-key--pressed")),
+      await computerC4Key.evaluate((key) => key.classList.contains("piano-key--pressed")),
       true,
-      "A should press and highlight C3",
+      "A should press and highlight C4",
     );
-    const c3Frequency = await page.evaluate(
+    const c4Frequency = await page.evaluate(
       () => window.__scheduledOscillators.at(-1)?.frequency,
     );
     assert.ok(
-      Math.abs(c3Frequency - 130.8127826502993) < 1e-9,
-      `A should play C3 at 130.81 Hz, got ${c3Frequency} Hz`,
+      Math.abs(c4Frequency - 261.6255653005986) < 1e-9,
+      `A should play C4 at 261.63 Hz, got ${c4Frequency} Hz`,
     );
     await page.keyboard.up("a");
     assert.equal(
-      await c3Key.evaluate((key) => key.classList.contains("piano-key--pressed")),
+      await computerC4Key.evaluate((key) => key.classList.contains("piano-key--pressed")),
       false,
-      "C3 highlight should clear when A is released",
+      "C4 highlight should clear when A is released",
     );
 
     await page.keyboard.press("w");
@@ -223,8 +224,8 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
       () => window.__scheduledOscillators.at(-1)?.frequency,
     );
     assert.ok(
-      Math.abs(cSharpFrequency - 138.59131548843604) < 1e-9,
-      `W should play C♯3 at 138.59 Hz, got ${cSharpFrequency} Hz`,
+      Math.abs(cSharpFrequency - 277.1826309768721) < 1e-9,
+      `W should play C♯4 at 277.18 Hz, got ${cSharpFrequency} Hz`,
     );
 
     await page.keyboard.down("x");
@@ -234,8 +235,8 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
       () => window.__scheduledOscillators.at(-1)?.frequency,
     );
     assert.ok(
-      Math.abs(lowerOctaveFrequency - 65.40639132514966) < 1e-9,
-      `X should shift A down to C2, got ${lowerOctaveFrequency} Hz`,
+      Math.abs(lowerOctaveFrequency - 130.8127826502993) < 1e-9,
+      `X should shift A down to C3, got ${lowerOctaveFrequency} Hz`,
     );
     await page.keyboard.down("c");
     await page.keyboard.press("a");
@@ -244,8 +245,8 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
       () => window.__scheduledOscillators.at(-1)?.frequency,
     );
     assert.ok(
-      Math.abs(restoredOctaveFrequency - 130.8127826502993) < 1e-9,
-      `C should shift A back up to C3, got ${restoredOctaveFrequency} Hz`,
+      Math.abs(restoredOctaveFrequency - 261.6255653005986) < 1e-9,
+      `C should shift A back up to C4, got ${restoredOctaveFrequency} Hz`,
     );
     await page.keyboard.down("c");
     await page.keyboard.press("a");
@@ -254,8 +255,8 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
       () => window.__scheduledOscillators.at(-1)?.frequency,
     );
     assert.ok(
-      Math.abs(upperOctaveFrequency - 261.6255653005986) < 1e-9,
-      `C should shift A up to C4, got ${upperOctaveFrequency} Hz`,
+      Math.abs(upperOctaveFrequency - 523.2511306011972) < 1e-9,
+      `C should shift A up to C5, got ${upperOctaveFrequency} Hz`,
     );
     await page.keyboard.down("x");
     await page.keyboard.press("a");
@@ -279,19 +280,19 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
       .click();
     assert.equal(await keyboardSettingsDialog.isVisible(), false);
     await page.keyboard.down("a");
-    await c3Key.hover();
+    await computerC4Key.hover();
     await page.mouse.down();
     await page.mouse.up();
     assert.equal(
-      await c3Key.evaluate((key) => key.classList.contains("piano-key--pressed")),
+      await computerC4Key.evaluate((key) => key.classList.contains("piano-key--pressed")),
       true,
       "releasing the mouse should not release a note still held on the computer keyboard",
     );
     await page.keyboard.up("a");
     assert.equal(
-      await c3Key.evaluate((key) => key.classList.contains("piano-key--pressed")),
+      await computerC4Key.evaluate((key) => key.classList.contains("piano-key--pressed")),
       false,
-      "C3 highlight should clear after the computer key is released",
+      "C4 highlight should clear after the computer key is released",
     );
     assert.ok(
       (await page.evaluate(() => window.__scheduledOscillators.length)) >

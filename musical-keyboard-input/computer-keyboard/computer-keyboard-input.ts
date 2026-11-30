@@ -6,7 +6,7 @@ import {
 
 const OCTAVE_SEMITONES: number = 12;
 const MIN_OCTAVE_SHIFT: number = -4;
-const MAX_OCTAVE_SHIFT: number = 5;
+const MAX_OCTAVE_SHIFT: number = 4;
 
 export class ComputerKeyboardInput implements KeyboardInput {
   private octaveShift: number = 0;

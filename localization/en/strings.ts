@@ -42,8 +42,8 @@ export const english = {
   Waveform: "Waveform",
   "Custom samples…": "Custom samples…",
   "Keyboard settings": "Keyboard settings",
-  "Hold a piano key with the mouse or use A, W, S, E, D, F, T, G, Y, H, U, J, K to play C3 through C4. Press X/C to lower/raise the octave. Notes stop on release unless the release envelope is increased.":
-    "Hold a piano key with the mouse or use A, W, S, E, D, F, T, G, Y, H, U, J, K to play C3 through C4. Press X/C to lower/raise the octave. Notes stop on release unless the release envelope is increased.",
+  "Hold a piano key with the mouse or use A, W, S, E, D, F, T, G, Y, H, U, J, K to play C4 through C5. Press X/C to lower/raise the octave. Notes stop on release unless the release envelope is increased.":
+    "Hold a piano key with the mouse or use A, W, S, E, D, F, T, G, Y, H, U, J, K to play C4 through C5. Press X/C to lower/raise the octave. Notes stop on release unless the release envelope is increased.",
   "Hover over a key to see its frequency.": "Hover over a key to see its frequency.",
   "Choose a waveform or sample source.": "Choose a waveform or sample source.",
   "Musical keyboard": "Musical keyboard",

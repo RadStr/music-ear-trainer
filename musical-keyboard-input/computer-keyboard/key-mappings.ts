@@ -17,4 +17,4 @@ export const COMPUTER_KEYBOARD_NOTE_OFFSETS: ReadonlyMap<string, number> = new M
   ["KeyK", 12],
 ]);
 
-export const COMPUTER_KEYBOARD_BASE_MIDI_NOTE: number = 48;
+export const COMPUTER_KEYBOARD_BASE_MIDI_NOTE: number = 60;

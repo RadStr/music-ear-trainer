@@ -44,8 +44,8 @@ export const czech = {
   Waveform: "Průběh vlny",
   "Custom samples…": "Vlastní zvukové vzorky…",
   "Keyboard settings": "Nastavení klaviatury",
-  "Hold a piano key with the mouse or use A, W, S, E, D, F, T, G, Y, H, U, J, K to play C3 through C4. Press X/C to lower/raise the octave. Notes stop on release unless the release envelope is increased.":
-    "Podržte klávesu myší nebo použijte A, W, S, E, D, F, T, G, Y, H, U, J, K pro tóny C3 až C4. Klávesami X/C snižte/zvyšte oktávu. Tón po uvolnění ustane, pokud neprodloužíte fázi doznívání.",
+  "Hold a piano key with the mouse or use A, W, S, E, D, F, T, G, Y, H, U, J, K to play C4 through C5. Press X/C to lower/raise the octave. Notes stop on release unless the release envelope is increased.":
+    "Podržte klávesu myší nebo použijte A, W, S, E, D, F, T, G, Y, H, U, J, K pro tóny C4 až C5. Klávesami X/C snižte/zvyšte oktávu. Tón po uvolnění ustane, pokud neprodloužíte fázi doznívání.",
   "Hover over a key to see its frequency.": "Najeďte na klávesu a zobrazí se její frekvence.",
   "Choose a waveform or sample source.": "Vyberte průběh vlny nebo zdroj zvukových vzorků.",
   "Musical keyboard": "Hudební klaviatura",
