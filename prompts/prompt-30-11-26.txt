@@ -4,3 +4,5 @@
 
 
 30-11-26:21-36-08 try to set the envelope default parameters based on the provided image
+
+30-11-26:21-51-15 The keyboard settings layout is kinda bad. Put each setting on a separate line instead of having everything on a single line. Where wavefor should have 3 items. Simply put everything on a seaprate row but keep the groupings.

@@ -649,15 +649,20 @@ function createKeyboardControls(): KeyboardControlsView {
   const keyCountControl: KeyboardSizeControlView = createKeyboardSizeControl();
   const audioSourceControls: AudioSourceControlsView = createAudioSourceControls();
   const chordSettings: ChordSettingsView = createChordSettings();
-  form.append(
-    keyCountControl.element,
+  const audioSourceRow: HTMLDivElement = document.createElement("div");
+  audioSourceRow.className = "keyboard-settings-row";
+  audioSourceRow.append(
     audioSourceControls.sourceLabel,
     audioSourceControls.metaAudioMenu.element,
     audioSourceControls.customSourceButton,
-    audioSourceControls.customSamplePanel.element,
-    chordSettings.button,
-    chordSettings.modeOutput,
   );
+  const audioSourceGroup: HTMLDivElement = document.createElement("div");
+  audioSourceGroup.className = "keyboard-settings-group";
+  audioSourceGroup.append(audioSourceRow, audioSourceControls.customSamplePanel.element);
+  const chordRow: HTMLDivElement = document.createElement("div");
+  chordRow.className = "keyboard-settings-row keyboard-settings-chord-row";
+  chordRow.append(chordSettings.button, chordSettings.modeOutput);
+  form.append(keyCountControl.element, audioSourceGroup, chordRow);
   const settingsButton: HTMLButtonElement = document.createElement("button");
   settingsButton.type = "button";
   settingsButton.className = "btn btn-outline-secondary keyboard-settings-button";
@@ -970,12 +975,32 @@ export function createAppView(envelopeView: EnvelopeView, locale: Locale): AppVi
     .keyboard-settings-dialog {
       max-height: calc(100vh - 2rem);
       overflow-y: auto;
-      width: min(52rem, calc(100vw - 2rem));
+      width: min(42rem, calc(100vw - 2rem));
     }
     .keyboard-settings-dialog .app-controls {
+      align-items: stretch;
       border: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
       margin: 0;
       padding: 0;
+    }
+    .keyboard-settings-group {
+      display: grid;
+      gap: 0.75rem;
+    }
+    .keyboard-settings-row {
+      align-items: end;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .keyboard-settings-chord-row {
+      align-items: center;
+    }
+    .keyboard-settings-chord-row output {
+      min-height: 0;
     }
     .keyboard-settings-dialog .app-controls > .btn-primary {
       align-self: end;
