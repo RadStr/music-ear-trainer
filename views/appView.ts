@@ -158,8 +158,20 @@ interface StaticIntersectionPanelView extends VisualizationPanelView {
   readonly explanation: HTMLOutputElement;
 }
 
+interface VisualizationOptionView {
+  readonly label: HTMLLabelElement;
+  readonly checkbox: HTMLInputElement;
+}
+
+interface MetaAudioSubmenuView {
+  readonly element: HTMLDivElement;
+  readonly buttons: readonly HTMLButtonElement[];
+}
+
 function createStyleElement(): HTMLStyleElement {
-  return document.createElement("style");
+  const styles: HTMLStyleElement = document.createElement("style");
+  styles.textContent = APP_VIEW_STYLES;
+  return styles;
 }
 
 function createAppRoot(): HTMLElement {
@@ -168,23 +180,26 @@ function createAppRoot(): HTMLElement {
   return app;
 }
 
+function createBrandLabel(): HTMLSpanElement {
+  const brandLabel: HTMLSpanElement = document.createElement("span");
+  brandLabel.textContent = "LISTEN · LEARN · PLAY";
+  return brandLabel;
+}
+
+function createBrandName(): HTMLElement {
+  const brandName: HTMLElement = document.createElement("strong");
+  brandName.textContent = "Learning by Ear";
+  return brandName;
+}
+
 function createBrand(): HTMLDivElement {
   const brand: HTMLDivElement = document.createElement("div");
   brand.className = "app-brand";
-  const brandLabel: HTMLSpanElement = document.createElement("span");
-  brandLabel.textContent = "LISTEN · LEARN · PLAY";
-  const brandName: HTMLElement = document.createElement("strong");
-  brandName.textContent = "Learning by Ear";
-  brand.append(brandLabel, brandName);
+  brand.append(createBrandLabel(), createBrandName());
   return brand;
 }
 
-function createVolumeControl(): VolumeControlView {
-  const element: HTMLDivElement = document.createElement("div");
-  element.className = "app-volume-control";
-  const label: HTMLLabelElement = document.createElement("label");
-  label.htmlFor = "app-volume";
-  label.textContent = "Volume";
+function createVolumeInput(): HTMLInputElement {
   const input: HTMLInputElement = document.createElement("input");
   input.id = "app-volume";
   input.type = "range";
@@ -194,156 +209,311 @@ function createVolumeControl(): VolumeControlView {
   input.value = "70";
   input.className = "form-range";
   input.setAttribute("aria-label", "Volume");
+  return input;
+}
+
+function createVolumeOutput(initialValue: string): HTMLOutputElement {
   const output: HTMLOutputElement = document.createElement("output");
-  output.textContent = `${input.value}%`;
+  output.textContent = `${initialValue}%`;
+  return output;
+}
+
+function createVolumeLabel(
+  input: HTMLInputElement,
+  output: HTMLOutputElement,
+): HTMLLabelElement {
+  const label: HTMLLabelElement = document.createElement("label");
+  label.htmlFor = input.id;
+  label.textContent = "Volume";
   label.append(input, output);
+  return label;
+}
+
+/**
+ * Creates the master volume slider control and its percentage readout.
+ * @returns The volume container element, range input, and output readout.
+ */
+function createVolumeControl(): VolumeControlView {
+  const element: HTMLDivElement = document.createElement("div");
+  element.className = "app-volume-control";
+  const input: HTMLInputElement = createVolumeInput();
+  const output: HTMLOutputElement = createVolumeOutput(input.value);
+  const label: HTMLLabelElement = createVolumeLabel(input, output);
   element.append(label);
   return { element, input, output };
 }
 
-function createVisualizationSettings(): VisualizationSettingsView {
+function createDialogTitle(id: string, text: string): HTMLHeadingElement {
+  const title: HTMLHeadingElement = document.createElement("h2");
+  title.id = id;
+  title.textContent = text;
+  return title;
+}
+
+function createDialogActions(buttons: readonly HTMLButtonElement[]): HTMLDivElement {
+  const actions: HTMLDivElement = document.createElement("div");
+  actions.className = "visualization-settings-actions";
+  actions.append(...buttons);
+  return actions;
+}
+
+function createSelectOption(value: string, text: string): HTMLOptionElement {
+  const option: HTMLOptionElement = document.createElement("option");
+  option.value = value;
+  option.textContent = text;
+  return option;
+}
+
+function createVisualizationSettingsButton(): HTMLButtonElement {
   const button: HTMLButtonElement = document.createElement("button");
   button.type = "button";
   button.className = "btn btn-outline-secondary";
   button.textContent = "Visualization settings";
+  return button;
+}
 
-  const dialog: HTMLDialogElement = document.createElement("dialog");
-  dialog.className = "visualization-settings-dialog";
-  addBackdropClickListener(dialog);
-  dialog.setAttribute("aria-labelledby", "visualization-settings-title");
-  const title: HTMLHeadingElement = document.createElement("h2");
-  title.id = "visualization-settings-title";
-  title.textContent = "Visualization settings";
-  const form: HTMLFormElement = document.createElement("form");
-  form.method = "dialog";
+function createVisualizationCheckbox(labelText: string): HTMLInputElement {
+  const checkbox: HTMLInputElement = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.checked = true;
+  checkbox.className = "form-check-input";
+  checkbox.setAttribute("aria-label", labelText);
+  return checkbox;
+}
 
-  const audioWaveOption: HTMLLabelElement = document.createElement("label");
-  audioWaveOption.className = "visualization-option";
-  const audioWaveCheckbox: HTMLInputElement = document.createElement("input");
-  audioWaveCheckbox.type = "checkbox";
-  audioWaveCheckbox.checked = true;
-  audioWaveCheckbox.className = "form-check-input";
-  audioWaveCheckbox.setAttribute("aria-label", "Audio wave");
-  audioWaveOption.append(audioWaveCheckbox, document.createTextNode("Audio wave"));
+function createVisualizationOption(labelText: string): VisualizationOptionView {
+  const label: HTMLLabelElement = document.createElement("label");
+  label.className = "visualization-option";
+  const checkbox: HTMLInputElement = createVisualizationCheckbox(labelText);
+  label.append(checkbox, document.createTextNode(labelText));
+  return { label, checkbox };
+}
 
-  const playedKeysOption: HTMLLabelElement = document.createElement("label");
-  playedKeysOption.className = "visualization-option";
-  const playedKeysCheckbox: HTMLInputElement = document.createElement("input");
-  playedKeysCheckbox.type = "checkbox";
-  playedKeysCheckbox.checked = true;
-  playedKeysCheckbox.className = "form-check-input";
-  playedKeysCheckbox.setAttribute("aria-label", "Played keys");
-  playedKeysOption.append(playedKeysCheckbox, document.createTextNode("Played keys"));
-
-  const sineIntersectionOption: HTMLLabelElement = document.createElement("label");
-  sineIntersectionOption.className = "visualization-option";
-  const sineIntersectionCheckbox: HTMLInputElement = document.createElement("input");
-  sineIntersectionCheckbox.type = "checkbox";
-  sineIntersectionCheckbox.checked = true;
-  sineIntersectionCheckbox.className = "form-check-input";
-  sineIntersectionCheckbox.setAttribute("aria-label", "Sine intersection");
-  sineIntersectionOption.append(
-    sineIntersectionCheckbox,
-    document.createTextNode("Sine intersection"),
-  );
-
-  const staticIntersectionOption: HTMLLabelElement = document.createElement("label");
-  staticIntersectionOption.className = "visualization-option";
-  const staticIntersectionCheckbox: HTMLInputElement = document.createElement("input");
-  staticIntersectionCheckbox.type = "checkbox";
-  staticIntersectionCheckbox.checked = true;
-  staticIntersectionCheckbox.className = "form-check-input";
-  staticIntersectionCheckbox.setAttribute("aria-label", "Static intersection");
-  staticIntersectionOption.append(
-    staticIntersectionCheckbox,
-    document.createTextNode("Static intersection"),
-  );
-
-  const actions: HTMLDivElement = document.createElement("div");
-  actions.className = "visualization-settings-actions";
+function createVisualizationCloseButton(): HTMLButtonElement {
   const closeButton: HTMLButtonElement = document.createElement("button");
   closeButton.type = "submit";
   closeButton.className = "btn btn-primary";
   closeButton.textContent = "Done";
-  actions.append(closeButton);
+  return closeButton;
+}
 
-  form.append(
-    audioWaveOption,
-    playedKeysOption,
-    sineIntersectionOption,
-    staticIntersectionOption,
+function createVisualizationSettingsForm(
+  options: readonly HTMLLabelElement[],
+  actions: HTMLDivElement,
+): HTMLFormElement {
+  const form: HTMLFormElement = document.createElement("form");
+  form.method = "dialog";
+  form.append(...options, actions);
+  return form;
+}
+
+function createVisualizationSettingsDialog(
+  title: HTMLHeadingElement,
+  form: HTMLFormElement,
+): HTMLDialogElement {
+  const dialog: HTMLDialogElement = document.createElement("dialog");
+  dialog.className = "visualization-settings-dialog";
+  addBackdropClickListener(dialog);
+  dialog.setAttribute("aria-labelledby", title.id);
+  dialog.append(title, form);
+  return dialog;
+}
+
+/**
+ * Creates the visualization settings button, modal dialog, and visibility checkboxes.
+ * @returns The trigger button, dialog, and checkbox elements.
+ */
+function createVisualizationSettings(): VisualizationSettingsView {
+  const button: HTMLButtonElement = createVisualizationSettingsButton();
+  const title: HTMLHeadingElement = createDialogTitle(
+    "visualization-settings-title",
+    "Visualization settings",
+  );
+  const audioWaveOption: VisualizationOptionView =
+    createVisualizationOption("Audio wave");
+  const playedKeysOption: VisualizationOptionView =
+    createVisualizationOption("Played keys");
+  const sineIntersectionOption: VisualizationOptionView =
+    createVisualizationOption("Sine intersection");
+  const staticIntersectionOption: VisualizationOptionView =
+    createVisualizationOption("Static intersection");
+  const actions: HTMLDivElement = createDialogActions([
+    createVisualizationCloseButton(),
+  ]);
+  const form: HTMLFormElement = createVisualizationSettingsForm(
+    [
+      audioWaveOption.label,
+      playedKeysOption.label,
+      sineIntersectionOption.label,
+      staticIntersectionOption.label,
+    ],
     actions,
   );
-  dialog.append(title, form);
+  const dialog: HTMLDialogElement = createVisualizationSettingsDialog(title, form);
   button.addEventListener("click", (): void => dialog.showModal());
   return {
     button,
     dialog,
-    audioWaveCheckbox,
-    playedKeysCheckbox,
-    sineIntersectionCheckbox,
-    staticIntersectionCheckbox,
+    audioWaveCheckbox: audioWaveOption.checkbox,
+    playedKeysCheckbox: playedKeysOption.checkbox,
+    sineIntersectionCheckbox: sineIntersectionOption.checkbox,
+    staticIntersectionCheckbox: staticIntersectionOption.checkbox,
   };
 }
 
-function createChordSettings(): ChordSettingsView {
+function createChordSettingsButton(dialogId: string): HTMLButtonElement {
   const button: HTMLButtonElement = document.createElement("button");
   button.type = "button";
   button.className = "btn btn-outline-secondary";
   button.textContent = "Play chords";
   button.setAttribute("aria-haspopup", "dialog");
+  button.setAttribute("aria-controls", dialogId);
+  return button;
+}
 
+function createChordModeOutput(): HTMLOutputElement {
   const modeOutput: HTMLOutputElement = document.createElement("output");
   modeOutput.setAttribute("aria-live", "polite");
   modeOutput.textContent = "Single note";
+  return modeOutput;
+}
 
-  const dialog: HTMLDialogElement = document.createElement("dialog");
-  dialog.id = "chord-settings-dialog";
-  dialog.className = "chord-settings-dialog";
-  addBackdropClickListener(dialog);
-  dialog.setAttribute("aria-labelledby", "chord-settings-title");
-  button.setAttribute("aria-controls", dialog.id);
-
-  const title: HTMLHeadingElement = document.createElement("h2");
-  title.id = "chord-settings-title";
-  title.textContent = "Keyboard playback";
-
-  const form: HTMLFormElement = document.createElement("form");
-  form.method = "dialog";
-  const label: HTMLLabelElement = document.createElement("label");
-  label.htmlFor = "keyboard-chord-select";
-  label.textContent = "Play";
+function createChordSelect(): HTMLSelectElement {
   const select: HTMLSelectElement = document.createElement("select");
   select.id = "keyboard-chord-select";
   select.className = "form-select";
-  const singleNoteOption: HTMLOptionElement = document.createElement("option");
-  singleNoteOption.value = "single-note";
-  singleNoteOption.textContent = "Single note";
-  select.append(singleNoteOption);
+  select.append(createSelectOption("single-note", "Single note"));
   for (const chord of CHORDS) {
-    const option: HTMLOptionElement = document.createElement("option");
-    option.value = chord.id;
-    option.textContent = chord.name;
-    select.append(option);
+    select.append(createSelectOption(chord.id, chord.name));
   }
-  label.append(select);
+  return select;
+}
 
-  const actions: HTMLDivElement = document.createElement("div");
-  actions.className = "visualization-settings-actions";
+function createChordSelectLabel(select: HTMLSelectElement): HTMLLabelElement {
+  const label: HTMLLabelElement = document.createElement("label");
+  label.htmlFor = select.id;
+  label.textContent = "Play";
+  label.append(select);
+  return label;
+}
+
+function createChordDoneButton(): HTMLButtonElement {
   const doneButton: HTMLButtonElement = document.createElement("button");
   doneButton.type = "submit";
   doneButton.value = "apply";
   doneButton.className = "btn btn-primary";
   doneButton.textContent = "Done";
-  actions.append(doneButton);
+  return doneButton;
+}
 
+function createChordSettingsForm(
+  label: HTMLLabelElement,
+  actions: HTMLDivElement,
+): HTMLFormElement {
+  const form: HTMLFormElement = document.createElement("form");
+  form.method = "dialog";
   form.append(label, actions);
+  return form;
+}
+
+function createChordSettingsDialog(
+  title: HTMLHeadingElement,
+  form: HTMLFormElement,
+): HTMLDialogElement {
+  const dialog: HTMLDialogElement = document.createElement("dialog");
+  dialog.id = "chord-settings-dialog";
+  dialog.className = "chord-settings-dialog";
+  addBackdropClickListener(dialog);
+  dialog.setAttribute("aria-labelledby", title.id);
   dialog.append(title, form);
+  return dialog;
+}
+
+/**
+ * Creates the chord playback button, mode readout, and selection dialog.
+ * @returns The trigger button, dialog, chord select, and mode output.
+ */
+function createChordSettings(): ChordSettingsView {
+  const modeOutput: HTMLOutputElement = createChordModeOutput();
+  const title: HTMLHeadingElement = createDialogTitle(
+    "chord-settings-title",
+    "Keyboard playback",
+  );
+  const select: HTMLSelectElement = createChordSelect();
+  const label: HTMLLabelElement = createChordSelectLabel(select);
+  const actions: HTMLDivElement = createDialogActions([createChordDoneButton()]);
+  const form: HTMLFormElement = createChordSettingsForm(label, actions);
+  const dialog: HTMLDialogElement = createChordSettingsDialog(title, form);
+  const button: HTMLButtonElement = createChordSettingsButton(dialog.id);
   button.addEventListener("click", (): void => {
     dialog.returnValue = "";
     dialog.showModal();
   });
   return { button, dialog, select, modeOutput };
+}
+
+function createLanguageButton(
+  selectedLabel: string,
+  dialogId: string,
+): HTMLButtonElement {
+  const button: HTMLButtonElement = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-outline-secondary";
+  button.textContent = `${localize("Language")}: ${selectedLabel}`;
+  button.setAttribute("aria-haspopup", "dialog");
+  button.setAttribute("aria-controls", dialogId);
+  return button;
+}
+
+function createLanguageSelect(locale: Locale): HTMLSelectElement {
+  const select: HTMLSelectElement = document.createElement("select");
+  select.id = "language-select";
+  select.className = "form-select";
+  select.setAttribute("aria-label", localize("Language"));
+  for (const choice of LOCALE_CHOICES) {
+    select.append(createSelectOption(choice.locale, choice.label));
+  }
+  select.value = locale;
+  return select;
+}
+
+function createLanguageLabel(select: HTMLSelectElement): HTMLLabelElement {
+  const label: HTMLLabelElement = document.createElement("label");
+  label.htmlFor = select.id;
+  label.textContent = localize("Language");
+  label.append(select);
+  return label;
+}
+
+function createLanguageDoneButton(): HTMLButtonElement {
+  const doneButton: HTMLButtonElement = document.createElement("button");
+  doneButton.type = "submit";
+  doneButton.className = "btn btn-primary";
+  doneButton.textContent = localize("Done");
+  return doneButton;
+}
+
+function createLanguageForm(
+  label: HTMLLabelElement,
+  actions: HTMLDivElement,
+): HTMLFormElement {
+  const form: HTMLFormElement = document.createElement("form");
+  form.method = "dialog";
+  form.append(label, actions);
+  return form;
+}
+
+function createLanguageDialog(
+  title: HTMLHeadingElement,
+  form: HTMLFormElement,
+): HTMLDialogElement {
+  const dialog: HTMLDialogElement = document.createElement("dialog");
+  dialog.id = "language-settings-dialog";
+  dialog.className = "language-settings-dialog";
+  dialog.setAttribute("aria-labelledby", title.id);
+  addBackdropClickListener(dialog);
+  dialog.append(title, form);
+  return dialog;
 }
 
 /**
@@ -358,51 +528,36 @@ function createLanguageControl(locale: Locale): LanguageControlView {
   if (!selectedChoice) {
     throw new Error(`Unsupported language selection: ${locale}`);
   }
-  const button: HTMLButtonElement = document.createElement("button");
-  button.type = "button";
-  button.className = "btn btn-outline-secondary";
-  button.textContent = `${localize("Language")}: ${selectedChoice.label}`;
-
-  const dialog: HTMLDialogElement = document.createElement("dialog");
-  dialog.id = "language-settings-dialog";
-  dialog.className = "language-settings-dialog";
-  dialog.setAttribute("aria-labelledby", "language-settings-title");
-  button.setAttribute("aria-haspopup", "dialog");
-  button.setAttribute("aria-controls", dialog.id);
-  addBackdropClickListener(dialog);
-
-  const title: HTMLHeadingElement = document.createElement("h2");
-  title.id = "language-settings-title";
-  title.textContent = localize("Select language");
-  const form: HTMLFormElement = document.createElement("form");
-  form.method = "dialog";
-  const label: HTMLLabelElement = document.createElement("label");
-  label.htmlFor = "language-select";
-  label.textContent = localize("Language");
-  const select: HTMLSelectElement = document.createElement("select");
-  select.id = "language-select";
-  select.className = "form-select";
-  select.setAttribute("aria-label", localize("Language"));
-  for (const choice of LOCALE_CHOICES) {
-    const option: HTMLOptionElement = document.createElement("option");
-    option.value = choice.locale;
-    option.textContent = choice.label;
-    select.append(option);
-  }
-  select.value = locale;
-  label.append(select);
-
-  const actions: HTMLDivElement = document.createElement("div");
-  actions.className = "visualization-settings-actions";
-  const doneButton: HTMLButtonElement = document.createElement("button");
-  doneButton.type = "submit";
-  doneButton.className = "btn btn-primary";
-  doneButton.textContent = localize("Done");
-  actions.append(doneButton);
-  form.append(label, actions);
-  dialog.append(title, form);
+  const title: HTMLHeadingElement = createDialogTitle(
+    "language-settings-title",
+    localize("Select language"),
+  );
+  const select: HTMLSelectElement = createLanguageSelect(locale);
+  const label: HTMLLabelElement = createLanguageLabel(select);
+  const actions: HTMLDivElement = createDialogActions([createLanguageDoneButton()]);
+  const form: HTMLFormElement = createLanguageForm(label, actions);
+  const dialog: HTMLDialogElement = createLanguageDialog(title, form);
+  const button: HTMLButtonElement = createLanguageButton(
+    selectedChoice.label,
+    dialog.id,
+  );
   button.addEventListener("click", (): void => dialog.showModal());
   return { button, dialog, select };
+}
+
+function createAppHeaderActions(
+  gameNavigation: GameNavigationView,
+  visualizationButton: HTMLButtonElement,
+  languageButton: HTMLButtonElement,
+): HTMLDivElement {
+  const actions: HTMLDivElement = document.createElement("div");
+  actions.className = "app-header-actions";
+  actions.append(
+    gameNavigation.element,
+    visualizationButton,
+    languageButton,
+  );
+  return actions;
 }
 
 /**
@@ -421,10 +576,8 @@ function createAppHeader(
   const volumeControl: VolumeControlView = createVolumeControl();
   const visualizationSettings: VisualizationSettingsView = createVisualizationSettings();
   const languageControl: LanguageControlView = createLanguageControl(locale);
-  const actions: HTMLDivElement = document.createElement("div");
-  actions.className = "app-header-actions";
-  actions.append(
-    gameNavigation.element,
+  const actions: HTMLDivElement = createAppHeaderActions(
+    gameNavigation,
     visualizationSettings.button,
     languageControl.button,
   );
@@ -440,30 +593,43 @@ function createAppHeader(
   };
 }
 
-function createGameNavigation(): GameNavigationView {
-  const gameButton: HTMLButtonElement = document.createElement("button");
-  gameButton.type = "button";
-  gameButton.textContent = "Note sequence game";
-  const chordGameButton: HTMLButtonElement = document.createElement("button");
-  chordGameButton.type = "button";
-  chordGameButton.textContent = "Chord and notes game";
-  const scaleGameButton: HTMLButtonElement = document.createElement("button");
-  scaleGameButton.type = "button";
-  scaleGameButton.textContent = "Scale guessing game";
+function createGameNavigationButton(labelText: string): HTMLButtonElement {
+  const button: HTMLButtonElement = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-outline-primary";
+  button.textContent = labelText;
+  return button;
+}
+
+function createGameNavigationElement(
+  buttons: readonly HTMLButtonElement[],
+): HTMLElement {
   const element: HTMLElement = document.createElement("nav");
   element.className = "game-navigation";
   element.setAttribute("aria-label", "Learning games");
-  for (const button of [gameButton, chordGameButton, scaleGameButton]) {
-    button.className = "btn btn-outline-primary";
-  }
-  element.append(gameButton, chordGameButton, scaleGameButton);
+  element.append(...buttons);
+  return element;
+}
+
+/**
+ * Creates the top navigation bar with buttons for each ear-training game.
+ * @returns The navigation element and individual game buttons.
+ */
+function createGameNavigation(): GameNavigationView {
+  const gameButton: HTMLButtonElement = createGameNavigationButton("Note sequence game");
+  const chordGameButton: HTMLButtonElement =
+    createGameNavigationButton("Chord and notes game");
+  const scaleGameButton: HTMLButtonElement =
+    createGameNavigationButton("Scale guessing game");
+  const element: HTMLElement = createGameNavigationElement([
+    gameButton,
+    chordGameButton,
+    scaleGameButton,
+  ]);
   return { element, gameButton, chordGameButton, scaleGameButton };
 }
 
-function createKeyboardSizeControl(): KeyboardSizeControlView {
-  const element: HTMLLabelElement = document.createElement("label");
-  element.htmlFor = "key-count";
-  element.textContent = "Number of keys (1–88)";
+function createKeyCountInput(): HTMLInputElement {
   const input: HTMLInputElement = document.createElement("input");
   input.id = "key-count";
   input.type = "number";
@@ -473,7 +639,20 @@ function createKeyboardSizeControl(): KeyboardSizeControlView {
   input.step = "1";
   input.value = "88";
   input.required = true;
+  return input;
+}
+
+function createKeyCountLabel(input: HTMLInputElement): HTMLLabelElement {
+  const element: HTMLLabelElement = document.createElement("label");
+  element.htmlFor = input.id;
+  element.textContent = "Number of keys (1–88)";
   element.append(input);
+  return element;
+}
+
+function createKeyboardSizeControl(): KeyboardSizeControlView {
+  const input: HTMLInputElement = createKeyCountInput();
+  const element: HTMLLabelElement = createKeyCountLabel(input);
   return { element, input };
 }
 
@@ -487,37 +666,50 @@ function createWaveformSelect(): HTMLSelectElement {
     ["sawtooth", "Sawtooth"],
   ];
   for (const [value, labelText] of waveformOptions) {
-    const option: HTMLOptionElement = document.createElement("option");
-    option.value = value;
-    option.textContent = labelText;
-    select.append(option);
+    select.append(createSelectOption(value, labelText));
   }
   return select;
 }
 
-function createMetaAudioMenu(): MetaAudioMenuView {
+function createMetaAudioSummary(): HTMLElement {
+  const summary: HTMLElement = document.createElement("summary");
+  summary.textContent = "Meta audio";
+  return summary;
+}
+
+function createMetaAudioButton(value: string, labelText: string): HTMLButtonElement {
+  const button: HTMLButtonElement = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-outline-secondary";
+  button.value = value;
+  button.textContent = labelText;
+  button.setAttribute("aria-pressed", "false");
+  return button;
+}
+
+function createMetaAudioSubmenu(): MetaAudioSubmenuView {
   const metaOptions: ReadonlyArray<readonly [string, string]> = [
     ["meta-piano", "Piano"],
     ["meta-nylon-guitar", "Nylon guitar"],
     ["meta-steel-guitar", "Steel guitar"],
   ];
-  const element: HTMLDetailsElement = document.createElement("details");
-  element.className = "audio-source-menu";
-  const summary: HTMLElement = document.createElement("summary");
-  summary.textContent = "Meta audio";
-  const submenu: HTMLDivElement = document.createElement("div");
-  submenu.className = "audio-source-submenu";
+  const element: HTMLDivElement = document.createElement("div");
+  element.className = "audio-source-submenu";
   const buttons: HTMLButtonElement[] = [];
   for (const [value, labelText] of metaOptions) {
-    const button: HTMLButtonElement = document.createElement("button");
-    button.type = "button";
-    button.className = "btn btn-outline-secondary";
-    button.value = value;
-    button.textContent = labelText;
-    button.setAttribute("aria-pressed", "false");
+    const button: HTMLButtonElement = createMetaAudioButton(value, labelText);
     buttons.push(button);
-    submenu.append(button);
+    element.append(button);
   }
+  return { element, buttons };
+}
+
+function createMetaAudioDetails(
+  summary: HTMLElement,
+  submenu: HTMLDivElement,
+): HTMLDetailsElement {
+  const element: HTMLDetailsElement = document.createElement("details");
+  element.className = "audio-source-menu";
   element.append(summary, submenu);
   element.addEventListener("pointerenter", (): void => {
     element.open = true;
@@ -535,29 +727,76 @@ function createMetaAudioMenu(): MetaAudioMenuView {
       element.open = false;
     }
   });
-  return { element, buttons };
+  return element;
 }
 
-function createCustomSamplePanel(): CustomSamplePanelView {
-  const element: HTMLDivElement = document.createElement("div");
-  element.className = "custom-sample-panel";
-  element.hidden = true;
-  const urlLabel: HTMLLabelElement = document.createElement("label");
-  urlLabel.htmlFor = "custom-sample-url";
-  urlLabel.textContent = "Sample directory URL";
+/**
+ * Creates the expandable instrument sample menu with hover and focus management.
+ * @returns The details menu element and its instrument buttons.
+ */
+function createMetaAudioMenu(): MetaAudioMenuView {
+  const summary: HTMLElement = createMetaAudioSummary();
+  const submenu: MetaAudioSubmenuView = createMetaAudioSubmenu();
+  const element: HTMLDetailsElement = createMetaAudioDetails(summary, submenu.element);
+  return { element, buttons: submenu.buttons };
+}
+
+function createCustomSampleUrlInput(): HTMLInputElement {
   const urlInput: HTMLInputElement = document.createElement("input");
   urlInput.id = "custom-sample-url";
   urlInput.type = "url";
   urlInput.className = "form-control";
   urlInput.placeholder =
     "https://github.com/owner/repository/tree/main/path/to/samples";
+  return urlInput;
+}
+
+function createCustomSampleUrlLabel(urlInput: HTMLInputElement): HTMLLabelElement {
+  const urlLabel: HTMLLabelElement = document.createElement("label");
+  urlLabel.htmlFor = urlInput.id;
+  urlLabel.textContent = "Sample directory URL";
   urlLabel.append(urlInput);
+  return urlLabel;
+}
+
+function createLoadCustomSamplesButton(): HTMLButtonElement {
   const loadButton: HTMLButtonElement = document.createElement("button");
   loadButton.type = "button";
   loadButton.className = "btn btn-outline-secondary";
   loadButton.textContent = "Use sample directory";
+  return loadButton;
+}
+
+/**
+ * Creates the collapsible panel for loading custom audio sample directories.
+ * @returns The panel element, URL input, and load button.
+ */
+function createCustomSamplePanel(): CustomSamplePanelView {
+  const element: HTMLDivElement = document.createElement("div");
+  element.className = "custom-sample-panel";
+  element.hidden = true;
+  const urlInput: HTMLInputElement = createCustomSampleUrlInput();
+  const urlLabel: HTMLLabelElement = createCustomSampleUrlLabel(urlInput);
+  const loadButton: HTMLButtonElement = createLoadCustomSamplesButton();
   element.append(urlLabel, loadButton);
   return { element, urlInput, loadButton };
+}
+
+function createWaveformLabel(sourceSelect: HTMLSelectElement): HTMLLabelElement {
+  const sourceLabel: HTMLLabelElement = document.createElement("label");
+  sourceLabel.htmlFor = sourceSelect.id;
+  sourceLabel.textContent = "Waveform";
+  sourceLabel.append(sourceSelect);
+  return sourceLabel;
+}
+
+function createCustomSourceButton(): HTMLButtonElement {
+  const customSourceButton: HTMLButtonElement = document.createElement("button");
+  customSourceButton.type = "button";
+  customSourceButton.className = "btn btn-outline-secondary custom-source-button";
+  customSourceButton.textContent = "Custom samples…";
+  customSourceButton.setAttribute("aria-pressed", "false");
+  return customSourceButton;
 }
 
 /**
@@ -565,17 +804,10 @@ function createCustomSamplePanel(): CustomSamplePanelView {
  * @returns The source selector, instrument menu, and custom sample panel.
  */
 function createAudioSourceControls(): AudioSourceControlsView {
-  const sourceLabel: HTMLLabelElement = document.createElement("label");
-  sourceLabel.htmlFor = "sound-source";
-  sourceLabel.textContent = "Waveform";
   const sourceSelect: HTMLSelectElement = createWaveformSelect();
-  sourceLabel.append(sourceSelect);
+  const sourceLabel: HTMLLabelElement = createWaveformLabel(sourceSelect);
   const metaAudioMenu: MetaAudioMenuView = createMetaAudioMenu();
-  const customSourceButton: HTMLButtonElement = document.createElement("button");
-  customSourceButton.type = "button";
-  customSourceButton.className = "btn btn-outline-secondary custom-source-button";
-  customSourceButton.textContent = "Custom samples…";
-  customSourceButton.setAttribute("aria-pressed", "false");
+  const customSourceButton: HTMLButtonElement = createCustomSourceButton();
   const customSamplePanel: CustomSamplePanelView = createCustomSamplePanel();
   return {
     sourceLabel,
@@ -584,6 +816,37 @@ function createAudioSourceControls(): AudioSourceControlsView {
     customSourceButton,
     customSamplePanel,
   };
+}
+
+function createGearTooth(tooth: number): SVGRectElement {
+  const gearTooth: SVGRectElement = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    "rect",
+  );
+  gearTooth.setAttribute("x", "10.75");
+  gearTooth.setAttribute("y", "1.25");
+  gearTooth.setAttribute("width", "2.5");
+  gearTooth.setAttribute("height", "4.25");
+  gearTooth.setAttribute("rx", "0.75");
+  gearTooth.setAttribute("transform", `rotate(${tooth * 45} 12 12)`);
+  gearTooth.setAttribute("fill", "none");
+  gearTooth.setAttribute("stroke", "currentColor");
+  gearTooth.setAttribute("stroke-width", "1.5");
+  return gearTooth;
+}
+
+function createGearCircle(radius: string): SVGCircleElement {
+  const circle: SVGCircleElement = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    "circle",
+  );
+  circle.setAttribute("cx", "12");
+  circle.setAttribute("cy", "12");
+  circle.setAttribute("r", radius);
+  circle.setAttribute("fill", "none");
+  circle.setAttribute("stroke", "currentColor");
+  circle.setAttribute("stroke-width", "1.5");
+  return circle;
 }
 
 /**
@@ -599,56 +862,15 @@ function createKeyboardSettingsIcon(): SVGSVGElement {
   settingsIcon.setAttribute("viewBox", "0 0 24 24");
   settingsIcon.setAttribute("aria-hidden", "true");
   for (let tooth: number = 0; tooth < 8; tooth += 1) {
-    const gearTooth: SVGRectElement = document.createElementNS(
-      "http://www.w3.org/2000/svg",
-      "rect",
-    );
-    gearTooth.setAttribute("x", "10.75");
-    gearTooth.setAttribute("y", "1.25");
-    gearTooth.setAttribute("width", "2.5");
-    gearTooth.setAttribute("height", "4.25");
-    gearTooth.setAttribute("rx", "0.75");
-    gearTooth.setAttribute("transform", `rotate(${tooth * 45} 12 12)`);
-    gearTooth.setAttribute("fill", "none");
-    gearTooth.setAttribute("stroke", "currentColor");
-    gearTooth.setAttribute("stroke-width", "1.5");
-    settingsIcon.append(gearTooth);
+    settingsIcon.append(createGearTooth(tooth));
   }
-  const gearPath: SVGCircleElement = document.createElementNS(
-    "http://www.w3.org/2000/svg",
-    "circle",
-  );
-  gearPath.setAttribute("cx", "12");
-  gearPath.setAttribute("cy", "12");
-  gearPath.setAttribute("r", "6.25");
-  gearPath.setAttribute("fill", "none");
-  gearPath.setAttribute("stroke", "currentColor");
-  gearPath.setAttribute("stroke-width", "1.5");
-  const gearCenter: SVGCircleElement = document.createElementNS(
-    "http://www.w3.org/2000/svg",
-    "circle",
-  );
-  gearCenter.setAttribute("cx", "12");
-  gearCenter.setAttribute("cy", "12");
-  gearCenter.setAttribute("r", "2.25");
-  gearCenter.setAttribute("fill", "none");
-  gearCenter.setAttribute("stroke", "currentColor");
-  gearCenter.setAttribute("stroke-width", "1.5");
-  settingsIcon.append(gearPath, gearCenter);
+  settingsIcon.append(createGearCircle("6.25"), createGearCircle("2.25"));
   return settingsIcon;
 }
 
-/**
- * Creates the keyboard settings form and exposes its interactive controls.
- * @returns The form and controls used by the application controller.
- */
-function createKeyboardControls(): KeyboardControlsView {
-  const form: HTMLFormElement = document.createElement("form");
-  form.id = "keyboard-settings-form";
-  form.className = "app-controls";
-  const keyCountControl: KeyboardSizeControlView = createKeyboardSizeControl();
-  const audioSourceControls: AudioSourceControlsView = createAudioSourceControls();
-  const chordSettings: ChordSettingsView = createChordSettings();
+function createAudioSourceRow(
+  audioSourceControls: AudioSourceControlsView,
+): HTMLDivElement {
   const audioSourceRow: HTMLDivElement = document.createElement("div");
   audioSourceRow.className = "keyboard-settings-row";
   audioSourceRow.append(
@@ -656,43 +878,119 @@ function createKeyboardControls(): KeyboardControlsView {
     audioSourceControls.metaAudioMenu.element,
     audioSourceControls.customSourceButton,
   );
+  return audioSourceRow;
+}
+
+function createAudioSourceGroup(
+  audioSourceRow: HTMLDivElement,
+  customSamplePanel: HTMLDivElement,
+): HTMLDivElement {
   const audioSourceGroup: HTMLDivElement = document.createElement("div");
   audioSourceGroup.className = "keyboard-settings-group";
-  audioSourceGroup.append(audioSourceRow, audioSourceControls.customSamplePanel.element);
+  audioSourceGroup.append(audioSourceRow, customSamplePanel);
+  return audioSourceGroup;
+}
+
+function createChordRow(chordSettings: ChordSettingsView): HTMLDivElement {
   const chordRow: HTMLDivElement = document.createElement("div");
   chordRow.className = "keyboard-settings-row keyboard-settings-chord-row";
   chordRow.append(chordSettings.button, chordSettings.modeOutput);
-  form.append(keyCountControl.element, audioSourceGroup, chordRow);
+  return chordRow;
+}
+
+function createKeyboardSettingsForm(
+  keyCountElement: HTMLLabelElement,
+  audioSourceGroup: HTMLDivElement,
+  chordRow: HTMLDivElement,
+): HTMLFormElement {
+  const form: HTMLFormElement = document.createElement("form");
+  form.id = "keyboard-settings-form";
+  form.className = "app-controls";
+  form.append(keyCountElement, audioSourceGroup, chordRow);
+  return form;
+}
+
+function createKeyboardSettingsButton(): HTMLButtonElement {
   const settingsButton: HTMLButtonElement = document.createElement("button");
   settingsButton.type = "button";
   settingsButton.className = "btn btn-outline-secondary keyboard-settings-button";
   settingsButton.setAttribute("aria-haspopup", "dialog");
   settingsButton.setAttribute("aria-controls", "keyboard-settings-dialog");
-  const settingsIcon: SVGSVGElement = createKeyboardSettingsIcon();
-  settingsButton.append(settingsIcon, document.createTextNode(localize("Keyboard settings")));
+  settingsButton.append(
+    createKeyboardSettingsIcon(),
+    document.createTextNode(localize("Keyboard settings")),
+  );
+  return settingsButton;
+}
 
-  const settingsDialog: HTMLDialogElement = document.createElement("dialog");
-  settingsDialog.id = "keyboard-settings-dialog";
-  settingsDialog.className = "keyboard-settings-dialog";
-  addBackdropClickListener(settingsDialog);
-  settingsDialog.setAttribute("aria-labelledby", "keyboard-settings-title");
-  const title: HTMLHeadingElement = document.createElement("h2");
-  title.id = "keyboard-settings-title";
-  title.textContent = "Keyboard settings";
-  const actions: HTMLDivElement = document.createElement("div");
-  actions.className = "visualization-settings-actions";
+function createKeyboardSettingsApplyButton(formId: string): HTMLButtonElement {
   const applyButton: HTMLButtonElement = document.createElement("button");
   applyButton.type = "submit";
   applyButton.className = "btn btn-primary";
-  applyButton.setAttribute("form", form.id);
+  applyButton.setAttribute("form", formId);
   applyButton.textContent = localize("Apply");
+  return applyButton;
+}
+
+function createKeyboardSettingsCloseButton(): HTMLButtonElement {
   const closeButton: HTMLButtonElement = document.createElement("button");
   closeButton.type = "button";
   closeButton.className = "btn btn-outline-secondary";
   closeButton.textContent = localize("Close");
+  return closeButton;
+}
+
+function createKeyboardSettingsDialog(
+  title: HTMLHeadingElement,
+  form: HTMLFormElement,
+  actions: HTMLDivElement,
+  chordDialog: HTMLDialogElement,
+): HTMLDialogElement {
+  const settingsDialog: HTMLDialogElement = document.createElement("dialog");
+  settingsDialog.id = "keyboard-settings-dialog";
+  settingsDialog.className = "keyboard-settings-dialog";
+  addBackdropClickListener(settingsDialog);
+  settingsDialog.setAttribute("aria-labelledby", title.id);
+  settingsDialog.append(title, form, actions, chordDialog);
+  return settingsDialog;
+}
+
+/**
+ * Creates the keyboard settings form and exposes its interactive controls.
+ * @returns The form and controls used by the application controller.
+ */
+function createKeyboardControls(): KeyboardControlsView {
+  const keyCountControl: KeyboardSizeControlView = createKeyboardSizeControl();
+  const audioSourceControls: AudioSourceControlsView = createAudioSourceControls();
+  const chordSettings: ChordSettingsView = createChordSettings();
+  const audioSourceRow: HTMLDivElement = createAudioSourceRow(audioSourceControls);
+  const audioSourceGroup: HTMLDivElement = createAudioSourceGroup(
+    audioSourceRow,
+    audioSourceControls.customSamplePanel.element,
+  );
+  const chordRow: HTMLDivElement = createChordRow(chordSettings);
+  const form: HTMLFormElement = createKeyboardSettingsForm(
+    keyCountControl.element,
+    audioSourceGroup,
+    chordRow,
+  );
+  const settingsButton: HTMLButtonElement = createKeyboardSettingsButton();
+  const title: HTMLHeadingElement = createDialogTitle(
+    "keyboard-settings-title",
+    "Keyboard settings",
+  );
+  const closeButton: HTMLButtonElement = createKeyboardSettingsCloseButton();
+  const actions: HTMLDivElement = createDialogActions([
+    createKeyboardSettingsApplyButton(form.id),
+    closeButton,
+  ]);
+  const settingsDialog: HTMLDialogElement = createKeyboardSettingsDialog(
+    title,
+    form,
+    actions,
+    chordSettings.dialog,
+  );
   closeButton.addEventListener("click", (): void => settingsDialog.close());
-  actions.append(applyButton, closeButton);
-  settingsDialog.append(title, form, actions, chordSettings.dialog);
 
   return {
     settingsButton,
@@ -711,18 +1009,54 @@ function createKeyboardControls(): KeyboardControlsView {
   };
 }
 
-function createKeyboardStatus(): KeyboardStatusView {
+function createKeyboardInstructions(): HTMLParagraphElement {
   const instructions: HTMLParagraphElement = document.createElement("p");
   instructions.textContent =
     "Hold a piano key with the mouse or use A, W, S, E, D, F, T, G, Y, H, U, J, K to play C4 through C5. Press X/C to lower/raise the octave. Notes stop on release unless the release envelope is increased.";
+  return instructions;
+}
+
+function createFrequencyOutput(): HTMLOutputElement {
   const frequencyOutput: HTMLOutputElement = document.createElement("output");
   frequencyOutput.textContent = "Hover over a key to see its frequency.";
   frequencyOutput.setAttribute("aria-live", "polite");
+  return frequencyOutput;
+}
+
+function createSoundStatus(): HTMLOutputElement {
   const soundStatus: HTMLOutputElement = document.createElement("output");
   soundStatus.className = "app-sound-status";
   soundStatus.setAttribute("aria-live", "polite");
   soundStatus.textContent = "Choose a waveform or sample source.";
-  return { instructions, frequencyOutput, soundStatus };
+  return soundStatus;
+}
+
+/**
+ * Creates the keyboard instructions and live status output elements.
+ * @returns The instruction paragraph, frequency readout, and sound status output.
+ */
+function createKeyboardStatus(): KeyboardStatusView {
+  return {
+    instructions: createKeyboardInstructions(),
+    frequencyOutput: createFrequencyOutput(),
+    soundStatus: createSoundStatus(),
+  };
+}
+
+function createKeyboardHeading(): HTMLHeadingElement {
+  const heading: HTMLHeadingElement = document.createElement("h1");
+  heading.textContent = "Musical keyboard";
+  return heading;
+}
+
+function createKeyboardToolbar(
+  settingsButton: HTMLButtonElement,
+  envelopeElement: HTMLElement,
+): HTMLDivElement {
+  const toolbar: HTMLDivElement = document.createElement("div");
+  toolbar.className = "keyboard-toolbar";
+  toolbar.append(settingsButton, envelopeElement);
+  return toolbar;
 }
 
 /**
@@ -735,14 +1069,14 @@ function createKeyboardScreen(
 ): KeyboardScreenView {
   const element: HTMLElement = document.createElement("section");
   element.className = "app-card";
-  const heading: HTMLHeadingElement = document.createElement("h1");
-  heading.textContent = "Musical keyboard";
+  const heading: HTMLHeadingElement = createKeyboardHeading();
   const controls: KeyboardControlsView = createKeyboardControls();
   const status: KeyboardStatusView = createKeyboardStatus();
   const keyboardContainer: HTMLDivElement = document.createElement("div");
-  const toolbar: HTMLDivElement = document.createElement("div");
-  toolbar.className = "keyboard-toolbar";
-  toolbar.append(controls.settingsButton, envelopeView.element);
+  const toolbar: HTMLDivElement = createKeyboardToolbar(
+    controls.settingsButton,
+    envelopeView.element,
+  );
   element.append(
     heading,
     toolbar,
@@ -760,6 +1094,10 @@ function createKeyboardScreen(
   };
 }
 
+/**
+ * Creates the aside container holding all audio visualization panels.
+ * @returns The visualization container and individual panel views.
+ */
 function createVisualizations(): AppVisualizationsView {
   const element: HTMLElement = document.createElement("aside");
   element.className = "app-visualizations";
@@ -777,86 +1115,105 @@ function createVisualizations(): AppVisualizationsView {
   return { element, audioWave, playedKeys, sineIntersection, staticIntersection };
 }
 
-function createAudioWavePanel(): VisualizationPanelView {
+function createVisualizationHeading(title: string): HTMLHeadingElement {
+  const heading: HTMLHeadingElement = document.createElement("h2");
+  heading.textContent = title;
+  return heading;
+}
+
+function createVisualizationCanvas(
+  id: string,
+  width: number,
+  height: number,
+  ariaLabel: string,
+): HTMLCanvasElement {
+  const canvas: HTMLCanvasElement = document.createElement("canvas");
+  canvas.id = id;
+  canvas.width = width;
+  canvas.height = height;
+  canvas.setAttribute("aria-label", ariaLabel);
+  return canvas;
+}
+
+function createVisualizationPanel(
+  id: string,
+  title: string,
+  canvasId: string,
+  width: number,
+  height: number,
+  canvasLabel: string,
+): VisualizationPanelView {
   const panel: HTMLElement = document.createElement("section");
-  panel.id = "audio-wave-panel";
+  panel.id = id;
   panel.className = "visualization-panel";
   panel.hidden = true;
-  panel.setAttribute("aria-label", "Audio wave");
-  const heading: HTMLHeadingElement = document.createElement("h2");
-  heading.textContent = "Audio wave";
-  const canvas: HTMLCanvasElement = document.createElement("canvas");
-  canvas.id = "audio-wave-canvas";
-  canvas.width = 640;
-  canvas.height = 200;
-  canvas.setAttribute("aria-label", "Currently played audio waveform");
+  panel.setAttribute("aria-label", title);
+  const heading: HTMLHeadingElement = createVisualizationHeading(title);
+  const canvas: HTMLCanvasElement = createVisualizationCanvas(
+    canvasId,
+    width,
+    height,
+    canvasLabel,
+  );
   panel.append(heading, canvas);
   return { panel, canvas };
+}
+
+function createAudioWavePanel(): VisualizationPanelView {
+  return createVisualizationPanel(
+    "audio-wave-panel",
+    "Audio wave",
+    "audio-wave-canvas",
+    640,
+    200,
+    "Currently played audio waveform",
+  );
 }
 
 function createPlayedKeysPanel(): VisualizationPanelView {
-  const panel: HTMLElement = document.createElement("section");
-  panel.id = "played-keys-panel";
-  panel.className = "visualization-panel";
-  panel.hidden = true;
-  panel.setAttribute("aria-label", "Played keys");
-  const heading: HTMLHeadingElement = document.createElement("h2");
-  heading.textContent = "Played keys";
-  const canvas: HTMLCanvasElement = document.createElement("canvas");
-  canvas.id = "played-keys-canvas";
-  canvas.width = 320;
-  canvas.height = 140;
-  canvas.setAttribute("aria-label", "Currently played piano keys");
-  panel.append(heading, canvas);
-  return { panel, canvas };
+  return createVisualizationPanel(
+    "played-keys-panel",
+    "Played keys",
+    "played-keys-canvas",
+    320,
+    140,
+    "Currently played piano keys",
+  );
 }
 
 function createSineIntersectionPanel(): VisualizationPanelView {
-  const panel: HTMLElement = document.createElement("section");
-  panel.id = "sine-intersection-panel";
-  panel.className = "visualization-panel";
-  panel.hidden = true;
-  panel.setAttribute("aria-label", "Sine intersection");
-  const heading: HTMLHeadingElement = document.createElement("h2");
-  heading.textContent = "Sine intersection";
-  const canvas: HTMLCanvasElement = document.createElement("canvas");
-  canvas.id = "sine-intersection-canvas";
-  canvas.width = 640;
-  canvas.height = 200;
-  canvas.setAttribute("aria-label", "Sine wave for each played note");
-  panel.append(heading, canvas);
-  return { panel, canvas };
+  return createVisualizationPanel(
+    "sine-intersection-panel",
+    "Sine intersection",
+    "sine-intersection-canvas",
+    640,
+    200,
+    "Sine wave for each played note",
+  );
 }
 
-function createStaticIntersectionPanel(): StaticIntersectionPanelView {
-  const panel: HTMLElement = document.createElement("section");
-  panel.id = "static-intersection-panel";
-  panel.className = "visualization-panel";
-  panel.hidden = true;
-  panel.setAttribute("aria-label", "Static intersection");
-  const heading: HTMLHeadingElement = document.createElement("h2");
-  heading.textContent = "Static intersection";
-  const canvas: HTMLCanvasElement = document.createElement("canvas");
-  canvas.id = "static-intersection-canvas";
-  canvas.width = 640;
-  canvas.height = 160;
-  canvas.setAttribute("aria-label", "Sine waves for all active notes");
+function createStaticIntersectionExplanation(): HTMLOutputElement {
   const explanation: HTMLOutputElement = document.createElement("output");
   explanation.id = "static-intersection-explanation";
   explanation.setAttribute("aria-live", "polite");
-  panel.append(heading, canvas, explanation);
-  return { panel, canvas, explanation };
+  return explanation;
 }
 
-/**
- * Builds the application UI and exposes its interactive controls.
- * @param envelopeView The envelope editor used by the keyboard screen.
- * @param locale The locale selected in application settings.
- * @returns The application elements and controller-facing controls.
- */
-export function createAppView(envelopeView: EnvelopeView, locale: Locale): AppView {
-  const styles: HTMLStyleElement = createStyleElement();
-  styles.textContent = `
+function createStaticIntersectionPanel(): StaticIntersectionPanelView {
+  const basePanel: VisualizationPanelView = createVisualizationPanel(
+    "static-intersection-panel",
+    "Static intersection",
+    "static-intersection-canvas",
+    640,
+    160,
+    "Sine waves for all active notes",
+  );
+  const explanation: HTMLOutputElement = createStaticIntersectionExplanation();
+  basePanel.panel.append(explanation);
+  return { ...basePanel, explanation };
+}
+
+const APP_VIEW_STYLES: string = `
     :root {
       --bs-primary: #6558c8;
       --bs-primary-rgb: 101, 88, 200;
@@ -1301,7 +1658,15 @@ export function createAppView(envelopeView: EnvelopeView, locale: Locale): AppVi
       }
     }
   `;
-  document.head.append(styles);
+
+/**
+ * Builds the application UI and exposes its interactive controls.
+ * @param envelopeView The envelope editor used by the keyboard screen.
+ * @param locale The locale selected in application settings.
+ * @returns The application elements and controller-facing controls.
+ */
+export function createAppView(envelopeView: EnvelopeView, locale: Locale): AppView {
+  document.head.append(createStyleElement());
 
   const app: HTMLElement = createAppRoot();
   const gameNavigation: GameNavigationView = createGameNavigation();
