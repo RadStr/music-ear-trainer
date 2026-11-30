@@ -115,8 +115,6 @@ export const czech = {
   "Failed guesses: {count} / {limit}": "Chybné pokusy: {count} / {limit}",
   "Hints used: {count} / {limit}": "Použité nápovědy: {count} / {limit}",
   "Your sequence": "Vaše posloupnost",
-  "Hide settings": "Skrýt nastavení",
-  "Show settings": "Zobrazit nastavení",
   "Chord and notes guessing": "Hádání akordů a tónů",
   "Choose a mode: identify a chord name, click the chord notes in any order, or identify three random notes.":
     "Vyberte režim: určete název akordu, zahrajte jeho tóny v libovolném pořadí nebo určete tři náhodné tóny.",

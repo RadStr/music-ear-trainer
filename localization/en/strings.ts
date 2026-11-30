@@ -113,8 +113,6 @@ export const english = {
   "Failed guesses: {count} / {limit}": "Failed guesses: {count} / {limit}",
   "Hints used: {count} / {limit}": "Hints used: {count} / {limit}",
   "Your sequence": "Your sequence",
-  "Hide settings": "Hide settings",
-  "Show settings": "Show settings",
   "Chord and notes guessing": "Chord and notes guessing",
   "Choose a mode: identify a chord name, click the chord notes in any order, or identify three random notes.":
     "Choose a mode: identify a chord name, click the chord notes in any order, or identify three random notes.",

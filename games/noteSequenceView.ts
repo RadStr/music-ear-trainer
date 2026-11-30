@@ -3,7 +3,7 @@ import { ensureGuessFeedbackStyles } from "./guessFeedback";
 export interface NoteSequenceView {
   readonly element: HTMLElement;
   readonly backButton: HTMLButtonElement;
-  readonly settingsToggleButton: HTMLButtonElement;
+  readonly startNewGameButton: HTMLButtonElement;
   readonly form: HTMLFormElement;
   readonly noteCountInput: HTMLInputElement;
   readonly failureLimitInput: HTMLInputElement;
@@ -22,32 +22,6 @@ export interface NoteSequenceView {
   readonly attemptsOutput: HTMLOutputElement;
   readonly hintsOutput: HTMLOutputElement;
   readonly status: HTMLOutputElement;
-  setSettingsExpanded(expanded: boolean): void;
-}
-
-const SVG_NAMESPACE: "http://www.w3.org/2000/svg" = "http://www.w3.org/2000/svg";
-
-function createSettingsChevron(direction: "up" | "down"): SVGSVGElement {
-  const icon: SVGSVGElement = document.createElementNS(SVG_NAMESPACE, "svg");
-  icon.setAttribute("viewBox", "0 0 24 24");
-  icon.setAttribute("width", "24");
-  icon.setAttribute("height", "24");
-  icon.setAttribute("aria-hidden", "true");
-  const paths: readonly string[] =
-    direction === "up"
-      ? ["M 6 14 L 12 8 L 18 14", "M 6 20 L 12 14 L 18 20"]
-      : ["M 6 10 L 12 16 L 18 10", "M 6 4 L 12 10 L 18 4"];
-  for (const pathData of paths) {
-    const path: SVGPathElement = document.createElementNS(SVG_NAMESPACE, "path");
-    path.setAttribute("d", pathData);
-    path.setAttribute("fill", "none");
-    path.setAttribute("stroke", "currentColor");
-    path.setAttribute("stroke-width", "2");
-    path.setAttribute("stroke-linecap", "round");
-    path.setAttribute("stroke-linejoin", "round");
-    icon.append(path);
-  }
-  return icon;
 }
 
 /**
@@ -68,6 +42,11 @@ export function createNoteSequenceView(): NoteSequenceView {
     .note-sequence-settings h1 {
       margin-top: 0.75rem;
     }
+    .note-sequence-navigation {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
     .note-sequence-controls {
       align-items: end;
       display: flex;
@@ -76,16 +55,9 @@ export function createNoteSequenceView(): NoteSequenceView {
       margin: 1.5rem 0 0.5rem;
     }
     .note-sequence-controls[hidden],
-    .note-sequence-settings-toggle[hidden],
+    .note-sequence-navigation button[hidden],
     .note-sequence-game-panel[hidden] {
       display: none;
-    }
-    .note-sequence-settings-toggle {
-      cursor: pointer;
-      padding: 0.35rem 0.75rem;
-    }
-    .note-sequence-settings-toggle svg {
-      display: block;
     }
     .note-sequence-game-panel {
       margin-top: 1.5rem;
@@ -97,8 +69,7 @@ export function createNoteSequenceView(): NoteSequenceView {
       margin: 1rem 0;
     }
     .note-sequence-actions button,
-    .note-sequence-controls button,
-    .note-sequence-settings > button {
+    .note-sequence-controls button {
       cursor: pointer;
       padding: 0.35rem 0.75rem;
     }
@@ -167,17 +138,21 @@ export function createNoteSequenceView(): NoteSequenceView {
   backButton.className = "btn btn-outline-secondary";
   backButton.textContent = "Back to keyboard";
 
+  const startNewGameButton: HTMLButtonElement = document.createElement("button");
+  startNewGameButton.type = "button";
+  startNewGameButton.className = "btn btn-outline-secondary";
+  startNewGameButton.textContent = "Start a new game";
+  startNewGameButton.hidden = true;
+
+  const navigation: HTMLDivElement = document.createElement("div");
+  navigation.className = "note-sequence-navigation";
+  navigation.append(backButton, startNewGameButton);
+
   const heading: HTMLHeadingElement = document.createElement("h1");
   heading.textContent = "Note sequence";
   const instructions: HTMLParagraphElement = document.createElement("p");
   instructions.textContent =
     "Listen to the sequence, then play the notes in order. Select a numbered note below the keyboard to remove it.";
-
-  const settingsToggleButton: HTMLButtonElement = document.createElement("button");
-  settingsToggleButton.type = "button";
-  settingsToggleButton.className = "btn btn-outline-secondary note-sequence-settings-toggle";
-  settingsToggleButton.setAttribute("aria-controls", "note-sequence-controls");
-  settingsToggleButton.hidden = true;
 
   const form: HTMLFormElement = document.createElement("form");
   form.id = "note-sequence-controls";
@@ -296,24 +271,10 @@ export function createNoteSequenceView(): NoteSequenceView {
   status.className = "note-sequence-status";
   status.setAttribute("aria-live", "polite");
 
-  const setSettingsExpanded = (expanded: boolean): void => {
-    form.hidden = !expanded;
-    settingsToggleButton.setAttribute("aria-expanded", String(expanded));
-    settingsToggleButton.setAttribute(
-      "aria-label",
-      expanded ? "Hide settings" : "Show settings",
-    );
-    settingsToggleButton.replaceChildren(
-      createSettingsChevron(expanded ? "up" : "down"),
-    );
-  };
-  setSettingsExpanded(true);
-
   settingsPanel.append(
-    backButton,
+    navigation,
     heading,
     instructions,
-    settingsToggleButton,
     form,
   );
   gamePanel.append(
@@ -330,7 +291,7 @@ export function createNoteSequenceView(): NoteSequenceView {
   return {
     element,
     backButton,
-    settingsToggleButton,
+    startNewGameButton,
     form,
     noteCountInput,
     failureLimitInput,
@@ -349,6 +310,5 @@ export function createNoteSequenceView(): NoteSequenceView {
     attemptsOutput,
     hintsOutput,
     status,
-    setSettingsExpanded,
   };
 }

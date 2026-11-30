@@ -58,8 +58,8 @@ export class NoteSequenceController {
       event.preventDefault();
       this.startGame();
     });
-    this.view.settingsToggleButton.addEventListener("click", (_event: MouseEvent): void => {
-      this.view.setSettingsExpanded(this.view.form.hidden);
+    this.view.startNewGameButton.addEventListener("click", (): void => {
+      this.resetGame();
     });
     this.view.replayButton.addEventListener("click", (_event: MouseEvent): void => {
       this.playSequence();
@@ -118,9 +118,12 @@ export class NoteSequenceController {
     this.failureLimit = this.view.failureLimitInput.valueAsNumber || 3;
     this.hintsAllowed = this.view.hintLimitInput.valueAsNumber || 0;
     this.view.gamePanel.hidden = true;
-    this.view.settingsToggleButton.hidden = true;
-    this.view.setSettingsExpanded(true);
+    this.view.form.hidden = false;
+    this.view.startNewGameButton.hidden = true;
     this.view.status.textContent = "";
+    this.view.noteCountInput.setCustomValidity("");
+    this.view.failureLimitInput.setCustomValidity("");
+    this.view.hintLimitInput.setCustomValidity("");
     this.view.replayButton.hidden = false;
     this.view.replayButton.disabled = true;
     this.view.hintButton.disabled = true;
@@ -191,8 +194,8 @@ export class NoteSequenceController {
     this.gameActive = true;
     this.guess = [];
     this.submitted = false;
-    this.view.settingsToggleButton.hidden = false;
-    this.view.setSettingsExpanded(false);
+    this.view.form.hidden = true;
+    this.view.startNewGameButton.hidden = false;
     this.view.gamePanel.hidden = false;
     this.view.replayButton.disabled = false;
     this.view.replayButton.hidden = false;
@@ -424,10 +427,8 @@ export class NoteSequenceController {
   }
 
   private showSettingsForValidation(): void {
-    if (this.view.form.hidden) {
-      this.view.settingsToggleButton.hidden = false;
-      this.view.setSettingsExpanded(true);
-    }
+    this.view.form.hidden = false;
+    this.view.startNewGameButton.hidden = true;
   }
 
   private setKeyboardDisabled(disabled: boolean): void {

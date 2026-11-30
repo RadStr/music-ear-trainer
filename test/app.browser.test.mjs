@@ -436,6 +436,22 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
     assert.equal(await page.locator(".app-controls output").textContent(), "Single note");
 
     await page.getByRole("button", { name: "Note sequence game" }).click();
+    const sequenceGame = page.locator(".note-sequence-view");
+    const sequenceNavigation = sequenceGame.locator(".note-sequence-navigation");
+    assert.deepEqual(await sequenceNavigation.locator("button").allTextContents(), [
+      "Back to keyboard",
+      "Start a new game",
+    ]);
+    assert.equal(
+      await sequenceNavigation.evaluate((element) => getComputedStyle(element).display),
+      "flex",
+    );
+    assert.equal(await sequenceGame.locator(".note-sequence-controls").isVisible(), true);
+    assert.equal(await sequenceGame.locator(".note-sequence-game-panel").isVisible(), false);
+    assert.equal(
+      await sequenceGame.getByRole("button", { name: "Start a new game" }).isVisible(),
+      false,
+    );
     await page.locator("#sequence-note-count").fill("1");
     assert.equal(
       await page.locator(".note-sequence-randomize").evaluate(
@@ -447,12 +463,17 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
       Math.random = () => 0;
     });
     await page.getByRole("button", { name: "Start new game" }).click();
+    assert.equal(
+      await sequenceGame.getByRole("button", { name: "Start a new game" }).isVisible(),
+      true,
+    );
+    assert.equal(await sequenceGame.locator(".note-sequence-settings-toggle").count(), 0);
+    assert.equal(await sequenceGame.locator(".note-sequence-controls").isVisible(), false);
     const sequenceFinishButton = page.getByRole("button", { name: "Finish guess" });
     assert.equal(
       await sequenceFinishButton.evaluate((button) => getComputedStyle(button).color),
       "rgb(47, 109, 67)",
     );
-    const sequenceGame = page.locator(".note-sequence-view");
     await sequenceGame.getByRole("button", { name: "D4", exact: true }).click();
     await sequenceFinishButton.click();
     const incorrectSequenceGuess = page.locator(
@@ -488,6 +509,14 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
       /translate\([^,]+px, -/,
     );
     assert.equal(await page.locator(".exploding-text-effect").textContent(), "Correct!");
+    await sequenceGame.getByRole("button", { name: "Start a new game" }).click();
+    assert.equal(await sequenceGame.locator(".note-sequence-controls").isVisible(), true);
+    assert.equal(await sequenceGame.locator(".note-sequence-game-panel").isVisible(), false);
+    assert.equal(await sequenceGame.locator(".note-sequence-guess").textContent(), "");
+    assert.equal(
+      await sequenceGame.getByRole("button", { name: "Start a new game" }).isVisible(),
+      false,
+    );
 
     await page.getByRole("button", { name: "Back to keyboard" }).click();
     await page.getByRole("button", { name: "Chord and notes game" }).click();
