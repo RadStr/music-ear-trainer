@@ -1,3 +1,6 @@
 30-11-26:21-12-02 Start at 4th octave for keyboard controls
 
 30-11-26:21-23-28 For the note guessing game do the same thing we already did in some of the previous prompts, that is remove the chevron and make it behave as in the other games, that it is it should not be accessible.
+
+
+30-11-26:21-36-08 try to set the envelope default parameters based on the provided image
