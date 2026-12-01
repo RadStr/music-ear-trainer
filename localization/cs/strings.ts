@@ -97,6 +97,7 @@ export const czech = {
   "Decay (seconds)": "Pokles (sekundy)",
   "Sustain (0–1)": "Podržení (0–1)",
   "Release (seconds)": "Doznívání (sekundy)",
+  "Reset to default": "Obnovit výchozí",
   "Back to keyboard": "Zpět ke klaviatuře",
   "Note sequence": "Posloupnost tónů",
   "Listen to the sequence, then play the notes in order. Select a numbered note below the keyboard to remove it.":

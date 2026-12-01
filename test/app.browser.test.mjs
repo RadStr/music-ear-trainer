@@ -665,9 +665,16 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
       .click();
     await page.getByRole("button", { name: "Edit envelope" }).click();
     assert.equal(await page.locator("#envelope-attack").inputValue(), "0.42");
-    await page.getByRole("dialog", { name: "ADSR envelope" })
-      .getByRole("button", { name: "Done" })
-      .click();
+    await page.locator("#envelope-decay").fill("0.5");
+    await page.locator("#envelope-sustain").fill("0.4");
+    await page.locator("#envelope-release").fill("1.2");
+    const savedEnvelopeDialog = page.getByRole("dialog", { name: "ADSR envelope" });
+    await savedEnvelopeDialog.getByRole("button", { name: "Reset to default" }).click();
+    assert.equal(await page.locator("#envelope-attack").inputValue(), "0.04");
+    assert.equal(await page.locator("#envelope-decay").inputValue(), "0");
+    assert.equal(await page.locator("#envelope-sustain").inputValue(), "1");
+    assert.equal(await page.locator("#envelope-release").inputValue(), "3.95");
+    await savedEnvelopeDialog.getByRole("button", { name: "Done" }).click();
     const languageButton = page.getByRole("button", { name: "Language: English" });
     await languageButton.click();
     const languageDialog = page.getByRole("dialog", { name: "Select language" });

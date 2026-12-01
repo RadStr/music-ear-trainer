@@ -95,6 +95,7 @@ export const english = {
   "Decay (seconds)": "Decay (seconds)",
   "Sustain (0–1)": "Sustain (0–1)",
   "Release (seconds)": "Release (seconds)",
+  "Reset to default": "Reset to default",
   "Back to keyboard": "Back to keyboard",
   "Note sequence": "Note sequence",
   "Listen to the sequence, then play the notes in order. Select a numbered note below the keyboard to remove it.":

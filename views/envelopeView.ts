@@ -247,11 +247,15 @@ export function createEnvelopeView(): EnvelopeView {
   form.method = "dialog";
   const actions: HTMLDivElement = document.createElement("div");
   actions.className = "visualization-settings-actions";
+  const resetButton: HTMLButtonElement = document.createElement("button");
+  resetButton.type = "button";
+  resetButton.className = "btn btn-outline-secondary";
+  resetButton.textContent = "Reset to default";
   const doneButton: HTMLButtonElement = document.createElement("button");
   doneButton.type = "submit";
   doneButton.className = "btn btn-primary";
   doneButton.textContent = "Done";
-  actions.append(doneButton);
+  actions.append(resetButton, doneButton);
   form.append(controls, actions);
   dialog.append(title, form);
   element.append(toggleButton, dialog);
@@ -401,7 +405,21 @@ export function createEnvelopeView(): EnvelopeView {
     "5",
   );
 
+  function applyEnvelope(envelope: Envelope): void {
+    attackControl.numberInput.value = String(envelope.attack);
+    attackControl.rangeInput.value = String(envelope.attack);
+    decayControl.numberInput.value = String(envelope.decay);
+    decayControl.rangeInput.value = String(envelope.decay);
+    sustainControl.numberInput.value = String(envelope.sustain);
+    sustainControl.rangeInput.value = String(envelope.sustain);
+    releaseControl.numberInput.value = String(envelope.release);
+    releaseControl.rangeInput.value = String(envelope.release);
+    updateChart();
+    changeHandler(envelope);
+  }
+
   toggleButton.addEventListener("click", (): void => dialog.showModal());
+  resetButton.addEventListener("click", (): void => applyEnvelope(DEFAULT_ENVELOPE));
 
   updateChart();
 
@@ -410,18 +428,7 @@ export function createEnvelopeView(): EnvelopeView {
     setChangeHandler: (handler: (envelope: Envelope | undefined) => void): void => {
       changeHandler = handler;
     },
-    setEnvelope: (envelope: Envelope): void => {
-      attackControl.numberInput.value = String(envelope.attack);
-      attackControl.rangeInput.value = String(envelope.attack);
-      decayControl.numberInput.value = String(envelope.decay);
-      decayControl.rangeInput.value = String(envelope.decay);
-      sustainControl.numberInput.value = String(envelope.sustain);
-      sustainControl.rangeInput.value = String(envelope.sustain);
-      releaseControl.numberInput.value = String(envelope.release);
-      releaseControl.rangeInput.value = String(envelope.release);
-      updateChart();
-      changeHandler(envelope);
-    },
+    setEnvelope: applyEnvelope,
     readEnvelope: (): Envelope | undefined => readValues(true),
   };
 }

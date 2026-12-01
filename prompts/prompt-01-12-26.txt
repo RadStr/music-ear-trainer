@@ -1,0 +1,2 @@
+01-12-26:20-42-30 For the envelope settings, create button "Reset to default" that resets to the default settings
+
