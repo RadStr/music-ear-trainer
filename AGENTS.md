@@ -65,6 +65,7 @@ Run the smallest relevant check before finishing. Run both commands when a chang
 
 ## Testing
 
+- Write focused, independent tests—one test per behavior or feature—rather than combining unrelated assertions into a single large test. Explain the testing methodology at the top of each test file when it uses a non-obvious harness or setup.
 - Create or update a test when changing a method that starts, stops, restarts, schedules, seeks, buffers, or exposes state for audio playback.
 - Cover observable behavior, including success, failure, and repeated-restart cases where relevant.
 

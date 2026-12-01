@@ -1,0 +1,2 @@
+02-12-26:00-08-48 [Google Antigravity] The tests are not really good. Because everything is part of one big test. create more tests, one for each thing to test (You can still put all tests into a single file for now). Also put this rule into agents.md. And put explanation of testing methodology at the start of the test file.
+
