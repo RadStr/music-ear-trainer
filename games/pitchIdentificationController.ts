@@ -497,9 +497,7 @@ export class PitchIdentificationController {
     }
     this.hintsUsed += 1;
     this.updateHintsOutput();
-    window.alert(
-      localize(this.kind === "chords" ? "Chord and notes guessing" : "Scale guessing"),
-    );
+    window.alert(localize("TODO: to be implemented"));
   }
 
   private resetGuess(): void {

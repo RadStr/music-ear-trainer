@@ -106,6 +106,7 @@ export const english = {
   "Start new game": "Start new game",
   "Replay notes": "Replay notes",
   Hint: "Hint",
+  "TODO: to be implemented": "TODO: to be implemented",
   "Play my sequence": "Play my sequence",
   "Finish guess": "Finish guess",
   "Reset keys": "Reset keys",

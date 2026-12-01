@@ -108,6 +108,7 @@ export const czech = {
   "Start new game": "Začít novou hru",
   "Replay notes": "Přehrát tóny znovu",
   Hint: "Nápověda",
+  "TODO: to be implemented": "TODO: bude implementováno",
   "Play my sequence": "Přehrát mou posloupnost",
   "Finish guess": "Potvrdit odpověď",
   "Reset keys": "Vymazat tóny",

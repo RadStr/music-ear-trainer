@@ -375,7 +375,7 @@ export class NoteSequenceController {
     }
     this.hintsUsed += 1;
     this.updateHintsOutput();
-    window.alert(localize("Note sequence"));
+    window.alert(localize("TODO: to be implemented"));
   }
 
   private resetGuess(): void {
