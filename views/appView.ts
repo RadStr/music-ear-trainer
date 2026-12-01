@@ -43,7 +43,7 @@ export interface AppView {
   readonly keyboardContainer: HTMLDivElement;
   readonly chordDialog: HTMLDialogElement;
   readonly chordSelect: HTMLSelectElement;
-  readonly chordModeOutput: HTMLOutputElement;
+  readonly chordButton: HTMLButtonElement;
   readonly languageSelect: HTMLSelectElement;
 }
 
@@ -127,7 +127,7 @@ interface KeyboardControlsView {
   readonly loadCustomSamplesButton: HTMLButtonElement;
   readonly chordDialog: HTMLDialogElement;
   readonly chordSelect: HTMLSelectElement;
-  readonly chordModeOutput: HTMLOutputElement;
+  readonly chordButton: HTMLButtonElement;
 }
 
 interface KeyboardStatusView {
@@ -142,10 +142,10 @@ interface KeyboardScreenView extends KeyboardControlsView, KeyboardStatusView {
 }
 
 interface ChordSettingsView {
+  readonly label: HTMLSpanElement;
   readonly button: HTMLButtonElement;
   readonly dialog: HTMLDialogElement;
   readonly select: HTMLSelectElement;
-  readonly modeOutput: HTMLOutputElement;
 }
 
 interface AppVisualizationsView {
@@ -363,21 +363,27 @@ function createVisualizationSettings(): VisualizationSettingsView {
   };
 }
 
-function createChordSettingsButton(dialogId: string): HTMLButtonElement {
-  const button: HTMLButtonElement = document.createElement("button");
-  button.type = "button";
-  button.className = "btn btn-outline-secondary";
-  button.textContent = "Play chords";
-  button.setAttribute("aria-haspopup", "dialog");
-  button.setAttribute("aria-controls", dialogId);
-  return button;
+function createChordSettingsLabel(): HTMLSpanElement {
+  const label: HTMLSpanElement = document.createElement("span");
+  label.id = "chord-settings-label";
+  label.className = "keyboard-settings-group-title";
+  label.textContent = "Play chords";
+  return label;
 }
 
-function createChordModeOutput(): HTMLOutputElement {
-  const modeOutput: HTMLOutputElement = document.createElement("output");
-  modeOutput.setAttribute("aria-live", "polite");
-  modeOutput.textContent = "Single note";
-  return modeOutput;
+function createChordSettingsButton(
+  dialogId: string,
+  labelId: string,
+): HTMLButtonElement {
+  const button: HTMLButtonElement = document.createElement("button");
+  button.id = "chord-settings-button";
+  button.type = "button";
+  button.className = "btn btn-outline-secondary";
+  button.textContent = "Single note";
+  button.setAttribute("aria-haspopup", "dialog");
+  button.setAttribute("aria-controls", dialogId);
+  button.setAttribute("aria-labelledby", `${labelId} ${button.id}`);
+  return button;
 }
 
 function createChordSelect(): HTMLSelectElement {
@@ -432,11 +438,11 @@ function createChordSettingsDialog(
 }
 
 /**
- * Creates the chord playback button, mode readout, and selection dialog.
- * @returns The trigger button, dialog, chord select, and mode output.
+ * Creates the chord playback group label, trigger button, and selection dialog.
+ * @returns The group label, trigger button, dialog, and chord select.
  */
 function createChordSettings(): ChordSettingsView {
-  const modeOutput: HTMLOutputElement = createChordModeOutput();
+  const labelElement: HTMLSpanElement = createChordSettingsLabel();
   const title: HTMLHeadingElement = createDialogTitle(
     "chord-settings-title",
     "Keyboard playback",
@@ -446,12 +452,15 @@ function createChordSettings(): ChordSettingsView {
   const actions: HTMLDivElement = createDialogActions([createChordDoneButton()]);
   const form: HTMLFormElement = createChordSettingsForm(label, actions);
   const dialog: HTMLDialogElement = createChordSettingsDialog(title, form);
-  const button: HTMLButtonElement = createChordSettingsButton(dialog.id);
+  const button: HTMLButtonElement = createChordSettingsButton(
+    dialog.id,
+    labelElement.id,
+  );
   button.addEventListener("click", (): void => {
     dialog.returnValue = "";
     dialog.showModal();
   });
-  return { button, dialog, select, modeOutput };
+  return { label: labelElement, button, dialog, select };
 }
 
 function createLanguageButton(
@@ -893,22 +902,25 @@ function createAudioSourceGroup(
   return audioSourceGroup;
 }
 
-function createChordRow(chordSettings: ChordSettingsView): HTMLDivElement {
+function createChordGroup(chordSettings: ChordSettingsView): HTMLDivElement {
+  const chordGroup: HTMLDivElement = document.createElement("div");
+  chordGroup.className = "keyboard-settings-group keyboard-settings-chord-group";
   const chordRow: HTMLDivElement = document.createElement("div");
-  chordRow.className = "keyboard-settings-row keyboard-settings-chord-row";
-  chordRow.append(chordSettings.button, chordSettings.modeOutput);
-  return chordRow;
+  chordRow.className = "keyboard-settings-row";
+  chordRow.append(chordSettings.button);
+  chordGroup.append(chordSettings.label, chordRow);
+  return chordGroup;
 }
 
 function createKeyboardSettingsForm(
   keyCountElement: HTMLLabelElement,
   audioSourceGroup: HTMLDivElement,
-  chordRow: HTMLDivElement,
+  chordGroup: HTMLDivElement,
 ): HTMLFormElement {
   const form: HTMLFormElement = document.createElement("form");
   form.id = "keyboard-settings-form";
   form.className = "app-controls";
-  form.append(keyCountElement, audioSourceGroup, chordRow);
+  form.append(keyCountElement, audioSourceGroup, chordGroup);
   return form;
 }
 
@@ -978,11 +990,11 @@ function createKeyboardControls(): KeyboardControlsView {
     audioSourceRow,
     audioSourceControls.customSamplePanel.element,
   );
-  const chordRow: HTMLDivElement = createChordRow(chordSettings);
+  const chordGroup: HTMLDivElement = createChordGroup(chordSettings);
   const form: HTMLFormElement = createKeyboardSettingsForm(
     keyCountControl.element,
     audioSourceGroup,
-    chordRow,
+    chordGroup,
   );
   const settingsButton: HTMLButtonElement = createKeyboardSettingsButton();
   const title: HTMLHeadingElement = createDialogTitle(
@@ -1019,7 +1031,7 @@ function createKeyboardControls(): KeyboardControlsView {
     loadCustomSamplesButton: audioSourceControls.customSamplePanel.loadButton,
     chordDialog: chordSettings.dialog,
     chordSelect: chordSettings.select,
-    chordModeOutput: chordSettings.modeOutput,
+    chordButton: chordSettings.button,
   };
 }
 
@@ -1367,11 +1379,8 @@ const APP_VIEW_STYLES: string = `
       flex-wrap: wrap;
       gap: 0.75rem;
     }
-    .keyboard-settings-chord-row {
-      align-items: center;
-    }
-    .keyboard-settings-chord-row output {
-      min-height: 0;
+    .keyboard-settings-chord-group {
+      gap: 0.4rem;
     }
     .keyboard-settings-dialog .app-controls > .btn-primary {
       align-self: end;
@@ -1456,11 +1465,14 @@ const APP_VIEW_STYLES: string = `
       margin: 0 0 1rem;
       padding-top: 1.25rem;
     }
-    .app-controls label {
+    .app-controls label,
+    .keyboard-settings-group-title {
       color: #4b4c64;
-      display: grid;
       font-size: 0.85rem;
       font-weight: 650;
+    }
+    .app-controls label {
+      display: grid;
       gap: 0.4rem;
     }
     .app-controls .form-control,
@@ -1735,7 +1747,7 @@ export function createAppView(envelopeView: EnvelopeView, locale: Locale): AppVi
     keyboardContainer: keyboardScreen.keyboardContainer,
     chordDialog: keyboardScreen.chordDialog,
     chordSelect: keyboardScreen.chordSelect,
-    chordModeOutput: keyboardScreen.chordModeOutput,
+    chordButton: keyboardScreen.chordButton,
     languageSelect: header.languageSelect,
   };
 }

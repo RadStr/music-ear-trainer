@@ -1,2 +1,4 @@
 02-12-26:00-08-48 [Google Antigravity] The tests are not really good. Because everything is part of one big test. create more tests, one for each thing to test (You can still put all tests into a single file for now). Also put this rule into agents.md. And put explanation of testing methodology at the start of the test file.
 
+
+02-12-26:00-24-20 [Google Antigravity] Play chords should also have some title like the rest of the groups. Respectively - the title sohuld be Play chords and under it the current button that is named play chords, except its text will be the currently chosen chord to play. And the text next to it should be removed.

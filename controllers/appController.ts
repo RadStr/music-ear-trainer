@@ -258,7 +258,7 @@ export class AppController {
         throw new Error("The selected keyboard playback option is missing.");
       }
       this.selectedChordId = selectedChordId;
-      this.view.chordModeOutput.textContent = selectedOption.textContent;
+      this.view.chordButton.textContent = selectedOption.textContent;
       this.persistSettings();
     });
     window.addEventListener("blur", (): void => this.releaseAllVoices());
@@ -283,7 +283,7 @@ export class AppController {
     if (!selectedOption) {
       throw new Error("The saved keyboard playback option is missing.");
     }
-    this.view.chordModeOutput.textContent = selectedOption.textContent;
+    this.view.chordButton.textContent = selectedOption.textContent;
     this.view.volumeInput.value = String(this.settings.volume);
     this.view.volumeOutput.textContent = `${this.settings.volume}%`;
     this.view.customSampleUrlInput.value =
@@ -353,7 +353,7 @@ export class AppController {
     if (!selectedChordOption) {
       throw new Error("The saved keyboard playback option is missing.");
     }
-    this.view.chordModeOutput.textContent = selectedChordOption.textContent;
+    this.view.chordButton.textContent = selectedChordOption.textContent;
     this.view.sourceSelect.value =
       state.selectedSource === "sine" ||
       state.selectedSource === "square" ||

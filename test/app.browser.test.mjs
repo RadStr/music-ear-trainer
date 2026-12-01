@@ -170,9 +170,18 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     assert.equal(await keyboardSettingsDialog.isVisible(), true);
     assert.equal(await keyboardSettingsDialog.locator("#key-count").isVisible(), true);
     assert.equal(
+      await keyboardSettingsDialog.getByText("Play chords", { exact: true }).isVisible(),
+      true,
+    );
+    assert.equal(
       await keyboardSettingsDialog.getByRole("button", { name: "Play chords" }).isVisible(),
       true,
     );
+    assert.equal(
+      await keyboardSettingsDialog.getByRole("button", { name: "Play chords" }).textContent(),
+      "Single note",
+    );
+    assert.equal(await keyboardSettingsDialog.locator(".app-controls output").count(), 0);
 
     const originalKeyCount = await keyboardSettingsDialog.locator("#key-count").inputValue();
     const originalSource = await keyboardSettingsDialog.locator("#sound-source").inputValue();
@@ -489,9 +498,10 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
       releasedChordVoices.map((frequency) => Math.round(frequency * 100) / 100),
       [293.66, 369.99, 440],
     );
-    assert.equal(await page.locator(".app-controls output").textContent(), "C major triad");
 
     await keyboardSettingsButton.click();
+    assert.equal(await chordButton.textContent(), "C major triad");
+    assert.equal(await page.locator(".app-controls output").count(), 0);
     await chordButton.click();
     await chordSelect.selectOption("single-note");
     await chordDialog.getByRole("button", { name: "Done" }).click();
@@ -514,7 +524,7 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
       Math.abs(singleNotePlayback.frequencies.at(-1) - 293.6647679174076) < 1e-9,
       "single-note mode should play only the pressed key",
     );
-    assert.equal(await page.locator(".app-controls output").textContent(), "Single note");
+    assert.equal(await page.locator("#chord-settings-button").textContent(), "Single note");
   });
 
   test("note sequence game evaluates guesses, shows celebration effects, and resets", async () => {
@@ -759,7 +769,7 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
       true,
     );
     assert.equal(await page.locator("#sound-source").inputValue(), "square");
-    assert.equal(await page.locator(".app-controls output").textContent(), "C major triad");
+    assert.equal(await page.locator("#chord-settings-button").textContent(), "C major triad");
 
     await page.getByRole("button", { name: "Keyboard settings" }).click();
     assert.equal(await page.locator("#key-count").inputValue(), "36");
@@ -769,14 +779,14 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     await keyboardDialog.getByRole("button", { name: "Reset to default" }).click();
     assert.equal(await page.locator("#key-count").inputValue(), "88");
     assert.equal(await page.locator("#sound-source").inputValue(), "sine");
-    assert.equal(await page.locator(".app-controls output").textContent(), "Single note");
+    assert.equal(await page.locator("#chord-settings-button").textContent(), "Single note");
 
     await keyboardDialog.getByRole("button", { name: "Close" }).click();
     await page.waitForFunction(
       () => document.querySelector("#sound-source")?.value === "square",
     );
     assert.equal(await page.locator("#sound-source").inputValue(), "square");
-    assert.equal(await page.locator(".app-controls output").textContent(), "C major triad");
+    assert.equal(await page.locator("#chord-settings-button").textContent(), "C major triad");
 
     await page.getByRole("button", { name: "Keyboard settings" }).click();
     await keyboardDialog.getByRole("button", { name: "Reset to default" }).click();
