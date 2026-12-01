@@ -4,4 +4,7 @@
 01-12-26:21-50-35 [Google Antigravity] Please extend agents.md by a variant of this rule: If the changes are made using github copilot, make github copilot as a coauthor. However, newly I am also trying google's antigravity, so either put it as a coauthor, if it is even possible and if not, put it at least to the commit message as additional info or maybe it might be better to put it into the prompt recording for which model provider was the prompt asked.
 
 
-01-12-26:22-03-45 [Google Antigravity] Ideally repair the already recorded prompts by adding the correct used model/assistent to them 
+01-12-26:22-03-45 [Google Antigravity] Ideally repair the already recorded prompts by adding the correct used model/assistent to them
+
+
+01-12-26:23-00-03 [Google Antigravity] Add a reset settings button to the keyboard settings. 

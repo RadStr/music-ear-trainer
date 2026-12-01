@@ -660,9 +660,29 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
     await page.getByRole("button", { name: "Keyboard settings" }).click();
     assert.equal(await page.locator("#key-count").inputValue(), "36");
     assert.equal(await page.locator("#app-volume").inputValue(), "55");
-    await page.getByRole("dialog", { name: "Keyboard settings" })
-      .getByRole("button", { name: "Close" })
-      .click();
+    const savedKeyboardDialog = page.getByRole("dialog", { name: "Keyboard settings" });
+    await savedKeyboardDialog.getByRole("button", { name: "Reset to default" }).click();
+    assert.equal(await page.locator("#key-count").inputValue(), "88");
+    assert.equal(await page.locator("#sound-source").inputValue(), "sine");
+    assert.equal(await page.locator(".app-controls output").textContent(), "Single note");
+    await savedKeyboardDialog.getByRole("button", { name: "Close" }).click();
+    assert.equal(await page.locator("#sound-source").inputValue(), "square");
+    assert.equal(await page.locator(".app-controls output").textContent(), "C major triad");
+    await page.getByRole("button", { name: "Keyboard settings" }).click();
+    await savedKeyboardDialog.getByRole("button", { name: "Reset to default" }).click();
+    await savedKeyboardDialog.getByRole("button", { name: "Apply" }).click();
+    assert.equal(await keyboard.locator(".piano-key").count(), 88);
+    assert.deepEqual(
+      await page.evaluate(
+        () => JSON.parse(localStorage.getItem("radstr-learning-by-ear.settings")).keyboard,
+      ),
+      {
+        keyCount: 88,
+        playbackSelection: "single-note",
+        audioSource: "sine",
+        customSampleDirectoryUrl: "",
+      },
+    );
     await page.getByRole("button", { name: "Edit envelope" }).click();
     assert.equal(await page.locator("#envelope-attack").inputValue(), "0.42");
     await page.locator("#envelope-decay").fill("0.5");
@@ -722,7 +742,7 @@ test("the built app plays C4 through C5 at the correct sine frequencies", async 
     );
     assert.equal(savedSettings.version, 1);
     assert.equal(savedSettings.locale, "cs");
-    assert.equal(savedSettings.keyboard.keyCount, 36);
+    assert.equal(savedSettings.keyboard.keyCount, 88);
     assert.deepEqual(pageErrors, []);
   } finally {
     await browser?.close();

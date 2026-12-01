@@ -16,6 +16,7 @@ export interface AppView {
   readonly visualizationDialog: HTMLDialogElement;
   readonly keyboardSettingsButton: HTMLButtonElement;
   readonly keyboardSettingsDialog: HTMLDialogElement;
+  readonly resetKeyboardSettingsButton: HTMLButtonElement;
   readonly audioWaveCheckbox: HTMLInputElement;
   readonly playedKeysCheckbox: HTMLInputElement;
   readonly sineIntersectionCheckbox: HTMLInputElement;
@@ -115,6 +116,7 @@ interface AudioSourceControlsView {
 interface KeyboardControlsView {
   readonly settingsButton: HTMLButtonElement;
   readonly settingsDialog: HTMLDialogElement;
+  readonly resetButton: HTMLButtonElement;
   readonly form: HTMLFormElement;
   readonly keyCountInput: HTMLInputElement;
   readonly sourceSelect: HTMLSelectElement;
@@ -940,6 +942,14 @@ function createKeyboardSettingsCloseButton(): HTMLButtonElement {
   return closeButton;
 }
 
+function createKeyboardSettingsResetButton(): HTMLButtonElement {
+  const resetButton: HTMLButtonElement = document.createElement("button");
+  resetButton.type = "button";
+  resetButton.className = "btn btn-outline-secondary";
+  resetButton.textContent = localize("Reset to default");
+  return resetButton;
+}
+
 function createKeyboardSettingsDialog(
   title: HTMLHeadingElement,
   form: HTMLFormElement,
@@ -980,7 +990,9 @@ function createKeyboardControls(): KeyboardControlsView {
     "Keyboard settings",
   );
   const closeButton: HTMLButtonElement = createKeyboardSettingsCloseButton();
+  const resetButton: HTMLButtonElement = createKeyboardSettingsResetButton();
   const actions: HTMLDivElement = createDialogActions([
+    resetButton,
     createKeyboardSettingsApplyButton(form.id),
     closeButton,
   ]);
@@ -995,6 +1007,7 @@ function createKeyboardControls(): KeyboardControlsView {
   return {
     settingsButton,
     settingsDialog,
+    resetButton,
     form,
     keyCountInput: keyCountControl.input,
     sourceSelect: audioSourceControls.sourceSelect,
@@ -1694,6 +1707,7 @@ export function createAppView(envelopeView: EnvelopeView, locale: Locale): AppVi
     visualizationDialog: header.dialog,
     keyboardSettingsButton: keyboardScreen.settingsButton,
     keyboardSettingsDialog: keyboardScreen.settingsDialog,
+    resetKeyboardSettingsButton: keyboardScreen.resetButton,
     audioWaveCheckbox: header.audioWaveCheckbox,
     playedKeysCheckbox: header.playedKeysCheckbox,
     sineIntersectionCheckbox: header.sineIntersectionCheckbox,

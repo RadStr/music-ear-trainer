@@ -19,6 +19,7 @@ import {
 } from "../settings/app-settings";
 import type { Locale } from "../settings/language-settings";
 import {
+  DEFAULT_KEYBOARD_SETTINGS,
   isAudioSource,
   isKeyboardPlaybackSelection,
   type KeyboardPlaybackSelection,
@@ -40,6 +41,16 @@ interface VisualizationControl {
   readonly checkbox: HTMLInputElement;
   readonly panel: HTMLElement;
   readonly draw: (playedNotes: readonly number[], audioWave: Float32Array) => void;
+}
+
+interface KeyboardControlsState {
+  readonly selectedSource: AppSettings["keyboard"]["audioSource"];
+  readonly selectedChordId: ChordSelection;
+  readonly keyCount: string;
+  readonly customSampleDirectoryUrl: string;
+  readonly customSampleValidationMessage: string;
+  readonly persistedCustomSampleDirectoryUrl: string;
+  readonly soundStatus?: string;
 }
 
 interface KeyboardSettingsSnapshot {
@@ -192,6 +203,9 @@ export class AppController {
         this.view.keyboardSettingsDialog.close("apply");
       }
     });
+    this.view.resetKeyboardSettingsButton.addEventListener("click", (): void => {
+      this.resetKeyboardSettings();
+    });
     this.view.keyboardSettingsButton.addEventListener("click", (): void => {
       this.keyboardSettingsSnapshot = {
         settings: this.settings,
@@ -217,35 +231,16 @@ export class AppController {
         return;
       }
       this.settings = snapshot.settings;
-      this.selectedSource = snapshot.selectedSource;
-      this.selectedChordId = snapshot.selectedChordId;
-      this.view.keyCountInput.value = snapshot.keyCount;
-      this.view.customSampleUrlInput.value = snapshot.customSampleDirectoryUrl;
-      this.view.customSampleUrlInput.setCustomValidity(
-        snapshot.customSampleValidationMessage,
-      );
-      this.view.chordSelect.value = snapshot.selectedChordId;
-      const selectedChordOption: HTMLOptionElement | null =
-        this.view.chordSelect.selectedOptions.item(0);
-      if (!selectedChordOption) {
-        throw new Error("The saved keyboard playback option is missing.");
-      }
-      this.view.chordModeOutput.textContent = selectedChordOption.textContent;
-      this.view.sourceSelect.value =
-        snapshot.selectedSource === "sine" ||
-        snapshot.selectedSource === "square" ||
-        snapshot.selectedSource === "sawtooth"
-          ? snapshot.selectedSource
-          : "sine";
-      if (snapshot.settings.keyboard.customSampleDirectoryUrl.length > 0) {
-        this.customAudioController.setDirectoryUrl(
+      this.restoreKeyboardControls({
+        selectedSource: snapshot.selectedSource,
+        selectedChordId: snapshot.selectedChordId,
+        keyCount: snapshot.keyCount,
+        customSampleDirectoryUrl: snapshot.customSampleDirectoryUrl,
+        customSampleValidationMessage: snapshot.customSampleValidationMessage,
+        persistedCustomSampleDirectoryUrl:
           snapshot.settings.keyboard.customSampleDirectoryUrl,
-        );
-      } else {
-        this.customAudioController.clearDirectoryUrl();
-      }
-      this.updateSoundSourceUI();
-      this.view.soundStatus.textContent = snapshot.soundStatus;
+        soundStatus: snapshot.soundStatus,
+      });
       this.settingsStorage.storeSettings(snapshot.settings);
     });
     this.view.chordDialog.addEventListener("close", (): void => {
@@ -318,6 +313,63 @@ export class AppController {
           `Unable to restore sample directory: ${message}`;
         this.selectedSource = "sine";
       }
+    }
+  }
+
+  private resetKeyboardSettings(): void {
+    this.settings = {
+      ...this.settings,
+      keyboard: DEFAULT_KEYBOARD_SETTINGS,
+    };
+    this.restoreKeyboardControls({
+      selectedSource: DEFAULT_KEYBOARD_SETTINGS.audioSource,
+      selectedChordId: DEFAULT_KEYBOARD_SETTINGS.playbackSelection,
+      keyCount: String(DEFAULT_KEYBOARD_SETTINGS.keyCount),
+      customSampleDirectoryUrl:
+        DEFAULT_KEYBOARD_SETTINGS.customSampleDirectoryUrl,
+      customSampleValidationMessage: "",
+      persistedCustomSampleDirectoryUrl:
+        DEFAULT_KEYBOARD_SETTINGS.customSampleDirectoryUrl,
+    });
+    this.settingsStorage.storeSettings(this.settings);
+  }
+
+  /**
+   * Restores keyboard settings form inputs, sound source UI, and custom sample URL state.
+   * @param state The keyboard control state to apply.
+   */
+  private restoreKeyboardControls(state: KeyboardControlsState): void {
+    this.selectedSource = state.selectedSource;
+    this.selectedChordId = state.selectedChordId;
+    this.view.keyCountInput.value = state.keyCount;
+    this.view.keyCountInput.setCustomValidity("");
+    this.view.customSampleUrlInput.value = state.customSampleDirectoryUrl;
+    this.view.customSampleUrlInput.setCustomValidity(
+      state.customSampleValidationMessage,
+    );
+    this.view.chordSelect.value = state.selectedChordId;
+    const selectedChordOption: HTMLOptionElement | null =
+      this.view.chordSelect.selectedOptions.item(0);
+    if (!selectedChordOption) {
+      throw new Error("The saved keyboard playback option is missing.");
+    }
+    this.view.chordModeOutput.textContent = selectedChordOption.textContent;
+    this.view.sourceSelect.value =
+      state.selectedSource === "sine" ||
+      state.selectedSource === "square" ||
+      state.selectedSource === "sawtooth"
+        ? state.selectedSource
+        : "sine";
+    if (state.persistedCustomSampleDirectoryUrl.length > 0) {
+      this.customAudioController.setDirectoryUrl(
+        state.persistedCustomSampleDirectoryUrl,
+      );
+    } else {
+      this.customAudioController.clearDirectoryUrl();
+    }
+    this.updateSoundSourceUI();
+    if (state.soundStatus !== undefined) {
+      this.view.soundStatus.textContent = state.soundStatus;
     }
   }
 
