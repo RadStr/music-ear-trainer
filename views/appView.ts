@@ -991,10 +991,11 @@ function createKeyboardControls(): KeyboardControlsView {
   );
   const closeButton: HTMLButtonElement = createKeyboardSettingsCloseButton();
   const resetButton: HTMLButtonElement = createKeyboardSettingsResetButton();
+  const applyButton: HTMLButtonElement = createKeyboardSettingsApplyButton(form.id);
   const actions: HTMLDivElement = createDialogActions([
     resetButton,
-    createKeyboardSettingsApplyButton(form.id),
     closeButton,
+    applyButton,
   ]);
   const settingsDialog: HTMLDialogElement = createKeyboardSettingsDialog(
     title,
