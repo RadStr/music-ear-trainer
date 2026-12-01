@@ -1,13 +1,13 @@
-30-11-26:21-12-02 Start at 4th octave for keyboard controls
+30-11-26:21-12-02 [Google Antigravity] Start at 4th octave for keyboard controls
 
-30-11-26:21-23-28 For the note guessing game do the same thing we already did in some of the previous prompts, that is remove the chevron and make it behave as in the other games, that it is it should not be accessible.
-
-
-30-11-26:21-36-08 try to set the envelope default parameters based on the provided image
-
-30-11-26:21-51-15 The keyboard settings layout is kinda bad. Put each setting on a separate line instead of having everything on a single line. Where wavefor should have 3 items. Simply put everything on a seaprate row but keep the groupings.
-
-30-11-26:22-01-57 Looking at the @[views\appView.ts] there are many html elements. Almost always you create the element and then set its atributes. Create for each html element where you do this stuff a separate method that handles it. so for example you would do const customSourceButton = createCustomSourceButton() and that it will contain the relevant code.
+30-11-26:21-23-28 [Google Antigravity] For the note guessing game do the same thing we already did in some of the previous prompts, that is remove the chevron and make it behave as in the other games, that it is it should not be accessible.
 
 
-30-11-26:23-10-21 For the alerts that are shown when hint is clicked - write "TODO: to be implemented" instead of the current implementation that prints the name of the game
+30-11-26:21-36-08 [Google Antigravity] try to set the envelope default parameters based on the provided image
+
+30-11-26:21-51-15 [Google Antigravity] The keyboard settings layout is kinda bad. Put each setting on a separate line instead of having everything on a single line. Where wavefor should have 3 items. Simply put everything on a seaprate row but keep the groupings.
+
+30-11-26:22-01-57 [Google Antigravity] Looking at the @[views\appView.ts] there are many html elements. Almost always you create the element and then set its atributes. Create for each html element where you do this stuff a separate method that handles it. so for example you would do const customSourceButton = createCustomSourceButton() and that it will contain the relevant code.
+
+
+30-11-26:23-10-21 [Google Antigravity] For the alerts that are shown when hint is clicked - write "TODO: to be implemented" instead of the current implementation that prints the name of the game

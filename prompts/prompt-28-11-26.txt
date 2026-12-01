@@ -1,34 +1,34 @@
-28-11-26:00-20-51 Can you please create a model directory that will have settings-storage file. The file will store all relevant settings from the previous playing - Namely - which visualization checkboxes are checked. The envelope settings and the keyboard settings (number of keys, ...). Make sure to separate the fields that are serialized somehow in the code, so it is clear where to add new possible settings to serialize. Extend agents.md accordingly.
+28-11-26:00-20-51 [GitHub Copilot] Can you please create a model directory that will have settings-storage file. The file will store all relevant settings from the previous playing - Namely - which visualization checkboxes are checked. The envelope settings and the keyboard settings (number of keys, ...). Make sure to separate the fields that are serialized somehow in the code, so it is clear where to add new possible settings to serialize. Extend agents.md accordingly.
 
-28-11-26:00-39-24 Make the store/load of settings class methods and make it implement general interface. We do this so we can possibly support another storages.
+28-11-26:00-39-24 [GitHub Copilot] Make the store/load of settings class methods and make it implement general interface. We do this so we can possibly support another storages.
 
 Change the storage key to radstr-learning-by-ear.settings
 
-28-11-26:01-16-52 Make the finish guess button text less black.
+28-11-26:01-16-52 [GitHub Copilot] Make the finish guess button text less black.
 Center the random note length to the vertical middle
 Put the keyboard settings and edit envelope into a single line and imrpove the cog in keyboard settings
-28-11-26:01-23-11
+28-11-26:01-23-11 [GitHub Copilot]
 Create effects directory. Create interface Effect in a file with the same name. and create implementation of it. Named ConfettiEffect. It will simply show confetti. This effect will be triggered when user guesses correctly. Create another Effect named Exploding text. It will take a text, slowly make it float a bit up and then it explodes and throws the letters across the screen. The interface of effect probably gets some data (which do not necessarily have to be text string but maybe something more advanced, so the type should be string | object or something like that)
 
-28-11-26:01-35-01 The win should be combination of confetti and exploding text - so it should be an array of effects that are triggered
+28-11-26:01-35-01 [GitHub Copilot] The win should be combination of confetti and exploding text - so it should be an array of effects that are triggered
 Also the confetti should go from bottom to up.
 
-28-11-26:01-42-28 For the dialogs clicking outside of them should close them. Fix it and also put it into agents.md.
+28-11-26:01-42-28 [GitHub Copilot] For the dialogs clicking outside of them should close them. Fix it and also put it into agents.md.
 
-28-11-26:01-46-09 Rename the [closeOnBackdropClick](views/dialog.ts#L5) to something like addEventListenerHandlingBackdropClick or something similiar like that
+28-11-26:01-46-09 [GitHub Copilot] Rename the [closeOnBackdropClick](views/dialog.ts#L5) to something like addEventListenerHandlingBackdropClick or something similiar like that
 
-28-11-26:01-50-13 What ist he point of update keyboard button in the settings? Now that I am at it, create a settings directory and put the setting files there
+28-11-26:01-50-13 [GitHub Copilot] What ist he point of update keyboard button in the settings? Now that I am at it, create a settings directory and put the setting files there
 
-28-11-26:01-53-43 Ok I see. Then the setting storage and localstorage should be two files in the previous directory that you probably just removed and the settings themselves should be files in the settings directory
+28-11-26:01-53-43 [GitHub Copilot] Ok I see. Then the setting storage and localstorage should be two files in the previous directory that you probably just removed and the settings themselves should be files in the settings directory
 
-28-11-26:12-19-56 Remove dist directory from GitHub
+28-11-26:12-19-56 [GitHub Copilot] Remove dist directory from GitHub
 
-28-11-26:12-23-17 Add localization. Either use some library or do it manually. The localizations should be present in localization directory under "cs", "en" subdirectories. For now add only these two languages. Also add the information about localization to agents.md
+28-11-26:12-23-17 [GitHub Copilot] Add localization. Either use some library or do it manually. The localizations should be present in localization directory under "cs", "en" subdirectories. For now add only these two languages. Also add the information about localization to agents.md
 
-28-11-26:12-36-29 1) The locale should be part of settings.
+28-11-26:12-36-29 [GitHub Copilot] 1) The locale should be part of settings.
 2) You should add button at top right that lets me change language
 3) Since the czech version is ai generated put into the combobox "CZ (AI)"
 4) Integrate the AI into the agents.md that is if a new translation is ai generated it should have AI suffix in the combobox that lets me choose language.
 
-28-11-26:13-05-27 in local-sotrage-settings storage and other files (probably at least appController seems to be doing that), remove the code that handles two different versions of settings. Nobody is using the application yet so it is not needed. Just keep the version with locale and storage key.
+28-11-26:13-05-27 [GitHub Copilot] in local-sotrage-settings storage and other files (probably at least appController seems to be doing that), remove the code that handles two different versions of settings. Nobody is using the application yet so it is not needed. Just keep the version with locale and storage key.
 And move the settings version back to 1.

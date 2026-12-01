@@ -1,21 +1,21 @@
-26-11-26:12-01-55
+26-11-26:12-01-55 [GitHub Copilot]
 Ok two questions: 1) Why is the test:browser:install a script and not a devdependency?
 2) I do not seem the playwright/cypress or whatever ui testing tool to perform the actual clicking, or maybe I am jsut not looking to the right place, can you point me to the place where the clicking of the keys on keyboard is happening nad the sound/played oscillators are tested.
 
 Do not change anything just point me to the place
 
-26-11-26:12-04-41
+26-11-26:12-04-41 [GitHub Copilot]
 Ok, can you add comments into the tests explaining them and we are good to go
 
-26-11-26:12-18-51
+26-11-26:12-18-51 [GitHub Copilot]
 I newly added the following commands, can you tell me
 1) if You understand the, 2) If they are clear
 3) is there a way to improve them to make them more easily satisfiable by you.
 
-26-11-26:15-12-54
+26-11-26:15-12-54 [GitHub Copilot]
 This is kind of hard to read, can you put the suggestion directly into the agents.md
 
-26-11-26:15-15-51
+26-11-26:15-15-51 [GitHub Copilot]
 <side-chat-context>
 length=131
 This is a side conversation. Prefer explanation over action; do not make changes or carry out work unless the user explicitly asks.
@@ -25,62 +25,62 @@ Explain what this terminal command will do. Do not run it.
 
 ``node -e "const ts=require('typescript'),fs=require('fs'),glob=require('glob'); for(const f of glob.sync('**/*.ts',{ignore:['node_modules/**','dist/**']})){const s=ts.createSourceFile(f,fs.readFileSync(f,'utf8'),ts.ScriptTarget.Latest,true); function vis(n){if(ts.isMethodDeclaration(n)||ts.isFunctionDeclaration(n)||ts.isConstructorDeclaration(n)||ts.isGetAccessorDeclaration(n)||ts.isSetAccessorDeclaration(n)||ts.isArrowFunction(n)&&ts.isVariableDeclaration(n.parent)){const start=s.getLineAndCharacterOfPosition(n.getStart()).line+1,end=s.getLineAndCharacterOfPosition(n.end()).line+1,name=n.name?.getText(s)||n.parent?.name?.getText(s)||'<arrow>';console.log(`${f}:${start}-${end} ${name} len=${end-start+1} mod=${n.modifiers?.map(m=>ts.SyntaxKind[m.kind]).join(',')||''}`)} ts.forEachChild(n,vis)} vis(s)}"``
 
-26-11-26:15-34-31
+26-11-26:15-34-31 [GitHub Copilot]
 Can you satisfy the [## Testing](AGENTS.md#L45-L49) and [## Comments](AGENTS.md#L50-L54) for all of the existing code.
 
-26-11-26:15-44-08
+26-11-26:15-44-08 [GitHub Copilot]
 Why did you not run git init?
 
-26-11-26:15-46-30
+26-11-26:15-46-30 [GitHub Copilot]
 Ok can you fix the agents.md so this does not happen, that is copnsider the root of this app and not the parent directories?
 
-26-11-26:16-48-30
+26-11-26:16-48-30 [GitHub Copilot]
 Can you please satisfy the [## Recording prompts](AGENTS.md#L63-L69) section for all of the existing prompts within this project. Use the times of sending the prompts, not current time
 
-26-11-26:16-57-11
+26-11-26:16-57-11 [GitHub Copilot]
 One issue:
 1) I noticed that you included one prompt multiple times, because the services were down or something, so I sent it multiple times, so do the following
  a) Can you remove the duplicates
  b) Extend AGENTS.md to make sure that it will not happen again
 
-26-11-26:17-00-35
+26-11-26:17-00-35 [GitHub Copilot]
 The prompt may have been sent on previous days, it is not necessary that it all happened on the same day.
 
-26-11-26:17-04-50
+26-11-26:17-04-50 [GitHub Copilot]
 You are not running git add . as I asked you in the agents.md, why is that so? Answer and fix the agents.md so it will nto happen anymore
 
-26-11-26:17-09-26
+26-11-26:17-09-26 [GitHub Copilot]
 Ok, I guess. But ideally you would run the git commit command or something or show me dialog or something. Simply showing 'Please commit with a message such as `Clarify staging instructions`' is not enough, I can easily miss that.
 
-26-11-26:17-17-25
+26-11-26:17-17-25 [GitHub Copilot]
 Ok thanks. Now can you please change the agents.md so oyu include the option with custom git commit message
 
-26-11-26:17-21-31
+26-11-26:17-21-31 [GitHub Copilot]
 Can you remove the hello.ts
 
-26-11-26:17-25-46
+26-11-26:17-25-46 [GitHub Copilot]
 There are two issues:
 1) You did not add the prompt from the previous "remove hellot.ts"? Why? Can you gix Agents.md so it will not happen
 2) Ideally you would run ask me for committing only after I accept all changes, but I don't know whether it is possible, if not or it will complicate the workflow, keep it as it is.
 
-26-11-26:17-35-08
+26-11-26:17-35-08 [GitHub Copilot]
 WEll you do not ask after I confirm the changes in copilot, you ask right after yo uare done. But that is honestly fine, just clean the agents.md so it works correctly. That is you start asking after you finish prompt. Ideally you would ask after I click keep/deny on all changes but that seems not to be possible right? First answer if it is possible, do not change anything yet.
 
-26-11-26:17-35-33
+26-11-26:17-35-33 [GitHub Copilot]
 Yeah that is honestly fine, just propagate it to the agents.md
 
-26-11-26:17-38-32
+26-11-26:17-38-32 [GitHub Copilot]
 Sometimes prompts are not in the output why is that so? is it because they do not change any file?
 
-26-11-26:17-41-21
+26-11-26:17-41-21 [GitHub Copilot]
 Ok but you did not include this prompt - WEll you do not ask after I confirm the changes in copilot, you ask right after yo uare done. But that is honestly fine, just clean the agents.md so it works correctly. That is you start asking after you finish prompt. Ideally you would ask after I click keep/deny on all changes but that seems not to be possible right? First answer if it is possible, do not change anything yet?
 
 Why?
 
-26-11-26:17-44-01
+26-11-26:17-44-01 [GitHub Copilot]
 OK extend agents.md. You are right that I do not want ot include conversational clarifications. I want to include them only if the next prompt refers to them. For example I ask to clarify something. And in the next prompt I say "Ok, do it.". Then the previous clarifying prompt should be recorded
 
-26-11-26:18-01-13
+26-11-26:18-01-13 [GitHub Copilot]
 Please add a README.md
 
 It should be as short and as clear as possible. It should have the following sections.
@@ -90,13 +90,13 @@ It should be as short and as clear as possible. It should have the following sec
 The next subsection should be named games with further subsections - one describing each game.
 At the end should be a Contribution section. It should contain something in this sentence - This repository is programmed mainly using free GitHub Copilot accessible within VS Code. It records prompts in /prompts automatically by command present in agents.md. Since it uses free models, the code quality really suffers (However I am not sure whether frontiers are really better in this regard, since I do not have experience with them, amybe they are just better in the "it just works" area and the code quality is really the same). So you can for this repository and rerun the prompts using some better model for better results. I plan on manually adding some scales and chords and adding what I learned about them, since this is mainly learning tool, that is I will focus on the music/ear learning on the technical aspects, so once the program will be ergonomic enough and contain exactly what I want I will extend it only through these "learning" manual contributions that help me understand the music better and the technical side will stay the same. So if you won't be happy with the technical side it will probably be better if you jsut fork, since I am not sure about accepting other contributions (I do not want to read AI generated code to check for possible malware-like behavior)
 
-26-11-26:18-07-28
+26-11-26:18-07-28 [GitHub Copilot]
 For the contribution part please keep my exact wording.
 
-26-11-26:18-09-49
+26-11-26:18-09-49 [GitHub Copilot]
 Can you please add github action that runs the project (npm run build) and publishes the html file in dist directory using GitHub Pages
 
-26-11-26:18-14-34
+26-11-26:18-14-34 [GitHub Copilot]
 3 things:
 1) The master branch should be named main - Change the github action and git to reflect that.
 2) For some reason you previously created a prompt file that contains the time in the file name, fix that and make sure it enver happens again by changing agents.md

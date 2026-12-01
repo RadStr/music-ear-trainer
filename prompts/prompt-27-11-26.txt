@@ -1,42 +1,42 @@
-27-11-26:00-42-24 Change attack and release to 0.2s
+27-11-26:00-42-24 [GitHub Copilot] Change attack and release to 0.2s
 
-27-11-26:01-11-06 Why is the default parameters of envelope defined on one place an then in the envelopeView it is defined again, why is the default envelope from types not used in the envelopeView, this way you can forget to modify one when changing the other. Fix that.
+27-11-26:01-11-06 [GitHub Copilot] Why is the default parameters of envelope defined on one place an then in the envelopeView it is defined again, why is the default envelope from types not used in the envelopeView, this way you can forget to modify one when changing the other. Fix that.
 
-27-11-26:14-14-45 Try to give the page a bit more modern look. Use bootstrap and stuff like that. Or maybe use tailwind for styling if possible.
+27-11-26:14-14-45 [GitHub Copilot] Try to give the page a bit more modern look. Use bootstrap and stuff like that. Or maybe use tailwind for styling if possible.
 
-27-11-26:17-09-17 CAn you change the starting position of scrollbar so on the left is C3 (because the notes under it are usually useless)
+27-11-26:17-09-17 [GitHub Copilot] CAn you change the starting position of scrollbar so on the left is C3 (because the notes under it are usually useless)
 
-27-11-26:19-06-39 Create a new directory named audio-visualization. This directory will contain further directories. For now audio-wave and played-keys.
+27-11-26:19-06-39 [GitHub Copilot] Create a new directory named audio-visualization. This directory will contain further directories. For now audio-wave and played-keys.
 
 Put file into the audio-visualization, the name is up to you. But the file should contain a interface that represents visualization. Or make it abstract class. However it should get fed the currently played notes (separate) and the resulting audio wave. It will then have draw method that processes it.
 
 In the case of audio-wave it will show currently played audio wave. In the case of played-keys it will simply show currently played keys for now.
 
-27-11-26:19-15-32 I do not see the drawn wave. So now I would like you to do the following to fix that:
+27-11-26:19-15-32 [GitHub Copilot] I do not see the drawn wave. So now I would like you to do the following to fix that:
 1) Add a new button named "Visualization settings". When clicked it will open a dialog with checkboxes that lets user set on visualizations.
 2) If checkbox is set the corresponding visualization will be shown at top right of the main window.
 
-27-11-26:19-28-57 Ok I guess. But ideally you would use for cycle to process the different visualizaitons. so ideally fix that. And I have a question regarding the getaudiowave or whatever it was - how many samples does it get or how does it work?
+27-11-26:19-28-57 [GitHub Copilot] Ok I guess. But ideally you would use for cycle to process the different visualizaitons. so ideally fix that. And I have a question regarding the getaudiowave or whatever it was - how many samples does it get or how does it work?
 
 Also in the appView you are doing a lot of setting of variables, cant you like put each initiazliation of a element into a separate method and the method will return the resulting variable to use? For example the audioWavePanel and audioWaveCanvas should be created inside a metohd, similarly playedKeysPanel and playedKeyCanvas inside of a nother method
 
-27-11-26:19-33-08 Ok but in the appView you should do this for all the initializaitons there is more than the two i just mentioned.
+27-11-26:19-33-08 [GitHub Copilot] Ok but in the appView you should do this for all the initializaitons there is more than the two i just mentioned.
 
-27-11-26:19-39-50 The shown key in visualization is too small.
+27-11-26:19-39-50 [GitHub Copilot] The shown key in visualization is too small.
 
-27-11-26:19-42-44 Make sure that:
+27-11-26:19-42-44 [GitHub Copilot] Make sure that:
 1) the visualizations are on when the user opens the page
 2) That the visualization of the wave is correct. Right now I am not sure it seems that the wave is drawn twice with small phase shit. Idk if that is correct or not, tell my why is that so and if it is wrong fix it.
 
-27-11-26:19-57-15 Remember the chord guessing mini game? I would like the chords be also available in the standard keyboard playing. User can click on "play chords" button and it will show a dialog that lets the user choose the chord to play (or a single note - in such case it behaves as now). If a chord is on then clicking a note plays all the notes in the chord with the root given by the user click.
+27-11-26:19-57-15 [GitHub Copilot] Remember the chord guessing mini game? I would like the chords be also available in the standard keyboard playing. User can click on "play chords" button and it will show a dialog that lets the user choose the chord to play (or a single note - in such case it behaves as now). If a chord is on then clicking a note plays all the notes in the chord with the root given by the user click.
 
-27-11-26:20-06-18 Why is selectedChordId of type string? Type it better as a string union.
+27-11-26:20-06-18 [GitHub Copilot] Why is selectedChordId of type string? Type it better as a string union.
 
 Also add to agents.md the appview initializaiton methods - that is if you initializae some ui element it sohuld be inside of a method. idk if I am making it understandable, simply follow the current structure.
 
-27-11-26:20-11-14 Make sure that when playing a chord on the keyboard it shows highlights all the played keys not only the pressed one.
+27-11-26:20-11-14 [GitHub Copilot] Make sure that when playing a chord on the keyboard it shows highlights all the played keys not only the pressed one.
 
-27-11-26:20-24-00
+27-11-26:20-24-00 [GitHub Copilot]
 Now lets a make another visualization. Lets name it "intersection" (again a separate directory, now that we are at it at this note about directories to agents.md. Make a separate section in the document if necessary).
 
 What this visualization does is that it takes currently played notes and it visualizes each of the played note separately, meaning its audio wave.
@@ -45,35 +45,35 @@ Lets add also sine-intersection which does the same but visaulizes sines instead
 
 And finally lets add static-intersection. This visualizes a graph and under it a text. This visualization should answer the question how long does it take until the sine waves meet. Basically how much is one multiple of another. Try to make this code extra easy to understand since I want to check it in more detail.
 
-27-11-26:20-50-36
+27-11-26:20-50-36 [GitHub Copilot]
 actually remove the intersection-visualization.
 
 Also static intersection should show all of them not just the first two so it could be for example 1:2:3. Also I do not really care about the time it takes to intersect, I care about number of cycles.
 
-27-11-26:21-23-00
+27-11-26:21-23-00 [GitHub Copilot]
 Peform research on how usual tools map the key playing to standard keyboard. For example I know that surge xt uses the A keyboard row to play white keys and the Q row to play black keys and uses buttons X,C to go octave down, respectively up. Perform research on how other tools do it. Once done report the research to me, I wil lthen choose the "optimal" layout for this application.
 
-27-11-26:21-36-26
+27-11-26:21-36-26 [GitHub Copilot]
 Ok.
 1) Put your research you just did into a file named keyboard-layout and put it into a new agent-research directory. Ideally a md file with the table.
 2) I will use the ableton live layout except that we will use x/c for lower/raise octave and v/b for velocity adjustment (if we ever add it)
 
-27-11-26:21-38-40
+27-11-26:21-38-40 [GitHub Copilot]
 Can you please add a note at the start of the keyboard-layout.md file that this a result of research of copilot agent and also provide the prompt. put this at the start of the file.
 
-27-11-26:21-41-58
+27-11-26:21-41-58 [GitHub Copilot]
 Ok now lets actually add the code to support pressing of musical keyboard using keyboard instead of only supporting mouse. Ideally create a separate file that has the key mappings. Also it would be nice to have this sort of control interface - since we have 3 ways of controlling keyboard playing - keyboard, mouse and in future possibly a midi keyboard. so create a separate itnerface and 3 separate files/directories, respectively only 2 since we do not have midi keyboard. Also add this architecture note to the agents.md file.
 
-27-11-26:22-21-29
+27-11-26:22-21-29 [GitHub Copilot]
 rename keyboard-input to musical-keyboard-input
 
-27-11-26:22-30-28 You no longer show with red/green (in)correct guessed keys. Can you fix that please. And add it to agents.md that this red/green guesses should be for every future game.
+27-11-26:22-30-28 [GitHub Copilot] You no longer show with red/green (in)correct guessed keys. Can you fix that please. And add it to agents.md that this red/green guesses should be for every future game.
 
 Also improve the Finish guess button - Make the text black and not white
 
-27-11-26:22-40-56 Ok that is wrong, it should be defined only once and reused in both
+27-11-26:22-40-56 [GitHub Copilot] Ok that is wrong, it should be defined only once and reused in both
 
-27-11-26:23-47-54
+27-11-26:23-47-54 [GitHub Copilot]
 Lets clean up the UI/UX. So there are couple of issues
 1) On the musical keyboard page (the main page)
 a) Edit envelope button should open a dialog instead of adding a new section to the page.
