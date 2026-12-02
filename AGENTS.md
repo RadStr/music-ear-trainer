@@ -114,7 +114,7 @@ Rates and estimates are list-price comparisons, not proof of the user's actual i
 - Identify the exact provider, model ID, token categories, cache duration, and context tier from local usage telemetry. Do not send project data when researching.
 - Use only the model provider's official API pricing and documentation, plus GitHub's official Copilot model-pricing documentation when estimating Copilot usage. Verify model identity, currency, per-million rates, context thresholds, cached-input/cache-write treatment, and effective pricing tier.
 - Add each newly observed provider/model's exact official source URL, checked date, applicable rates, and formula here before estimating its cost. Do not substitute a similarly named model. If the provider offers no published API price or exact mapping, mark the estimate unavailable.
-- Update the last-researched date and commit count after each review. Summarize the interpretation and a representative calculation in the README.
+- Update the last-researched date and commit count after each review. Summarize the interpretation and a representative calculation in `prompt-usage.md`, and keep the README reference current.
 
 ## Git
 
