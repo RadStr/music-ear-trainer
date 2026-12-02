@@ -79,6 +79,43 @@ Run the smallest relevant check before finishing. Run both `npm run check` and `
 - Add a JSDoc comment (`/** */`) to public exported methods and to methods that call more than two project-defined methods, are entry points such as `main`, or contain more than 40 lines.
 - Describe the purpose, parameters, and return value in one or two sentences. Do not document obvious code.
 
+## API pricing estimates
+
+Use the exact provider and model identifiers exposed by usage telemetry; do not infer a public model from an alias. Current observed model: GitHub Copilot / `gpt-6-luna`. For GPT-6 Luna, the official standard API list rates per million tokens are:
+
+| Context tier per API call | Uncached input | Cached input | Cache write | Output |
+| --- | ---: | ---: | ---: | ---: |
+| Default, up to 272K input tokens | $0.10 | $0.01 | $0.125 (30-minute write) | $0.50 |
+| Long context, over 272K input tokens | $0.20 | $0.02 | $0.25 (30-minute write) | $0.75 |
+
+Sources checked 2026-12-02: [OpenAI API pricing](https://developers.openai.com/api/docs/pricing), [GitHub Copilot model pricing](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing), and [GitHub Copilot usage-based billing](https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing).
+
+OpenAI also lists a 12-hour cache-write rate of $0.25 per million tokens for default context and $0.50 for long context. Use the cache duration shown by telemetry; if it is unavailable, state the 30-minute assumption or give a range. Select context tier per API call, not from an aggregate spanning several calls.
+
+For Copilot `assistant_usage_events`, `input_tokens` includes uncached input, cached reads, and cache writes; `cache_read_tokens` and `cache_write_tokens` are subsets. Derive `uncached_input = input_tokens - cache_read_tokens - cache_write_tokens`. Total tokens for the turn are `input_tokens + output_tokens`; do not add cached subsets again. Aggregate every model API call associated with the user prompt's response, because repeated context in separate calls is billed/processed again.
+
+Calculate a public API-equivalent estimate by summing each call's token categories at its exact provider/model/tier rates:
+
+```text
+USD = sum(
+  (uncached_input × input_rate
+   + cache_read × cached_input_rate
+   + cache_write × cache_write_rate
+   + output × output_rate) / 1,000,000
+)
+```
+
+Rates and estimates are list-price comparisons, not proof of the user's actual invoice or Copilot plan charge. If the model or provider cannot be matched to an official price, or required token categories are unavailable, record the estimate as unavailable rather than guessing. For Copilot, 1 GitHub AI Credit equals $0.01 USD; actual account usage can still be affected by plan and feature discounts.
+
+### Pricing research and refresh
+
+- Pricing last researched on 2026-12-02 at repository commit count 63; next scheduled check is commit 90.
+- Before calculating prompt costs, check `git rev-list --count HEAD`. Repeat research at each 30-commit threshold (30, 60, 90, ...); if a threshold has passed since the previous check, research at the next opportunity and set the next threshold to the next multiple of 30.
+- Identify the exact provider, model ID, token categories, cache duration, and context tier from local usage telemetry. Do not send project data when researching.
+- Use only the model provider's official API pricing and documentation, plus GitHub's official Copilot model-pricing documentation when estimating Copilot usage. Verify model identity, currency, per-million rates, context thresholds, cached-input/cache-write treatment, and effective pricing tier.
+- Add each newly observed provider/model's exact official source URL, checked date, applicable rates, and formula here before estimating its cost. Do not substitute a similarly named model. If the provider offers no published API price or exact mapping, mark the estimate unavailable.
+- Update the last-researched date and commit count after each review. Summarize the interpretation and a representative calculation in the README.
+
 ## Git
 
 - Treat the directory containing this `AGENTS.md` and the app's `package.json` as the app and repository root, regardless of Git metadata in parent directories.
@@ -94,8 +131,9 @@ Run the smallest relevant check before finishing. Run both `npm run check` and `
 
 ## Recording prompts
 
-- Unless the user opts out, record task requests and materially new task follow-ups verbatim in `prompts/prompt-DD-MM-YY.txt`, using the date each message was sent. The filename must contain only the date: never put a time in the filename and never create a separate timestamp-named prompt file. Put each timestamp (`DD-MM-YY:HH-MM-SS`), the assistant/model provider, and the token usage in its log entry (for example, `DD-MM-YY:HH-MM-SS [GitHub Copilot] [tokens: unavailable]` or `DD-MM-YY:HH-MM-SS [Google Antigravity] [tokens: <total> (input: <in>, cache_read: <cache>, output: <out>)]`); colons are not valid in Windows filenames. Append UTF-8 text with a blank line separator, creating the daily file if needed. If a timestamp-named prompt file is accidentally created, move its prompt into the appropriate daily log and remove the incorrectly named file.
-- Record the token count that processing the corresponding prompt took in that uniform `[tokens: ...]` field regardless of model provider (`[tokens: <total> (input: <in>, cache_read: <cache>, output: <out>)]` when detailed counts are exposed, `[tokens: <total>]` when only a total is exposed, or `[tokens: unavailable]` when the provider/harness does not expose token usage). For Google Antigravity, compute totals by summing `input_tokens`, `cache_read_tokens`, and `output_tokens` across all `PLANNER_RESPONSE` steps for that prompt in the conversation's `transcript.jsonl`. Because an in-progress turn's final response tokens are only written after the turn finishes, record `[tokens: pending]` when logging during the active turn and backfill the exact count once the turn completes (for example, in a follow-up step before re-staging or on the next prompt in the same conversation).
+- Unless the user opts out, record task requests and materially new task follow-ups verbatim in `prompts/prompt-DD-MM-YY.txt`, using the date each message was sent. The filename must contain only the date: never put a time in the filename and never create a separate timestamp-named prompt file. Include the timestamp (`DD-MM-YY:HH-MM-SS`), provider, exact model ID, token breakdown, and API estimate in each entry, for example: `DD-MM-YY:HH-MM-SS [GitHub Copilot; model: gpt-6-luna] [tokens: <total> (input: <all_input>, cache_read: <subset>, cache_write: <subset>, output: <output>)] [API estimate: $<USD>]`. If model, usage, or cost is not exposed or cannot be verified, label that field unavailable; never guess. Colons are not valid in Windows filenames. Append UTF-8 text with a blank line separator, creating the daily file if needed. If a timestamp-named prompt file is accidentally created, move its prompt into the appropriate daily log and remove the incorrectly named file.
+- For Copilot `assistant_usage_events`, calculate total tokens as `input_tokens + output_tokens`; cached read/write fields are already included in `input_tokens` and are breakdowns, not additional tokens. For other providers, verify the telemetry's field semantics before summing so cached or repeated categories are not double-counted. Use the provider/model-specific API estimate formula above. For Google Antigravity, compute totals by summing `input_tokens`, `cache_read_tokens`, and `output_tokens` across all `PLANNER_RESPONSE` steps for that prompt in `transcript.jsonl`, as those fields are defined there.
+- Because an in-progress turn's final usage is only available after it finishes, record `[tokens: pending]` and `[API estimate: pending]` while active, then backfill exact verified values once the turn completes (for example, before re-staging or on the next prompt in the same conversation). Use `[tokens: <total> (input: <...>, cache_read: <...>, cache_write: <...>, output: <...>)]` when detailed counts are available, `[tokens: <total>]` for a total only, or `[tokens: unavailable]` only when no usage telemetry is exposed. Similarly, use `[API estimate: unavailable]` only when no official rate/mapping can be verified.
 - Do not record conversational-only clarifications, discussion, or acknowledgements that do not themselves request or advance task work. If a later actionable prompt clearly refers to an earlier clarification (for example, “Ok, do it”), record that relevant clarification verbatim with its original timestamp along with the actionable follow-up. Do not include unrelated conversational messages.
 - Before appending, check all `prompts/prompt-*.txt` logs, not just that day's log, for the same request. If a prompt was resent due to a retry or service issue without materially changing the request, record it only once across all dates and keep the earliest timestamp; do not treat the resend as a new prompt.
 - If duplicate entries are already present across the logs, remove the later copies and retain the earliest entry.
