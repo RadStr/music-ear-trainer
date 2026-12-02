@@ -15,8 +15,7 @@
 - Do not change unrelated files or generated `dist` output unless the task requires it.
 - Preserve existing behavior unless a behavior change is explicitly requested.
 - Reflect important user-facing changes, setup changes, and workflow changes in the relevant README documentation.
-- Do not send project data, source code, prompts, credentials, or command output over the network. Do not make network requests, install or download dependencies, use remote services, or publish/deploy changes unless the user explicitly authorizes it.
-- Network-safety restrictions apply to network transfers; they do not by themselves prohibit explicitly requested local edits or required workflow writes such as prompt logging and staging. Do not silently skip these local steps because of general safety language. Respect explicit opt-outs (for example, "do not stage"); if it is unclear whether a user's restriction forbids a required local step, ask before proceeding.
+- Read-only commands and programs that only read from and write to the console may be run without asking for permission.
 
 ## UI and Interaction
 
