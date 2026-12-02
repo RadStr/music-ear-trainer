@@ -15,7 +15,8 @@
 - Do not change unrelated files or generated `dist` output unless the task requires it.
 - Preserve existing behavior unless a behavior change is explicitly requested.
 - Reflect important user-facing changes, setup changes, and workflow changes in the relevant README documentation.
-- Read-only commands and programs that do not modify the filesystem may be run without asking for permission, provided you are 100% certain they satisfy these conditions.
+- Do not send project data, source code, prompts, credentials, or command output over the network. Do not make network requests, install or download dependencies, use remote services, or publish/deploy changes unless the user explicitly authorizes it.
+- Network-safety restrictions apply to network transfers; they do not by themselves prohibit explicitly requested local edits or required workflow writes such as prompt logging and staging. Do not silently skip these local steps because of general safety language. Respect explicit opt-outs (for example, "do not stage"); if it is unclear whether a user's restriction forbids a required local step, ask before proceeding.
 
 ## UI and Interaction
 
@@ -33,12 +34,16 @@
 - Do not leave stale strings or counters from the previous game visible after navigation or reset.
 - A newly started game must begin with a clean state and only show controls appropriate to that game.
 
-## Common Commands
+## Build, Run, and Test
 
+- `npm run build` - build the browser bundle into `dist/index.html`.
+- Run the app by opening `dist/index.html` in a browser after building. Selecting remote instruments may download audio samples.
 - `npm run check` - run the TypeScript type checker.
-- `npm run build` - build the browser bundle.
+- `npm test` - run the Node.js test suite.
+- `npm run test:browser` - run browser tests; requires Playwright and its Chromium browser to already be installed.
+- `npm run test:browser:install` downloads Chromium; do not run it without explicit user authorization.
 
-Run the smallest relevant check before finishing. Run both commands when a change affects application behavior or build output.
+Run the smallest relevant check before finishing. Run both `npm run check` and `npm run build` when a change affects application behavior or build output. Do not install dependencies or browsers just to run a command unless explicitly authorized.
 
 ## Architecture
 
