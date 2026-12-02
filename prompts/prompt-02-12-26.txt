@@ -24,3 +24,6 @@ wait by token totals you mean for that prompt or what? also the numbers seem kin
 
 02-12-26:19-09-30 [GitHub Copilot; model: gpt-6-luna] [tokens: pending] [API estimate: pending]
 Put the content of section ## Prompt usage and API-equivalent estimates present in [README.md](README.md) to a separate file and just reference to it. Also clarify that no AI runs during using the application through github pages. And one more request. The readme.md at the start has text inside !! !!. Make the text bold instead and remove the !!
+
+02-12-26:23-06-09 [GitHub Copilot; model: unavailable] [tokens: pending] [API estimate: pending]
+[AGENTS.md](AGENTS.md) Consider only the AGENTS.md file and look for repeatable step-based actions. If there are any put them into skill.md.
