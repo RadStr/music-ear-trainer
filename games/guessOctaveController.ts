@@ -271,6 +271,7 @@ export class GuessOctaveController {
       this.targetPitchClass,
     );
     const isCorrect: boolean = guessedOctave === this.targetOctave;
+    this.markGuessedKey(pressedNote, isCorrect);
     try {
       const voice: PlayingAudio = this.playNote(playedNote, GAME_ENVELOPE);
       void voice.ready.catch((error: unknown): void => this.showPlaybackError(error));
@@ -316,6 +317,25 @@ export class GuessOctaveController {
         `No guesses left. The note was ${noteText}. Start a new round.`;
     }
     this.view.nextRoundButton.hidden = false;
+  }
+
+  /**
+   * Colors the pressed piano key green for a correct octave or red otherwise.
+   * @param pressedNote The MIDI note of the pressed keyboard key.
+   * @param isCorrect Whether the pressed key's octave matched the target.
+   */
+  private markGuessedKey(pressedNote: number, isCorrect: boolean): void {
+    const key: HTMLButtonElement | null =
+      this.view.keyboardContainer.querySelector<HTMLButtonElement>(
+        `[aria-label="${midiNoteName(pressedNote)}"]`,
+      );
+    if (!key) {
+      return;
+    }
+    key.classList.remove("guess-feedback--correct", "guess-feedback--incorrect");
+    key.classList.add(
+      isCorrect ? "guess-feedback--correct" : "guess-feedback--incorrect",
+    );
   }
 
   private createAnswerDetails(noteText: string): HTMLParagraphElement {

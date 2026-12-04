@@ -103,6 +103,7 @@ const showGame = (gameView: HTMLElement): void => {
   lowerHigherController.resetGame();
   guessOctaveController.resetGame();
   appView.keyboardScreen.hidden = true;
+  appView.visualizationsAside.hidden = true;
   noteSequenceView.element.hidden = true;
   chordGameView.element.hidden = true;
   scaleGameView.element.hidden = true;
@@ -130,6 +131,7 @@ const returnToKeyboard = (): void => {
   lowerHigherView.element.hidden = true;
   guessOctaveView.element.hidden = true;
   appView.keyboardScreen.hidden = false;
+  appView.visualizationsAside.hidden = false;
 };
 
 noteSequenceView.backButton.addEventListener("click", returnToKeyboard);

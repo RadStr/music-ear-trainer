@@ -31,6 +31,7 @@ export const czech = {
   "Chord and notes game": "Hra: akordy a tóny",
   "Scale guessing game": "Hra: hádání stupnic",
   "Learning games": "Hudební hry",
+  "Games": "Hry",
   "Number of keys (1–88)": "Počet kláves (1–88)",
   Sine: "Sinusový",
   Square: "Obdélníkový",

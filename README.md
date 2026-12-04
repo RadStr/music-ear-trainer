@@ -40,9 +40,11 @@ Listen to two notes drawn from the octaves you select (or all octaves) and decid
 
 #### Guess octave
 
-Listen to a note and click any key of the octave it belongs to; the clicked octave plays the heard pitch in that octave, so a wrong octave plays the same pitch class one or more octaves away. Choose the octave range, the number of guesses, and how many hints are allowed per round.
+Listen to a note and click any key of the octave it belongs to; the clicked octave plays the heard pitch in that octave, so a wrong octave plays the same pitch class one or more octaves away. The clicked key turns green when its octave is right and red when it is wrong. Choose the octave range, the number of guesses, and how many hints are allowed per round.
 
 Use the language button in the top-right header to switch between English and Czech. Translations that are AI-generated are labeled with **(AI)**.
+
+The **Games** button in the header opens a matrix of large cards, one per learning game; picking a card starts that game, and clicking outside the matrix closes it. While a game screen is active, the audio visualizations are hidden.
 
 ## Prompt usage and API-equivalent estimates
 

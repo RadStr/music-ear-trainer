@@ -29,6 +29,7 @@ export const english = {
   "Chord and notes game": "Chord and notes game",
   "Scale guessing game": "Scale guessing game",
   "Learning games": "Learning games",
+  "Games": "Games",
   "Number of keys (1–88)": "Number of keys (1–88)",
   Sine: "Sine",
   Square: "Square",

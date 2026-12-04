@@ -94,6 +94,20 @@ export function createGuessOctaveView(): GuessOctaveView {
       cursor: default;
       padding: 0.3rem 0.6rem;
     }
+    .octave-game-keyboard .piano-key.guess-feedback--correct,
+    .octave-game-keyboard .piano-key.guess-feedback--incorrect {
+      color: #fff;
+      font-weight: 700;
+      z-index: 3;
+    }
+    .octave-game-keyboard .piano-key.guess-feedback--correct {
+      background: #188038;
+      border-color: #0b5c27;
+    }
+    .octave-game-keyboard .piano-key.guess-feedback--incorrect {
+      background: #d93025;
+      border-color: #a50e0e;
+    }
     .octave-game-status {
       font-weight: 600;
       margin-top: 1rem;

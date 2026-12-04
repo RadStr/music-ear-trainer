@@ -1,4 +1,4 @@
-import { CHORDS } from "../games/pitchGameData";
+﻿import { CHORDS } from "../games/pitchGameData";
 import { LOCALE_CHOICES, type Locale } from "../settings/language-settings";
 import { addBackdropClickListener } from "./dialog";
 import type { EnvelopeView } from "./envelopeView";
@@ -7,11 +7,13 @@ import { localize } from "../localization";
 export interface AppView {
   readonly element: HTMLElement;
   readonly keyboardScreen: HTMLElement;
+  readonly gamesButton: HTMLButtonElement;
   readonly gameButton: HTMLButtonElement;
   readonly chordGameButton: HTMLButtonElement;
   readonly scaleGameButton: HTMLButtonElement;
   readonly lowerHigherGameButton: HTMLButtonElement;
   readonly guessOctaveGameButton: HTMLButtonElement;
+  readonly gamesDialog: HTMLDialogElement;
   readonly volumeInput: HTMLInputElement;
   readonly volumeOutput: HTMLOutputElement;
   readonly visualizationSettingsButton: HTMLButtonElement;
@@ -47,6 +49,7 @@ export interface AppView {
   readonly chordSelect: HTMLSelectElement;
   readonly chordButton: HTMLButtonElement;
   readonly languageSelect: HTMLSelectElement;
+  readonly visualizationsAside: HTMLElement;
 }
 
 interface VisualizationPanelView {
@@ -73,7 +76,7 @@ interface AppHeaderView extends VisualizationSettingsView {
   readonly element: HTMLElement;
   readonly volumeInput: HTMLInputElement;
   readonly volumeOutput: HTMLOutputElement;
-  readonly gameNavigation: GameNavigationView;
+  readonly gamesMenu: GamesMenuView;
   readonly languageDialog: HTMLDialogElement;
   readonly languageSelect: HTMLSelectElement;
 }
@@ -84,13 +87,14 @@ interface LanguageControlView {
   readonly select: HTMLSelectElement;
 }
 
-interface GameNavigationView {
-  readonly element: HTMLElement;
-  readonly gameButton: HTMLButtonElement;
-  readonly chordGameButton: HTMLButtonElement;
-  readonly scaleGameButton: HTMLButtonElement;
-  readonly lowerHigherGameButton: HTMLButtonElement;
-  readonly guessOctaveGameButton: HTMLButtonElement;
+interface GamesMenuView {
+  readonly button: HTMLButtonElement;
+  readonly dialog: HTMLDialogElement;
+  readonly noteSequenceButton: HTMLButtonElement;
+  readonly chordButton: HTMLButtonElement;
+  readonly scaleButton: HTMLButtonElement;
+  readonly lowerHigherButton: HTMLButtonElement;
+  readonly guessOctaveButton: HTMLButtonElement;
 }
 
 interface KeyboardSizeControlView {
@@ -561,14 +565,14 @@ function createLanguageControl(locale: Locale): LanguageControlView {
 }
 
 function createAppHeaderActions(
-  gameNavigation: GameNavigationView,
+  gamesButton: HTMLButtonElement,
   visualizationButton: HTMLButtonElement,
   languageButton: HTMLButtonElement,
 ): HTMLDivElement {
   const actions: HTMLDivElement = document.createElement("div");
   actions.className = "app-header-actions";
   actions.append(
-    gameNavigation.element,
+    gamesButton,
     visualizationButton,
     languageButton,
   );
@@ -576,13 +580,13 @@ function createAppHeaderActions(
 }
 
 /**
- * Creates the application header with volume, game, visualization, and language controls.
- * @param gameNavigation The navigation for the available learning games.
+ * Creates the application header with games, visualization, and language controls.
+ * @param gamesMenu The games menu with its trigger button and selection dialog.
  * @param locale The locale currently selected in application settings.
  * @returns Header elements and controls used by the app view and controller.
  */
 function createAppHeader(
-  gameNavigation: GameNavigationView,
+  gamesMenu: GamesMenuView,
   locale: Locale,
 ): AppHeaderView {
   const element: HTMLElement = document.createElement("header");
@@ -592,7 +596,7 @@ function createAppHeader(
   const visualizationSettings: VisualizationSettingsView = createVisualizationSettings();
   const languageControl: LanguageControlView = createLanguageControl(locale);
   const actions: HTMLDivElement = createAppHeaderActions(
-    gameNavigation,
+    gamesMenu.button,
     visualizationSettings.button,
     languageControl.button,
   );
@@ -601,59 +605,102 @@ function createAppHeader(
     element,
     volumeInput: volumeControl.input,
     volumeOutput: volumeControl.output,
-    gameNavigation,
+    gamesMenu,
     languageDialog: languageControl.dialog,
     languageSelect: languageControl.select,
     ...visualizationSettings,
   };
 }
 
-function createGameNavigationButton(labelText: string): HTMLButtonElement {
+function createGameCardButton(labelText: string): HTMLButtonElement {
   const button: HTMLButtonElement = document.createElement("button");
   button.type = "button";
-  button.className = "btn btn-outline-primary";
+  button.className = "games-menu-card";
   button.textContent = labelText;
   return button;
 }
 
-function createGameNavigationElement(
+function createGamesMenuGrid(
   buttons: readonly HTMLButtonElement[],
 ): HTMLElement {
-  const element: HTMLElement = document.createElement("nav");
-  element.className = "game-navigation";
+  const element: HTMLElement = document.createElement("div");
+  element.className = "games-menu-grid";
+  element.setAttribute("role", "group");
   element.setAttribute("aria-label", "Learning games");
   element.append(...buttons);
   return element;
 }
 
+function createGamesMenuDialog(
+  title: HTMLHeadingElement,
+  grid: HTMLElement,
+): HTMLDialogElement {
+  const dialog: HTMLDialogElement = document.createElement("dialog");
+  dialog.id = "games-menu-dialog";
+  dialog.className = "games-menu-dialog";
+  addBackdropClickListener(dialog);
+  dialog.setAttribute("aria-labelledby", title.id);
+  dialog.append(title, grid);
+  return dialog;
+}
+
 /**
- * Creates the top navigation bar with buttons for each ear-training game.
- * @returns The navigation element and individual game buttons.
+ * Creates the Games button and its dialog with a matrix of game choices.
+ * @returns The trigger button, the dialog, and the individual game buttons.
  */
-function createGameNavigation(): GameNavigationView {
-  const gameButton: HTMLButtonElement = createGameNavigationButton("Note sequence game");
-  const chordGameButton: HTMLButtonElement =
-    createGameNavigationButton("Chord and notes game");
-  const scaleGameButton: HTMLButtonElement =
-    createGameNavigationButton("Scale guessing game");
-  const lowerHigherGameButton: HTMLButtonElement =
-    createGameNavigationButton("Lower or higher game");
-  const guessOctaveGameButton: HTMLButtonElement =
-    createGameNavigationButton("Guess octave game");
-  const element: HTMLElement = createGameNavigationElement([
-    gameButton,
-    chordGameButton,
-    scaleGameButton,
-    lowerHigherGameButton,
-    guessOctaveGameButton,
+function createGamesMenu(): GamesMenuView {
+  const button: HTMLButtonElement = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-outline-primary";
+  button.textContent = "Games";
+  button.setAttribute("aria-haspopup", "dialog");
+  button.setAttribute("aria-controls", "games-menu-dialog");
+
+  const noteSequenceButton: HTMLButtonElement =
+    createGameCardButton("Note sequence game");
+  const chordButton: HTMLButtonElement =
+    createGameCardButton("Chord and notes game");
+  const scaleButton: HTMLButtonElement =
+    createGameCardButton("Scale guessing game");
+  const lowerHigherButton: HTMLButtonElement =
+    createGameCardButton("Lower or higher game");
+  const guessOctaveButton: HTMLButtonElement =
+    createGameCardButton("Guess octave game");
+  const grid: HTMLElement = createGamesMenuGrid([
+    noteSequenceButton,
+    chordButton,
+    scaleButton,
+    lowerHigherButton,
+    guessOctaveButton,
   ]);
+  const title: HTMLHeadingElement = createDialogTitle(
+    "games-menu-title",
+    "Learning games",
+  );
+  const dialog: HTMLDialogElement = createGamesMenuDialog(title, grid);
+  const gameButtons: readonly HTMLButtonElement[] = [
+    noteSequenceButton,
+    chordButton,
+    scaleButton,
+    lowerHigherButton,
+    guessOctaveButton,
+  ];
+  for (const gameButton of gameButtons) {
+    gameButton.addEventListener("click", (): void => {
+      if (dialog.open) {
+        dialog.close();
+      }
+    });
+  }
+  button.addEventListener("click", (): void => dialog.showModal());
   return {
-    element,
-    gameButton,
-    chordGameButton,
-    scaleGameButton,
-    lowerHigherGameButton,
-    guessOctaveGameButton,
+    button,
+    dialog,
+    noteSequenceButton,
+    chordButton,
+    scaleButton,
+    lowerHigherButton,
+    guessOctaveButton,
   };
 }
 
@@ -1422,6 +1469,9 @@ const APP_VIEW_STYLES: string = `
       width: min(22rem, calc(100vw - 2rem));
       z-index: 10;
     }
+    .app-visualizations[hidden] {
+      display: none;
+    }
     .visualization-panel {
       background: #fff;
       border: 1px solid #e7e8f0;
@@ -1456,16 +1506,44 @@ const APP_VIEW_STYLES: string = `
       box-shadow: 0 18px 48px #29316a0c;
       padding: clamp(1.25rem, 3vw, 2.25rem);
     }
-    .game-navigation {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.55rem;
+    .games-menu-dialog {
+      border: 1px solid #e7e8f0;
+      border-radius: 1.25rem;
+      box-shadow: 0 18px 48px #29316a26;
+      max-width: min(64rem, calc(100vw - 2rem));
+      padding: clamp(1.25rem, 3vw, 2rem);
     }
-    .game-navigation button {
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      padding: 0.55rem 1rem;
+    .games-menu-dialog::backdrop {
+      background: #29316a4d;
+    }
+    .games-menu-grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+      margin-top: 1.25rem;
+    }
+    .games-menu-card {
+      align-items: center;
+      aspect-ratio: 1;
+      background: linear-gradient(145deg, #fff, #f8f7ff);
+      border: 1px solid #dfe1ea;
+      border-radius: 1rem;
+      color: #393a54;
+      display: flex;
+      font-size: clamp(1.05rem, 2vw, 1.4rem);
+      font-weight: 700;
+      justify-content: center;
+      min-height: 10rem;
+      padding: 1.25rem;
+      text-align: center;
+      transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+    }
+    .games-menu-card:hover {
+      background: #f0eeff;
+      border-color: #aaa4e3;
+      box-shadow: 0 8px 20px #46408e1a;
+      color: #5146aa;
+      transform: translateY(-2px);
     }
     .app-card h1 {
       color: #252642;
@@ -1712,8 +1790,8 @@ export function createAppView(envelopeView: EnvelopeView, locale: Locale): AppVi
   document.head.append(createStyleElement());
 
   const app: HTMLElement = createAppRoot();
-  const gameNavigation: GameNavigationView = createGameNavigation();
-  const header: AppHeaderView = createAppHeader(gameNavigation, locale);
+  const gamesMenu: GamesMenuView = createGamesMenu();
+  const header: AppHeaderView = createAppHeader(gamesMenu, locale);
   const keyboardScreen: KeyboardScreenView = createKeyboardScreen(envelopeView);
   const visualizations: AppVisualizationsView = createVisualizations();
   app.append(
@@ -1722,17 +1800,20 @@ export function createAppView(envelopeView: EnvelopeView, locale: Locale): AppVi
     visualizations.element,
     header.dialog,
     header.languageDialog,
+    gamesMenu.dialog,
   );
   document.body.replaceChildren(app);
 
   return {
     element: app,
     keyboardScreen: keyboardScreen.element,
-    gameButton: header.gameNavigation.gameButton,
-    chordGameButton: header.gameNavigation.chordGameButton,
-    scaleGameButton: header.gameNavigation.scaleGameButton,
-    lowerHigherGameButton: header.gameNavigation.lowerHigherGameButton,
-    guessOctaveGameButton: header.gameNavigation.guessOctaveGameButton,
+    gameButton: header.gamesMenu.noteSequenceButton,
+    chordGameButton: header.gamesMenu.chordButton,
+    scaleGameButton: header.gamesMenu.scaleButton,
+    lowerHigherGameButton: header.gamesMenu.lowerHigherButton,
+    guessOctaveGameButton: header.gamesMenu.guessOctaveButton,
+    gamesButton: header.gamesMenu.button,
+    gamesDialog: header.gamesMenu.dialog,
     volumeInput: header.volumeInput,
     volumeOutput: header.volumeOutput,
     visualizationSettingsButton: header.button,
@@ -1768,5 +1849,6 @@ export function createAppView(envelopeView: EnvelopeView, locale: Locale): AppVi
     chordSelect: keyboardScreen.chordSelect,
     chordButton: keyboardScreen.chordButton,
     languageSelect: header.languageSelect,
+    visualizationsAside: visualizations.element,
   };
 }
