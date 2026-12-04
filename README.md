@@ -34,6 +34,14 @@ Identify a chord by sound, find its notes on the keyboard, or identify three ran
 
 Identify a scale by sound or play its notes on the keyboard in order.
 
+#### Lower or higher
+
+Listen to two notes drawn from the octaves you select (or all octaves) and decide whether the first note is lower, the same as, or higher than the second. The game has no hints; use **Replay notes** to hear the pair again, and set how many failed comparisons end the game.
+
+#### Guess octave
+
+Listen to a note and click any key of the octave it belongs to; the clicked octave plays the heard pitch in that octave, so a wrong octave plays the same pitch class one or more octaves away. Choose the octave range, the number of guesses, and how many hints are allowed per round.
+
 Use the language button in the top-right header to switch between English and Czech. Translations that are AI-generated are labeled with **(AI)**.
 
 ## Prompt usage and API-equivalent estimates

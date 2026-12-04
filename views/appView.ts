@@ -10,6 +10,8 @@ export interface AppView {
   readonly gameButton: HTMLButtonElement;
   readonly chordGameButton: HTMLButtonElement;
   readonly scaleGameButton: HTMLButtonElement;
+  readonly lowerHigherGameButton: HTMLButtonElement;
+  readonly guessOctaveGameButton: HTMLButtonElement;
   readonly volumeInput: HTMLInputElement;
   readonly volumeOutput: HTMLOutputElement;
   readonly visualizationSettingsButton: HTMLButtonElement;
@@ -87,6 +89,8 @@ interface GameNavigationView {
   readonly gameButton: HTMLButtonElement;
   readonly chordGameButton: HTMLButtonElement;
   readonly scaleGameButton: HTMLButtonElement;
+  readonly lowerHigherGameButton: HTMLButtonElement;
+  readonly guessOctaveGameButton: HTMLButtonElement;
 }
 
 interface KeyboardSizeControlView {
@@ -632,12 +636,25 @@ function createGameNavigation(): GameNavigationView {
     createGameNavigationButton("Chord and notes game");
   const scaleGameButton: HTMLButtonElement =
     createGameNavigationButton("Scale guessing game");
+  const lowerHigherGameButton: HTMLButtonElement =
+    createGameNavigationButton("Lower or higher game");
+  const guessOctaveGameButton: HTMLButtonElement =
+    createGameNavigationButton("Guess octave game");
   const element: HTMLElement = createGameNavigationElement([
     gameButton,
     chordGameButton,
     scaleGameButton,
+    lowerHigherGameButton,
+    guessOctaveGameButton,
   ]);
-  return { element, gameButton, chordGameButton, scaleGameButton };
+  return {
+    element,
+    gameButton,
+    chordGameButton,
+    scaleGameButton,
+    lowerHigherGameButton,
+    guessOctaveGameButton,
+  };
 }
 
 function createKeyCountInput(): HTMLInputElement {
@@ -1714,6 +1731,8 @@ export function createAppView(envelopeView: EnvelopeView, locale: Locale): AppVi
     gameButton: header.gameNavigation.gameButton,
     chordGameButton: header.gameNavigation.chordGameButton,
     scaleGameButton: header.gameNavigation.scaleGameButton,
+    lowerHigherGameButton: header.gameNavigation.lowerHigherGameButton,
+    guessOctaveGameButton: header.gameNavigation.guessOctaveGameButton,
     volumeInput: header.volumeInput,
     volumeOutput: header.volumeOutput,
     visualizationSettingsButton: header.button,

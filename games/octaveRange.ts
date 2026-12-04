@@ -1,0 +1,99 @@
+export const LOWEST_GAME_OCTAVE: number = 2;
+export const HIGHEST_GAME_OCTAVE: number = 6;
+
+/** Returns the musical octave number of a MIDI note (C4 and MIDI 60 are octave 4). */
+export function midiOctave(midiNote: number): number {
+  return Math.floor(midiNote / 12) - 1;
+}
+
+/** Returns the first MIDI note (the C) of the given musical octave. */
+export function octaveFirstMidi(octave: number): number {
+  return (octave + 1) * 12;
+}
+
+/** Returns the MIDI note for a pitch class in the given octave. */
+export function octavePitchMidi(octave: number, pitchClass: number): number {
+  return octaveFirstMidi(octave) + pitchClass;
+}
+
+export interface OctaveFieldsetView {
+  readonly fieldset: HTMLFieldSetElement;
+  readonly octaveInputs: readonly HTMLInputElement[];
+  readonly selectedOctaves: () => number[];
+  readonly setAllOctaves: (all: boolean) => void;
+}
+
+/**
+ * Creates the shared octave-selection fieldset with an "All octaves" switch.
+ * @param idPrefix Unique id prefix for the game using the fieldset.
+ * @param legendText The visible legend for the octave checkboxes.
+ * @returns The fieldset, its per-octave checkboxes, and selection helpers.
+ */
+export function createOctaveFieldset(
+  idPrefix: string,
+  legendText: string,
+): OctaveFieldsetView {
+  const fieldset: HTMLFieldSetElement = document.createElement("fieldset");
+  fieldset.className = "octave-range-options";
+  const legend: HTMLLegendElement = document.createElement("legend");
+  legend.textContent = legendText;
+  fieldset.append(legend);
+
+  const allLabel: HTMLLabelElement = document.createElement("label");
+  const allInput: HTMLInputElement = document.createElement("input");
+  allInput.type = "checkbox";
+  allInput.id = `${idPrefix}-all-octaves`;
+  allInput.className = "form-check-input";
+  allInput.checked = true;
+  allLabel.append(allInput, document.createTextNode("All octaves"));
+
+  const octaveInputs: HTMLInputElement[] = [];
+  for (let octave = LOWEST_GAME_OCTAVE; octave <= HIGHEST_GAME_OCTAVE; octave += 1) {
+    const label: HTMLLabelElement = document.createElement("label");
+    const input: HTMLInputElement = document.createElement("input");
+    input.type = "checkbox";
+    input.id = `${idPrefix}-octave-${octave}`;
+    input.className = "form-check-input octave-option";
+    input.value = String(octave);
+    input.checked = true;
+    label.append(input, document.createTextNode(`Octave ${octave}`));
+    octaveInputs.push(input);
+    fieldset.append(label);
+  }
+
+  const setAllOctaves = (all: boolean): void => {
+    allInput.checked = all;
+    for (const input of octaveInputs) {
+      input.checked = all;
+      input.disabled = all;
+    }
+  };
+  allInput.addEventListener("change", (): void => {
+    setAllOctaves(allInput.checked);
+  });
+  for (const input of octaveInputs) {
+    input.addEventListener("change", (): void => {
+      allInput.checked = octaveInputs.every(
+        (candidate: HTMLInputElement): boolean => candidate.checked,
+      );
+    });
+  }
+
+  fieldset.append(allLabel);
+  const selectedOctaves = (): number[] =>
+    octaveInputs
+      .filter((input: HTMLInputElement): boolean => input.checked)
+      .map((input: HTMLInputElement): number => Number(input.value))
+      .filter((octave: number): boolean => Number.isInteger(octave));
+
+  return { fieldset, octaveInputs, selectedOctaves, setAllOctaves };
+}
+
+/** Collects every selectable octave regardless of the current checkbox state. */
+export function everyGameOctave(): number[] {
+  const octaves: number[] = [];
+  for (let octave = LOWEST_GAME_OCTAVE; octave <= HIGHEST_GAME_OCTAVE; octave += 1) {
+    octaves.push(octave);
+  }
+  return octaves;
+}

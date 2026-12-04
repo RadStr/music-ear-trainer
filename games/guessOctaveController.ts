@@ -1,0 +1,387 @@
+import type { Envelope, PlayingAudio } from "../audio/types";
+import { ConfettiEffect } from "../effects/ConfettiEffect";
+import { ExplodingTextEffect } from "../effects/ExplodingTextEffect";
+import type { Effect } from "../effects/Effect";
+import { midiNoteName, renderKeyboard } from "../keyboard";
+import { setGuessFeedback } from "./guessFeedback";
+import { midiOctave, octaveFirstMidi, octavePitchMidi } from "./octaveRange";
+import type { GuessOctaveView } from "./guessOctaveView";
+import { localize } from "../localization";
+
+const TARGET_DURATION_SECONDS: number = 1.2;
+const PITCH_CLASS_COUNT: number = 12;
+const GAME_ENVELOPE: Envelope = {
+  attack: 0.005,
+  decay: 0,
+  sustain: 1,
+  release: 0.05,
+};
+
+interface OctaveGuess {
+  readonly octave: number;
+  readonly playedNote: number;
+  readonly isCorrect: boolean;
+}
+
+/**
+ * Runs the guess-octave game: identify the octave of a played note by
+ * clicking any key of that octave on the musical keyboard.
+ */
+export class GuessOctaveController {
+  private readonly view: GuessOctaveView;
+  private readonly playNote: (midiNote: number, envelope: Envelope) => PlayingAudio;
+  private readonly winEffects: readonly Effect[] = [
+    new ConfettiEffect(),
+    new ExplodingTextEffect(),
+  ];
+  private targetNote: number = 0;
+  private targetPitchClass: number = 0;
+  private targetOctave: number = 4;
+  private guesses: OctaveGuess[] = [];
+  private gameActive: boolean = false;
+  private roundOver: boolean = false;
+  private guessesAllowed: number = 3;
+  private hintsAllowed: number = 3;
+  private hintsUsed: number = 0;
+  private playbackToken: number = 0;
+  private playbackTimeout: number | undefined;
+  private playbackVoice: PlayingAudio | undefined;
+
+  /**
+   * Creates the guess-octave controller and wires its game controls.
+   * @param view The guess-octave view that owns settings and game controls.
+   * @param playNote Starts an audio voice for a MIDI note and envelope.
+   */
+  constructor(
+    view: GuessOctaveView,
+    playNote: (midiNote: number, envelope: Envelope) => PlayingAudio,
+  ) {
+    this.view = view;
+    this.playNote = playNote;
+
+    this.view.form.addEventListener("submit", (event: SubmitEvent): void => {
+      event.preventDefault();
+      this.startGame();
+    });
+    this.view.startNewGameButton.addEventListener("click", (): void => {
+      this.resetGame();
+    });
+    this.view.replayButton.addEventListener("click", (): void => this.playTarget());
+    this.view.hintButton.addEventListener("click", (): void => this.useHint());
+    this.view.nextRoundButton.addEventListener("click", (): void => this.startRound());
+    this.view.backButton.addEventListener("click", (): void => {
+      this.resetGame();
+    });
+    this.renderGameKeyboard([4, 5]);
+    this.setKeyboardDisabled(true);
+  }
+
+  /**
+   * Clears every guess-octave state and restores the settings view.
+   */
+  resetGame(): void {
+    this.gameActive = false;
+    this.stopPlayback();
+    this.targetNote = 0;
+    this.targetPitchClass = 0;
+    this.targetOctave = 4;
+    this.guesses = [];
+    this.roundOver = false;
+    this.hintsUsed = 0;
+    this.guessesAllowed = this.view.guessLimitInput.valueAsNumber || 3;
+    this.hintsAllowed = this.view.hintLimitInput.valueAsNumber || 0;
+    this.view.gamePanel.hidden = true;
+    this.view.form.hidden = false;
+    this.view.startNewGameButton.hidden = true;
+    this.view.settingsStatus.textContent = "";
+    this.view.hintLimitInput.setCustomValidity("");
+    this.view.guessLimitInput.setCustomValidity("");
+    this.view.replayButton.hidden = false;
+    this.view.replayButton.disabled = true;
+    this.view.hintButton.disabled = true;
+    this.view.nextRoundButton.hidden = true;
+    this.view.status.textContent = "";
+    this.view.details.replaceChildren();
+    this.view.guessList.replaceChildren();
+    this.setKeyboardDisabled(true);
+    this.updateAttemptsOutput();
+    this.updateHintsOutput();
+  }
+
+  /**
+   * Validates settings, then starts the first round of the game.
+   */
+  private startGame(): void {
+    const octaves: number[] = this.view.octaveFieldset.selectedOctaves();
+    if (octaves.length === 0) {
+      this.view.settingsStatus.textContent = localize("Select at least one octave.");
+      return;
+    }
+    this.view.settingsStatus.textContent = "";
+
+    const hintsAllowed: number = this.view.hintLimitInput.valueAsNumber;
+    if (!Number.isInteger(hintsAllowed) || hintsAllowed < 0 || hintsAllowed > 10) {
+      this.view.hintLimitInput.setCustomValidity(
+        localize("Enter a whole number from 0 to 10."),
+      );
+      this.view.hintLimitInput.reportValidity();
+      return;
+    }
+    this.view.hintLimitInput.setCustomValidity("");
+
+    const guessesAllowed: number = this.view.guessLimitInput.valueAsNumber;
+    if (!Number.isInteger(guessesAllowed) || guessesAllowed < 1 || guessesAllowed > 10) {
+      this.view.guessLimitInput.setCustomValidity(
+        localize("Enter a whole number from 1 to 10."),
+      );
+      this.view.guessLimitInput.reportValidity();
+      return;
+    }
+    this.view.guessLimitInput.setCustomValidity("");
+
+    this.hintsAllowed = hintsAllowed;
+    this.guessesAllowed = guessesAllowed;
+    this.hintsUsed = 0;
+    this.gameActive = true;
+    this.view.form.hidden = true;
+    this.view.startNewGameButton.hidden = false;
+    this.view.gamePanel.hidden = false;
+    this.view.hintButton.disabled = false;
+    this.updateAttemptsOutput();
+    this.updateHintsOutput();
+    this.startRound();
+  }
+
+  /**
+   * Starts one round: picks a note, renders the octave keyboard, and plays it.
+   */
+  private startRound(): void {
+    if (!this.gameActive) {
+      return;
+    }
+    this.stopPlayback();
+    const octaves: number[] = this.view.octaveFieldset.selectedOctaves();
+    if (octaves.length === 0) {
+      this.gameActive = false;
+      return;
+    }
+    const lowest: number = Math.min(...octaves);
+    const highest: number = Math.max(...octaves);
+    const chosenOctave: number | undefined =
+      octaves[Math.floor(Math.random() * octaves.length)];
+    if (chosenOctave === undefined) {
+      this.gameActive = false;
+      return;
+    }
+    this.targetOctave = chosenOctave;
+    this.targetPitchClass = Math.floor(Math.random() * PITCH_CLASS_COUNT);
+    this.targetNote = octavePitchMidi(this.targetOctave, this.targetPitchClass);
+    this.guesses = [];
+    this.roundOver = false;
+    this.view.status.textContent = "";
+    this.view.details.replaceChildren();
+    this.view.guessList.replaceChildren();
+    this.view.replayButton.disabled = false;
+    this.view.replayButton.hidden = false;
+    this.view.nextRoundButton.hidden = true;
+    this.view.hintButton.disabled = false;
+    this.renderGameKeyboard(octaves, lowest, highest);
+    this.setKeyboardDisabled(false);
+    this.updateAttemptsOutput();
+    this.updateHintsOutput();
+    this.playTarget();
+  }
+
+  /**
+   * Renders the musical keyboard spanning the selected octaves.
+   * @param octaves The selected octaves (used for the fallback range).
+   * @param lowest The lowest selected octave to render from.
+   * @param highest The highest selected octave to render to.
+   */
+  private renderGameKeyboard(
+    octaves: readonly number[],
+    lowest: number = Math.min(...octaves),
+    highest: number = Math.max(...octaves),
+  ): void {
+    const firstMidiNote: number = octaveFirstMidi(lowest);
+    const keyCount: number = (highest - lowest + 1) * PITCH_CLASS_COUNT + 1;
+    renderKeyboard(
+      this.view.keyboardContainer,
+      keyCount,
+      {
+        onPress: (midiNote: number): void => this.pressGuessKey(midiNote),
+        onRelease: (): void => {},
+        onHover: (): void => {},
+        onLeave: (): void => {},
+      },
+      firstMidiNote,
+    );
+  }
+
+  private playTarget(): void {
+    if (this.targetNote === 0) {
+      return;
+    }
+    this.stopPlayback();
+    this.view.status.textContent = "Listen to the note…";
+    let voice: PlayingAudio;
+    try {
+      voice = this.playNote(this.targetNote, GAME_ENVELOPE);
+    } catch (error: unknown) {
+      this.showPlaybackError(error);
+      return;
+    }
+    const token: number = this.playbackToken;
+    this.playbackVoice = voice;
+    void voice.ready
+      .then((): void => {
+        if (token !== this.playbackToken || this.playbackVoice !== voice) {
+          return;
+        }
+        this.playbackTimeout = window.setTimeout((): void => {
+          if (token !== this.playbackToken) {
+            return;
+          }
+          voice.release();
+          this.playbackVoice = undefined;
+          this.view.status.textContent =
+            "Your turn. Click a key of the octave you hear.";
+        }, TARGET_DURATION_SECONDS * 1000);
+      })
+      .catch((error: unknown): void => {
+        if (token === this.playbackToken) {
+          this.stopPlayback();
+          this.showPlaybackError(error);
+        }
+      });
+  }
+
+  /**
+   * Handles a keyboard press: plays the heard pitch in the clicked octave
+   * and evaluates the octave guess.
+   * @param pressedNote The MIDI note of the pressed keyboard key.
+   */
+  private pressGuessKey(pressedNote: number): void {
+    if (!this.gameActive || this.roundOver) {
+      return;
+    }
+    const guessedOctave: number = midiOctave(pressedNote);
+    const playedNote: number = octavePitchMidi(
+      guessedOctave,
+      this.targetPitchClass,
+    );
+    const isCorrect: boolean = guessedOctave === this.targetOctave;
+    try {
+      const voice: PlayingAudio = this.playNote(playedNote, GAME_ENVELOPE);
+      void voice.ready.catch((error: unknown): void => this.showPlaybackError(error));
+      window.setTimeout((): void => voice.release(), TARGET_DURATION_SECONDS * 1000);
+    } catch (error: unknown) {
+      this.showPlaybackError(error);
+      return;
+    }
+    this.guesses.push({ octave: guessedOctave, playedNote, isCorrect });
+    this.renderGuesses();
+    this.updateAttemptsOutput();
+    if (isCorrect) {
+      this.finishRound(true);
+    } else if (this.guesses.length >= this.guessesAllowed) {
+      this.finishRound(false);
+    } else {
+      const remaining: number = this.guessesAllowed - this.guesses.length;
+      const guessLabel: string = remaining === 1 ? "guess" : "guesses";
+      this.view.status.textContent = `Not quite. ${remaining} ${guessLabel} remaining.`;
+    }
+  }
+
+  /**
+   * Ends the round after a correct guess or exhausted attempts.
+   * @param isCorrect Whether the last guess found the right octave.
+   */
+  private finishRound(isCorrect: boolean): void {
+    this.roundOver = true;
+    this.stopPlayback();
+    this.setKeyboardDisabled(true);
+    this.view.replayButton.hidden = true;
+    this.view.hintButton.disabled = true;
+    this.renderGuesses();
+    const noteText: string = midiNoteName(this.targetNote);
+    this.view.details.replaceChildren(this.createAnswerDetails(noteText));
+    if (isCorrect) {
+      for (const effect of this.winEffects) {
+        effect.trigger(localize("Correct!"));
+      }
+      this.view.status.textContent = `Correct! The note was ${noteText}.`;
+    } else {
+      this.view.status.textContent =
+        `No guesses left. The note was ${noteText}. Start a new round.`;
+    }
+    this.view.nextRoundButton.hidden = false;
+  }
+
+  private createAnswerDetails(noteText: string): HTMLParagraphElement {
+    const paragraph: HTMLParagraphElement = document.createElement("p");
+    paragraph.textContent = `The note was ${noteText} in octave ${this.targetOctave}.`;
+    return paragraph;
+  }
+
+  private renderGuesses(): void {
+    const items: HTMLLIElement[] = this.guesses.map(
+      (guess: OctaveGuess): HTMLLIElement => {
+        const item: HTMLLIElement = document.createElement("li");
+        const button: HTMLButtonElement = document.createElement("button");
+        button.type = "button";
+        button.className = "btn btn-outline-secondary";
+        button.textContent = midiNoteName(guess.playedNote);
+        button.disabled = true;
+        setGuessFeedback(button, guess.isCorrect);
+        item.append(button);
+        return item;
+      },
+    );
+    this.view.guessList.replaceChildren(...items);
+  }
+
+  private useHint(): void {
+    if (!this.gameActive || this.roundOver || this.hintsUsed >= this.hintsAllowed) {
+      return;
+    }
+    this.hintsUsed += 1;
+    this.updateHintsOutput();
+    window.alert(localize("TODO: to be implemented"));
+  }
+
+  private setKeyboardDisabled(disabled: boolean): void {
+    this.view.keyboardContainer
+      .querySelectorAll<HTMLButtonElement>(".piano-key")
+      .forEach((key: HTMLButtonElement): void => {
+        key.disabled = disabled;
+      });
+  }
+
+  private updateAttemptsOutput(): void {
+    this.view.attemptsOutput.textContent =
+      `Guesses used: ${this.guesses.length} / ${this.guessesAllowed}`;
+  }
+
+  private updateHintsOutput(): void {
+    this.view.hintsOutput.textContent =
+      `Hints used: ${this.hintsUsed} / ${this.hintsAllowed}`;
+    this.view.hintButton.disabled =
+      !this.gameActive || this.roundOver || this.hintsUsed >= this.hintsAllowed;
+  }
+
+  private showPlaybackError(error: unknown): void {
+    const message: string = error instanceof Error ? error.message : String(error);
+    this.view.status.textContent = `Unable to play note: ${message}`;
+  }
+
+  private stopPlayback(): void {
+    this.playbackToken += 1;
+    if (this.playbackTimeout !== undefined) {
+      window.clearTimeout(this.playbackTimeout);
+      this.playbackTimeout = undefined;
+    }
+    this.playbackVoice?.release();
+    this.playbackVoice = undefined;
+  }
+}

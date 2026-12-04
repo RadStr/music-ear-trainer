@@ -9,6 +9,10 @@ import { CHORDS, SCALES } from "./games/pitchGameData";
 import { createPitchIdentificationView } from "./games/pitchIdentificationView";
 import { NoteSequenceController } from "./games/noteSequenceController";
 import { createNoteSequenceView } from "./games/noteSequenceView";
+import { LowerHigherController } from "./games/lowerHigherController";
+import { createLowerHigherView } from "./games/lowerHigherView";
+import { GuessOctaveController } from "./games/guessOctaveController";
+import { createGuessOctaveView } from "./games/guessOctaveView";
 import type { SettingsStorage } from "./model/settings-storage";
 import { LocalStorageSettingsStorage } from "./model/local-storage-settings-storage";
 import type { AppView } from "./views/appView";
@@ -40,8 +44,15 @@ const scaleGameView = createPitchIdentificationView(
   "Choose a mode: identify the scale name or click each scale note on the keyboard in order.",
   SCALES,
 );
+const lowerHigherView = createLowerHigherView();
+const guessOctaveView = createGuessOctaveView();
 appView.element.append(noteSequenceView.element);
-appView.element.append(chordGameView.element, scaleGameView.element);
+appView.element.append(
+  chordGameView.element,
+  scaleGameView.element,
+  lowerHigherView.element,
+  guessOctaveView.element,
+);
 
 const appController = new AppController(
   appView,
@@ -75,34 +86,54 @@ const scaleGameController = new PitchIdentificationController(
   SCALES,
   (midiNote: number, envelope: Envelope) => appController.playNote(midiNote, envelope),
 );
+const lowerHigherController = new LowerHigherController(
+  lowerHigherView,
+  (midiNote: number, envelope: Envelope) => appController.playNote(midiNote, envelope),
+);
+const guessOctaveController = new GuessOctaveController(
+  guessOctaveView,
+  (midiNote: number, envelope: Envelope) => appController.playNote(midiNote, envelope),
+);
 
 /** Ends any active game and shows only the selected game screen. */
 const showGame = (gameView: HTMLElement): void => {
   noteSequenceController.resetGame();
   chordGameController.resetGame();
   scaleGameController.resetGame();
+  lowerHigherController.resetGame();
+  guessOctaveController.resetGame();
   appView.keyboardScreen.hidden = true;
   noteSequenceView.element.hidden = true;
   chordGameView.element.hidden = true;
   scaleGameView.element.hidden = true;
+  lowerHigherView.element.hidden = true;
+  guessOctaveView.element.hidden = true;
   gameView.hidden = false;
 };
 
 appView.gameButton.addEventListener("click", (): void => showGame(noteSequenceView.element));
 appView.chordGameButton.addEventListener("click", (): void => showGame(chordGameView.element));
 appView.scaleGameButton.addEventListener("click", (): void => showGame(scaleGameView.element));
+appView.lowerHigherGameButton.addEventListener("click", (): void => showGame(lowerHigherView.element));
+appView.guessOctaveGameButton.addEventListener("click", (): void => showGame(guessOctaveView.element));
 
 /** Resets active games and returns the application to the keyboard screen. */
 const returnToKeyboard = (): void => {
   noteSequenceController.resetGame();
   chordGameController.resetGame();
   scaleGameController.resetGame();
+  lowerHigherController.resetGame();
+  guessOctaveController.resetGame();
   noteSequenceView.element.hidden = true;
   chordGameView.element.hidden = true;
   scaleGameView.element.hidden = true;
+  lowerHigherView.element.hidden = true;
+  guessOctaveView.element.hidden = true;
   appView.keyboardScreen.hidden = false;
 };
 
 noteSequenceView.backButton.addEventListener("click", returnToKeyboard);
 chordGameView.backButton.addEventListener("click", returnToKeyboard);
 scaleGameView.backButton.addEventListener("click", returnToKeyboard);
+lowerHigherView.backButton.addEventListener("click", returnToKeyboard);
+guessOctaveView.backButton.addEventListener("click", returnToKeyboard);

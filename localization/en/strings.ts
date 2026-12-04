@@ -188,4 +188,45 @@ export const english = {
     "Cycle ratio {ratio} ({notes}). {exactness}",
   "This is the closest simple match within {count} cycles of the lowest note; equal-tempered notes may not align exactly.":
     "This is the closest simple match within {count} cycles of the lowest note; equal-tempered notes may not align exactly.",
+  "Lower or higher game": "Lower or higher game",
+  "Guess octave game": "Guess octave game",
+  "Lower or higher": "Lower or higher",
+  "Listen to two notes and decide whether the first note is lower, the same as, or higher than the second.":
+    "Listen to two notes and decide whether the first note is lower, the same as, or higher than the second.",
+  "Octaves for the notes": "Octaves for the notes",
+  "All octaves": "All octaves",
+  "Octave {number}": "Octave {number}",
+  "Is the first note lower, the same, or higher?":
+    "Is the first note lower, the same, or higher?",
+  "Lower": "Lower",
+  "Same": "Same",
+  "Higher": "Higher",
+  "Listen to the two notes…": "Listen to the two notes…",
+  "Your turn. Is the first note lower, the same, or higher?":
+    "Your turn. Is the first note lower, the same, or higher?",
+  "Select at least one octave.": "Select at least one octave.",
+  "The first note was {first} and the second note was {second}. The first note is {relation} the second.":
+    "The first note was {first} and the second note was {second}. The first note is {relation} the second.",
+  "lower than": "lower than",
+  "the same as": "the same as",
+  "higher than": "higher than",
+  "Not quite. The first note is {relation} the second.":
+    "Not quite. The first note is {relation} the second.",
+  "Guess octave": "Guess octave",
+  "Listen to the note, then click any key of the octave it belongs to. The clicked octave plays the heard pitch in that octave.":
+    "Listen to the note, then click any key of the octave it belongs to. The clicked octave plays the heard pitch in that octave.",
+  "Octave range for the notes": "Octave range for the notes",
+  "Allowed guesses (1–10)": "Allowed guesses (1–10)",
+  "Your guesses": "Your guesses",
+  "Guesses used: {count} / {limit}": "Guesses used: {count} / {limit}",
+  "Listen to the note…": "Listen to the note…",
+  "Your turn. Click a key of the octave you hear.":
+    "Your turn. Click a key of the octave you hear.",
+  "Not quite. {count} {guessLabel} remaining.":
+    "Not quite. {count} {guessLabel} remaining.",
+  "Correct! The note was {note}.": "Correct! The note was {note}.",
+  "No guesses left. The note was {note}. Start a new round.":
+    "No guesses left. The note was {note}. Start a new round.",
+  "The note was {note} in octave {octave}.":
+    "The note was {note} in octave {octave}.",
 } as const;

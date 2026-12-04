@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Browser end-to-end test methodology:
  *
  * 1. Real bundle under test: Each run builds `dist/index.html` once via `build.mjs` and serves
@@ -115,7 +115,7 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     );
     assert.equal(
       await headerActions.getByRole("button").count(),
-      5,
+      7,
       "game, visualization, and language buttons should share the header",
     );
 
@@ -702,6 +702,164 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     assert.equal(await scaleGame.locator(".pitch-game-mode-card").count(), 2);
     await scaleGame.getByRole("button", { name: "Identify a scale" }).click();
     assert.equal(await scaleGame.locator(".pitch-game-controls").isVisible(), true);
+  });
+
+  test("lower or higher game plays two notes, evaluates answers, and resets on navigation", async () => {
+    await page.getByRole("button", { name: "Lower or higher game" }).click();
+    const game = page.locator(".lower-higher-view");
+    assert.equal(await game.locator(".lower-higher-panel").isVisible(), false);
+    assert.equal(
+      await game.getByRole("button", { name: "Replay notes" }).isVisible(),
+      false,
+    );
+
+    assert.equal(await game.locator("#lower-higher-failure-limit").isVisible(), true);
+
+    // Deterministic notes: first B6 (MIDI 95), second F♯4 (MIDI 66) -> first is higher.
+    await page.evaluate(() => {
+      const values = [0.999999, 0.5, 0.1, 0.2];
+      let index = 0;
+      Math.random = () => values[index++ % values.length];
+    });
+    await game.getByRole("button", { name: "Start new game" }).click();
+    assert.equal(await game.locator(".lower-higher-panel").isVisible(), true);
+    const replayButton = game.getByRole("button", { name: "Replay notes" });
+    assert.equal(await replayButton.isDisabled(), false);
+
+    await game.getByRole("button", { name: "Higher", exact: true }).click();
+    const higherFeedback = await game
+      .getByRole("button", { name: "Higher", exact: true })
+      .evaluate((button) => ({
+        correct: button.classList.contains("guess-feedback--correct"),
+        incorrect: button.classList.contains("guess-feedback--incorrect"),
+      }));
+    assert.deepEqual(higherFeedback, { correct: true, incorrect: false });
+    assert.match(await game.locator(".lower-higher-panel .lower-higher-status").textContent(), /Correct/);
+    assert.match(
+      await game.locator(".lower-higher-details").textContent(),
+      /B6.*F♯4.*higher than the second/,
+    );
+    assert.equal(
+      await game.getByRole("button", { name: "Next round" }).isVisible(),
+      true,
+    );
+
+    await game.getByRole("button", { name: "Next round" }).click();
+    assert.equal(await game.locator(".lower-higher-details").textContent(), "");
+    assert.equal(
+      await game
+        .getByRole("button", { name: "Lower", exact: true })
+        .evaluate((button) => button.disabled),
+      false,
+    );
+
+    await page.evaluate(() => {
+      const values = [0, 0.5, 0.1, 0.2];
+      let index = 0;
+      Math.random = () => values[index++ % values.length];
+    });
+    await game.getByRole("button", { name: "Start a new game" }).click();
+    await game.getByRole("button", { name: "Start new game" }).click();
+    // Deterministic notes: first C2 (MIDI 36), second F♯4 (MIDI 66) -> first is lower.
+    await game.getByRole("button", { name: "Higher", exact: true }).click();
+    assert.deepEqual(
+      await game.locator(".lower-higher-answers button").evaluateAll((buttons) =>
+        buttons.map((button) => ({
+          text: button.textContent,
+          correct: button.classList.contains("guess-feedback--correct"),
+          incorrect: button.classList.contains("guess-feedback--incorrect"),
+        })),
+      ),
+      [
+        { text: "Lower", correct: true, incorrect: false },
+        { text: "Same", correct: false, incorrect: false },
+        { text: "Higher", correct: false, incorrect: true },
+      ],
+    );
+    assert.match(
+      await game.locator(".lower-higher-details").textContent(),
+      /The first note is lower than the second/,
+    );
+
+    await game.getByRole("button", { name: "Back to keyboard" }).click();
+    assert.equal(await game.locator(".lower-higher-panel").isVisible(), false);
+    assert.equal(await game.locator(".lower-higher-details").textContent(), "");
+    await page.getByRole("button", { name: "Lower or higher game" }).click();
+    assert.equal(await game.locator(".lower-higher-panel").isVisible(), false);
+    assert.equal(
+      await game.getByRole("button", { name: "Start new game" }).isVisible(),
+      true,
+    );
+  });
+
+  test("guess octave game plays a note, evaluates octave clicks, and resets on navigation", async () => {
+    await page.getByRole("button", { name: "Guess octave game" }).click();
+    const game = page.locator(".octave-game-view");
+    assert.equal(await game.locator(".octave-game-panel").isVisible(), false);
+    assert.equal(await game.locator("#octave-game-guess-limit").isVisible(), true);
+    await game.locator("#octave-game-hint-limit").fill("0");
+    await game.locator("#octave-game-guess-limit").fill("3");
+
+    // Deterministic target: octave 6, pitch class 6 -> F♯6 (MIDI 95).
+    await page.evaluate(() => {
+      const values = [0.999999, 0.5];
+      let index = 0;
+      Math.random = () => values[index++ % values.length];
+    });
+    await game.getByRole("button", { name: "Start new game" }).click();
+    assert.equal(await game.locator(".octave-game-panel").isVisible(), true);
+    const gameKeyboard = game.locator(".octave-game-keyboard");
+    assert.equal(await gameKeyboard.locator(".piano-key").count(), 61);
+    assert.equal(await game.getByRole("button", { name: "Replay" }).isDisabled(), false);
+
+    await gameKeyboard.getByRole("button", { name: "C5", exact: true }).click();
+    assert.deepEqual(
+      await game.locator(".octave-game-guess button").evaluateAll((buttons) =>
+        buttons.map((button) => ({
+          text: button.textContent,
+          correct: button.classList.contains("guess-feedback--correct"),
+          incorrect: button.classList.contains("guess-feedback--incorrect"),
+        })),
+      ),
+      [{ text: "F♯5", correct: false, incorrect: true }],
+    );
+    assert.match(
+      await game.locator(".octave-game-panel .octave-game-status").textContent(),
+      /Not quite\. 2 guesses remaining\./,
+    );
+
+    await gameKeyboard.getByRole("button", { name: "C6", exact: true }).click();
+    assert.deepEqual(
+      await game.locator(".octave-game-guess button").evaluateAll((buttons) =>
+        buttons.map((button) => ({
+          text: button.textContent,
+          correct: button.classList.contains("guess-feedback--correct"),
+          incorrect: button.classList.contains("guess-feedback--incorrect"),
+        })),
+      ),
+      [
+        { text: "F♯5", correct: false, incorrect: true },
+        { text: "F♯6", correct: true, incorrect: false },
+      ],
+    );
+    assert.match(
+      await game.locator(".octave-game-panel .octave-game-status").textContent(),
+      /Correct! The note was F♯6\./,
+    );
+    assert.match(
+      await game.locator(".octave-game-details").textContent(),
+      /The note was F♯6 in octave 6\./,
+    );
+    assert.equal(
+      await game.getByRole("button", { name: "Next round" }).isVisible(),
+      true,
+    );
+
+    await game.getByRole("button", { name: "Back to keyboard" }).click();
+    assert.equal(await game.locator(".octave-game-panel").isVisible(), false);
+    assert.equal(await game.locator(".octave-game-guess").textContent(), "");
+    await page.getByRole("button", { name: "Guess octave game" }).click();
+    assert.equal(await game.locator(".octave-game-panel").isVisible(), false);
   });
 
   test("live visualizations update played keys and audio wave canvases while holding a note", async () => {

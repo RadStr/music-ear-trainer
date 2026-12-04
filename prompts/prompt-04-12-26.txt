@@ -1,0 +1,6 @@
+04-12-26:23-16-43 [Kiro; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+
+Can you please add two new games.
+
+1. The game name will be lower/higher and it will be the classic game where two random notes will be played and the user has to choose whether the first note is lower/same/higher than the second one. The game will have no hints and the settings will contain the octaves user wants the notes to take from and a checkbox if they want all. It will have replay button that replays the two notes.
+2. Add a game named "Guess octave". This game will have both hint count and octave range in settings. The hint for now will simply write TODO: Not implemented as for the other games. The game is simple a random note is played and user chooses the octave to which it belongs. The user chooses it through the musical keyboards, that is all he has to do is click into any note of the correct octave. Clicking the note on the musical keyboards plays the corresponding guessed note in the octave. For example if user has to guess D4, and guesses C4 then he is correct. D4 note will be played. But if he clicks C5, then D5 note will be played and he is wrong. The game will contain number of guesses in the settings.

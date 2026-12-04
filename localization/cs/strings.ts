@@ -190,4 +190,45 @@ export const czech = {
     "Poměr cyklů {ratio} ({notes}). {exactness}",
   "This is the closest simple match within {count} cycles of the lowest note; equal-tempered notes may not align exactly.":
     "Toto je nejbližší jednoduchý poměr v rozsahu {count} cyklů nejnižšího tónu; tóny v temperovaném ladění nemusí přesně souhlasit.",
+  "Lower or higher game": "Hra: nižší nebo vyšší",
+  "Guess octave game": "Hra: hádání oktáv",
+  "Lower or higher": "Nižší nebo vyšší",
+  "Listen to two notes and decide whether the first note is lower, the same as, or higher than the second.":
+    "Poslechněte si dvě noty a rozhodněte, zda je první nota nižší, stejná, nebo vyšší než druhá.",
+  "Octaves for the notes": "Oktávy not",
+  "All octaves": "Všechny oktávy",
+  "Octave {number}": "Oktáva {number}",
+  "Is the first note lower, the same, or higher?":
+    "Je první nota nižší, stejná, nebo vyšší?",
+  "Lower": "Nižší",
+  "Same": "Stejná",
+  "Higher": "Vyšší",
+  "Listen to the two notes…": "Poslouchejte dvě noty…",
+  "Your turn. Is the first note lower, the same, or higher?":
+    "Na řadě jste vy. Je první nota nižší, stejná, nebo vyšší?",
+  "Select at least one octave.": "Vyberte alespoň jednu oktávu.",
+  "The first note was {first} and the second note was {second}. The first note is {relation} the second.":
+    "První nota byla {first} a druhá nota byla {second}. První nota je {relation} druhá.",
+  "lower than": "nižší než",
+  "the same as": "stejná jako",
+  "higher than": "vyšší než",
+  "Not quite. The first note is {relation} the second.":
+    "Ne úplně. První nota je {relation} druhá.",
+  "Guess octave": "Hádání oktávy",
+  "Listen to the note, then click any key of the octave it belongs to. The clicked octave plays the heard pitch in that octave.":
+    "Poslechněte si notu a klikněte na libovolnou klávesu oktávy, do níž nota patří. Kliknutá oktáva zahraje slyšenou výšku v dané oktávě.",
+  "Octave range for the notes": "Rozsah oktáv not",
+  "Allowed guesses (1–10)": "Povolené pokusy (1–10)",
+  "Your guesses": "Vaše pokusy",
+  "Guesses used: {count} / {limit}": "Použité pokusy: {count} / {limit}",
+  "Listen to the note…": "Poslouchejte notu…",
+  "Your turn. Click a key of the octave you hear.":
+    "Na řadě jste vy. Klikněte na klávesu oktávy, kterou slyšíte.",
+  "Not quite. {count} {guessLabel} remaining.":
+    "Ne úplně. Zbývá pokusů: {count}.",
+  "Correct! The note was {note}.": "Správně! Nota byla {note}.",
+  "No guesses left. The note was {note}. Start a new round.":
+    "Došly vám pokusy. Nota byla {note}. Začněte další kolo.",
+  "The note was {note} in octave {octave}.":
+    "Nota byla {note} v oktávě {octave}.",
 } satisfies Record<keyof typeof english, string>;
