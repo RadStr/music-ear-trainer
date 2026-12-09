@@ -1519,8 +1519,13 @@ const APP_VIEW_STYLES: string = `
     .games-menu-grid {
       display: grid;
       gap: 1rem;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       margin-top: 1.25rem;
+    }
+    @media (max-width: 479.98px) {
+      .games-menu-grid {
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+      }
     }
     .games-menu-card {
       align-items: center;

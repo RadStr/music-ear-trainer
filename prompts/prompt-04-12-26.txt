@@ -17,10 +17,14 @@ You did not extend agents.md with research about kiro api usage also you did not
 
 The credits for first prompt were Est. Credits Used: 19.73 and Est. Credits Used: 0.41 for second. Are they really not stored anywhere? in chat context, or filesystem. I find it hard to believe. Double check it.
 
-04-12-26:22-48-11 [Kiro; model: Auto] [credits: pending] [API estimate: unavailable; plan-equivalent pending credits]
+04-12-26:22-48-11 [Kiro; model: Auto] [credits: 17.28] [API estimate: unavailable; plan-equivalent $0.35 at $0.02/credit]
 
 Two things:
 
 1) For the octave guessing game. The key on music keyboard should be green if I clicked on the correct one. Red if not.
 
 2) There are too many buttons at the top Create one button named "Games". Once cliked it will show a matrix with big buttons where user chooses game.
+
+04-12-26:23-16-04 [Kiro; model: Auto] [credits: 0.62] [API estimate: unavailable; plan-equivalent $0.01 at $0.02/credit]
+
+Commit it

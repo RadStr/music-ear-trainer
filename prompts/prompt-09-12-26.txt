@@ -1,0 +1,3 @@
+09-12-26:17-58-51 [Kiro; model: Auto] [credits: pending] [API estimate: unavailable; plan-equivalent pending credits]
+
+Make the dialog with game matrix n x 3, that is each line should contain 3 games.

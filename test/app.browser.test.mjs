@@ -190,6 +190,17 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
       ),
       "grid",
     );
+    const columnCount = await gamesDialog.locator(".games-menu-grid").evaluate(
+      (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length,
+    );
+    assert.equal(columnCount, 3, "the games matrix should have three columns");
+    const rowOfFirstThree = await gamesDialog
+      .locator(".games-menu-card")
+      .evaluateAll((cards) => {
+        const tops = cards.slice(0, 3).map((card) => card.getBoundingClientRect().top);
+        return Math.max(...tops) - Math.min(...tops) < 1;
+      });
+    assert.equal(rowOfFirstThree, true, "each matrix line should contain three games");
     for (const card of await cards.all()) {
       const box = await card.boundingBox();
       assert.ok(box && box.width >= 100 && box.height >= 100, "game cards should be big");
