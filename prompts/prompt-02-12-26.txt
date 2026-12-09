@@ -1,25 +1,25 @@
-02-12-26:00-08-48 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 1028958 (input: 161605, cache_read: 846650, output: 20703)] [API estimate: $0.461178750 USD] The tests are not really good. Because everything is part of one big test. create more tests, one for each thing to test (You can still put all tests into a single file for now). Also put this rule into agents.md. And put explanation of testing methodology at the start of the test file.
+02-12-26:00-08-48 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 1028958 (input: 161605, cache_read: 846650, output: 20703)] [API estimate: $0.46 USD] The tests are not really good. Because everything is part of one big test. create more tests, one for each thing to test (You can still put all tests into a single file for now). Also put this rule into agents.md. And put explanation of testing methodology at the start of the test file.
 
 
-02-12-26:00-24-20 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 1676152 (input: 119663, cache_read: 1541920, output: 14569)] [API estimate: $0.404406000 USD] Play chords should also have some title like the rest of the groups. Respectively - the title sohuld be Play chords and under it the current button that is named play chords, except its text will be the currently chosen chord to play. And the text next to it should be removed.
+02-12-26:00-24-20 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 1676152 (input: 119663, cache_read: 1541920, output: 14569)] [API estimate: $0.40 USD] Play chords should also have some title like the rest of the groups. Respectively - the title sohuld be Play chords and under it the current button that is named play chords, except its text will be the currently chosen chord to play. And the text next to it should be removed.
 
-02-12-26:18-26-51 [Google Antigravity; model: gemini-4-hydrogen-high] [tokens: 1005736 (input: 112008, cache_read: 886520, output: 7208)] [API estimate: $0.288561000 USD] Extend @[AGENTS.md]  by the two following rules.
+02-12-26:18-26-51 [Google Antigravity; model: gemini-4-hydrogen-high] [tokens: 1005736 (input: 112008, cache_read: 886520, output: 7208)] [API estimate: $0.29 USD] Extend @[AGENTS.md]  by the two following rules.
 1) the prompts in the prompts directory should also contain the amount of tokens the processing took of the corresponding token took. Ideally it should be model provider agnostic, but that is probably not possible to do.
 2) Put in a line saying that read only commands or programs that do not change filesystem (the model has to be 100% sure that it satisfies such conditions though) can be performed without asking for permission.
 
-02-12-26:18-36-21 [GitHub Copilot; model: gpt-6-luna] [tokens: 116316 (input: 113371, cache_read: 87946, cache_write: 25410, output: 2945)] [API estimate: $0.005529710 USD]
+02-12-26:18-36-21 [GitHub Copilot; model: gpt-6-luna] [tokens: 116316 (input: 113371, cache_read: 87946, cache_write: 25410, output: 2945)] [API estimate: $0.01 USD]
 [AGENTS.md](AGENTS.md) Sending stuff over network is also dangerous. Basically only read-only or writing to console or building the project and running tests is safe. Also include a section to the agents.md that talks about how to build/run/test the project so agents can use these commands in future.
 
-02-12-26:18-40-00 [GitHub Copilot; model: gpt-6-luna] [tokens: 26907 (input: 25773, cache_read: 25410, cache_write: 360, output: 1134)] [API estimate: $0.000866400 USD]
+02-12-26:18-40-00 [GitHub Copilot; model: gpt-6-luna] [tokens: 26907 (input: 25773, cache_read: 25410, cache_write: 360, output: 1134)] [API estimate: $0.00 USD]
 You did not extend prompts directory and ask for committing. Was that because the agents.md file is too large or because the previous prompt had tagged only the agents.md so you could not do change anything else? including extending prompts file or running git?
 
-02-12-26:18-41-10 [GitHub Copilot; model: gpt-6-luna] [tokens: 232295 (input: 226801, cache_read: 217631, cache_write: 9149, output: 5494)] [API estimate: $0.006069035 USD]
+02-12-26:18-41-10 [GitHub Copilot; model: gpt-6-luna] [tokens: 232295 (input: 226801, cache_read: 217631, cache_write: 9149, output: 5494)] [API estimate: $0.01 USD]
 Ok my bad, fix that so it does not happen in the future.
 
-02-12-26:18-46-02 [GitHub Copilot; model: gpt-6-luna] [tokens: 353748 (input: 349953, cache_read: 344291, cache_write: 5635, output: 3795)] [API estimate: $0.006047485 USD]
+02-12-26:18-46-02 [GitHub Copilot; model: gpt-6-luna] [tokens: 353748 (input: 349953, cache_read: 344291, cache_write: 5635, output: 3795)] [API estimate: $0.01 USD]
 Actually scratch the last changes. Simply make it say that read-only commands and programs that only write to console and read it can be safely ran without permission.
 
-02-12-26:18-56-07 [GitHub Copilot; model: gpt-6-luna] [tokens: 1803292 (input: 1764274, cache_read: 1683818, cache_write: 80405, output: 39018)] [API estimate: $0.046402905 USD]
+02-12-26:18-56-07 [GitHub Copilot; model: gpt-6-luna] [tokens: 1803292 (input: 1764274, cache_read: 1683818, cache_write: 80405, output: 39018)] [API estimate: $0.05 USD]
 wait by token totals you mean for that prompt or what? also the numbers seem kind of large, are they correct, where are you taking them from? Explain this. Both in chat and somewhere in the project. Probably readme.md. Also extends [AGENTS.md](AGENTS.md) so not only shows the tokens but also how much would it cost if i paid api prices. Perform the api prices research and put the formulas in to agents.md. Ideally the computation should be based on the used model. Which brings me to the fact that if possible the prompt records should not only include the model provider, but also the type of model used. if a new model/provider is used put the new formula there (put this rule in [AGENTS.md](AGENTS.md) ). Also the api prices change. So every 30 commits (30,60,90,...) perform the research again and repair the formulas if needed. This means that the [AGENTS.md](AGENTS.md) should also contain steps how to perform the research so you perform it the same every time.
 
 02-12-26:19-09-30 [GitHub Copilot; model: gpt-6-luna] [tokens: pending] [API estimate: pending]

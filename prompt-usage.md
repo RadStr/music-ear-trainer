@@ -6,7 +6,7 @@ For GitHub Copilot, the local `assistant_usage_events` telemetry identifies the 
 
 For example, the Copilot turn logged at 18:46 on December 2, 2026 used model `gpt-6-luna` across 9 API calls. The largest call had 40,557 input tokens, within the model's default context tier. It had 349,953 input tokens in total (including 344,291 cached reads and 5,635 cache writes) and 3,795 output tokens: **353,748 total tokens**. The previously logged 698,039 total was incorrect because it added cached reads a second time.
 
-The same turn's standard short-context API-equivalent estimate is **$0.006047485 USD**:
+The same turn's standard short-context API-equivalent estimate is **$0.006047485 USD**, logged rounded to 2 decimal places as **$0.01 USD**:
 
 ```text
 (27 uncached input × $0.10
@@ -32,7 +32,7 @@ Google Antigravity writes per-turn step telemetry to `~/.gemini/antigravity/brai
 
 Observed runs used `gemini-4-hydrogen-medium` and `gemini-4-hydrogen-high`. Both are thinking-level configurations of `gemini-4-hydrogen` and share the same Gemini Developer API list rates per million tokens: **$1.50** uncached input, **$0.075** cached input (`cache_read_tokens`), and **$7.50** output (including thinking/reasoning tokens).
 
-For example, the Antigravity turn logged at 00:24 on December 2, 2026 (`gemini-4-hydrogen-medium`) had 119,663 uncached input tokens, 1,541,920 cached input tokens, and 14,569 output tokens (**1,676,152 total tokens**). Its API-equivalent estimate is **$0.404406000 USD**:
+For example, the Antigravity turn logged at 00:24 on December 2, 2026 (`gemini-4-hydrogen-medium`) had 119,663 uncached input tokens, 1,541,920 cached input tokens, and 14,569 output tokens (**1,676,152 total tokens**). Its API-equivalent estimate is **$0.404406000 USD**, logged rounded to 2 decimal places as **$0.40 USD**:
 
 ```text
 (119,663 uncached input × $1.50

@@ -3,5 +3,8 @@
 Make the dialog with game matrix n x 3, that is each line should contain 3 games.
 
 
-09-12-26:19-16-40 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: pending] [API estimate: pending]
+09-12-26:19-16-40 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 673141 (input: 77201, cache_read: 576987, output: 18953)] [API estimate: $0.30 USD]
 Can you please add token and prices estimates similarly to how it is done for github copilot and amazon's kiro? And add it for the previous google antigravity's runs
+
+09-12-26:19-30-34 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: pending] [API estimate: pending]
+Can you please round the price estimates to 2 decimal places, that is for example 0.452 will be 0.45. Add it to relevant place so in future it is satisfied and fix it for all the previous estimates.

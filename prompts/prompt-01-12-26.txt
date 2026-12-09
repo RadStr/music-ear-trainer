@@ -1,10 +1,10 @@
-01-12-26:20-42-30 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 862076 (input: 201082, cache_read: 652562, output: 8432)] [API estimate: $0.413805150 USD] For the envelope settings, create button "Reset to default" that resets to the default settings
+01-12-26:20-42-30 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 862076 (input: 201082, cache_read: 652562, output: 8432)] [API estimate: $0.41 USD] For the envelope settings, create button "Reset to default" that resets to the default settings
 
 
-01-12-26:21-50-35 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 208248 (input: 60874, cache_read: 143522, output: 3852)] [API estimate: $0.130965150 USD] Please extend agents.md by a variant of this rule: If the changes are made using github copilot, make github copilot as a coauthor. However, newly I am also trying google's antigravity, so either put it as a coauthor, if it is even possible and if not, put it at least to the commit message as additional info or maybe it might be better to put it into the prompt recording for which model provider was the prompt asked.
+01-12-26:21-50-35 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 208248 (input: 60874, cache_read: 143522, output: 3852)] [API estimate: $0.13 USD] Please extend agents.md by a variant of this rule: If the changes are made using github copilot, make github copilot as a coauthor. However, newly I am also trying google's antigravity, so either put it as a coauthor, if it is even possible and if not, put it at least to the commit message as additional info or maybe it might be better to put it into the prompt recording for which model provider was the prompt asked.
 
 
-01-12-26:22-03-45 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 264236 (input: 44252, cache_read: 217111, output: 2873)] [API estimate: $0.104208825 USD] Ideally repair the already recorded prompts by adding the correct used model/assistent to them
+01-12-26:22-03-45 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 264236 (input: 44252, cache_read: 217111, output: 2873)] [API estimate: $0.10 USD] Ideally repair the already recorded prompts by adding the correct used model/assistent to them
 
 
-01-12-26:23-00-03 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 1550900 (input: 125980, cache_read: 1410453, output: 14467)] [API estimate: $0.403256475 USD] Add a reset settings button to the keyboard settings. 
+01-12-26:23-00-03 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 1550900 (input: 125980, cache_read: 1410453, output: 14467)] [API estimate: $0.40 USD] Add a reset settings button to the keyboard settings. 
