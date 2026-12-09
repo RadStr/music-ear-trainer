@@ -265,6 +265,7 @@ export class GuessOctaveController {
     if (!this.gameActive || this.roundOver) {
       return;
     }
+    this.stopPlayback();
     const guessedOctave: number = midiOctave(pressedNote);
     const playedNote: number = octavePitchMidi(
       guessedOctave,

@@ -30,3 +30,6 @@ If API change is found, put into the file "totals" file as a sentence. "{NAME-OF
 
 09-12-26:20-20-34 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: pending] [API estimate: pending]
 Some tests are failing, fix them. Also isnt there a rule in agents.md that you have to run tests before you are done? if not then add it, please.
+
+09-12-26:20-35-45 [GitHub Copilot; model: gpt-6-luna] [tokens: pending] [API estimate: pending]
+Why do tests that are ran locally work just fine. But those on github fail? Investigate, whether it is because I have some extra stuff here from previous runs or something, tell me the cause and fix it.

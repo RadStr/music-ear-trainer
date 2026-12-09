@@ -247,6 +247,10 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
 
     await keyboardSettingsDialog.getByRole("button", { name: "Close" }).click();
     assert.equal(await keyboardSettingsDialog.isVisible(), false);
+    await page.waitForFunction(
+      (keyCount) => document.querySelector("#key-count")?.value === keyCount,
+      originalKeyCount,
+    );
     assert.equal(await page.locator("#key-count").inputValue(), originalKeyCount);
     assert.equal(await page.locator("#sound-source").inputValue(), originalSource);
     const storedKeyboardSettings = await page.evaluate(() =>
