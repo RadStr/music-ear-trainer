@@ -81,12 +81,18 @@ Run the smallest relevant check before finishing. Run both `npm run check` and `
 
 ## API pricing estimates
 
-Use the exact provider and model identifiers exposed by usage telemetry; do not infer a public model from an alias. Current observed model: GitHub Copilot / `gpt-6-luna`. For GPT-6 Luna, the official standard API list rates per million tokens are:
+Use the exact provider and model identifiers exposed by usage telemetry; do not infer a public model from an alias. Observed GitHub Copilot models: `gpt-6-luna` and `mai-code-2-flash`. For GPT-6 Luna, the official standard API list rates per million tokens are:
 
 | Context tier per API call | Uncached input | Cached input | Cache write | Output |
 | --- | ---: | ---: | ---: | ---: |
 | Default, up to 272K input tokens | $0.10 | $0.01 | $0.125 (30-minute write) | $0.50 |
 | Long context, over 272K input tokens | $0.20 | $0.02 | $0.25 (30-minute write) | $0.75 |
+
+For MAI Code 2 Flash (`mai-code-2-flash`), GitHub Copilot's official model pricing (checked 2026-12-09 at [GitHub Copilot model pricing](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing)) lists promotional rates available until May 17, 2027 (standard list rates afterward: $0.10 input, $0.01 cached input, $0.50 output):
+
+| Pricing window | Uncached input | Cached input | Cache write | Output |
+| --- | ---: | ---: | ---: | ---: |
+| Promotional (through 2027-05-17) | $0.05 | $0.005 | — | $0.25 |
 
 Sources checked 2026-12-02: [OpenAI API pricing](https://developers.openai.com/api/docs/pricing), [GitHub Copilot model pricing](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing), and [GitHub Copilot usage-based billing](https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing).
 
@@ -144,7 +150,7 @@ Rates and estimates are list-price comparisons, not proof of the user's actual i
 
 ### Pricing research and refresh
 
-- Pricing last researched on 2026-12-09 (Copilot since 2026-12-02 at repository commit count 63; Kiro researched 2026-12-04 at commit count 67; Google Antigravity `gemini-4-hydrogen-medium` and `gemini-4-hydrogen-high` researched 2026-12-09 at commit count 74); next scheduled check is commit 90.
+- Pricing last researched on 2026-12-09 (Copilot `gpt-6-luna` since 2026-12-02 at repository commit count 63; Kiro researched 2026-12-04 at commit count 67; Google Antigravity `gemini-4-hydrogen-medium` and `gemini-4-hydrogen-high`, plus Copilot `mai-code-2-flash`, researched 2026-12-09 at commit count 76); next scheduled check is commit 90.
 - Before calculating prompt costs, check `git rev-list --count HEAD`. Repeat research at each 30-commit threshold (30, 60, 90, ...); if a threshold has passed since the previous check, research at the next opportunity and set the next threshold to the next multiple of 30.
 - Identify the exact provider, model ID, token categories, cache duration, and context tier from local usage telemetry. Do not send project data when researching.
 - Use only the model provider's official API pricing and documentation, plus GitHub's official Copilot model-pricing documentation when estimating Copilot usage. Verify model identity, currency, per-million rates, context thresholds, cached-input/cache-write treatment, and effective pricing tier.

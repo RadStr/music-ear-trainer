@@ -1,34 +1,34 @@
-28-11-26:00-20-51 [GitHub Copilot] Can you please create a model directory that will have settings-storage file. The file will store all relevant settings from the previous playing - Namely - which visualization checkboxes are checked. The envelope settings and the keyboard settings (number of keys, ...). Make sure to separate the fields that are serialized somehow in the code, so it is clear where to add new possible settings to serialize. Extend agents.md accordingly.
+28-11-26:00-20-51 [GitHub Copilot; model: gpt-6-luna] [tokens: 2479280 (input: 2453923, cache_read: 2370913, cache_write: 82902, output: 25357)] [API estimate: $0.05 USD] Can you please create a model directory that will have settings-storage file. The file will store all relevant settings from the previous playing - Namely - which visualization checkboxes are checked. The envelope settings and the keyboard settings (number of keys, ...). Make sure to separate the fields that are serialized somehow in the code, so it is clear where to add new possible settings to serialize. Extend agents.md accordingly.
 
-28-11-26:00-39-24 [GitHub Copilot] Make the store/load of settings class methods and make it implement general interface. We do this so we can possibly support another storages.
+28-11-26:00-39-24 [GitHub Copilot; model: gpt-6-luna] [tokens: 898618 (input: 892735, cache_read: 882191, cache_write: 10517, output: 5883)] [API estimate: $0.01 USD] Make the store/load of settings class methods and make it implement general interface. We do this so we can possibly support another storages.
 
 Change the storage key to radstr-learning-by-ear.settings
 
-28-11-26:01-16-52 [GitHub Copilot] Make the finish guess button text less black.
+28-11-26:01-16-52 [GitHub Copilot; model: gpt-6-luna] [tokens: 1401612 (input: 1385627, cache_read: 1321077, cache_write: 64466, output: 15985)] [API estimate: $0.03 USD] Make the finish guess button text less black.
 Center the random note length to the vertical middle
 Put the keyboard settings and edit envelope into a single line and imrpove the cog in keyboard settings
-28-11-26:01-23-11 [GitHub Copilot]
+28-11-26:01-23-11 [GitHub Copilot; model: gpt-6-luna] [tokens: 909554 (input: 893021, cache_read: 844089, cache_write: 48872, output: 16533)] [API estimate: $0.02 USD]
 Create effects directory. Create interface Effect in a file with the same name. and create implementation of it. Named ConfettiEffect. It will simply show confetti. This effect will be triggered when user guesses correctly. Create another Effect named Exploding text. It will take a text, slowly make it float a bit up and then it explodes and throws the letters across the screen. The interface of effect probably gets some data (which do not necessarily have to be text string but maybe something more advanced, so the type should be string | object or something like that)
 
-28-11-26:01-35-01 [GitHub Copilot] The win should be combination of confetti and exploding text - so it should be an array of effects that are triggered
+28-11-26:01-35-01 [GitHub Copilot; model: gpt-6-luna] [tokens: 600819 (input: 593819, cache_read: 582468, cache_write: 11324, output: 7000)] [API estimate: $0.01 USD] The win should be combination of confetti and exploding text - so it should be an array of effects that are triggered
 Also the confetti should go from bottom to up.
 
-28-11-26:01-42-28 [GitHub Copilot] For the dialogs clicking outside of them should close them. Fix it and also put it into agents.md.
+28-11-26:01-42-28 [GitHub Copilot; model: gpt-6-luna] [tokens: 536412 (input: 529721, cache_read: 494879, cache_write: 34797, output: 6691)] [API estimate: $0.01 USD] For the dialogs clicking outside of them should close them. Fix it and also put it into agents.md.
 
-28-11-26:01-46-09 [GitHub Copilot] Rename the [closeOnBackdropClick](views/dialog.ts#L5) to something like addEventListenerHandlingBackdropClick or something similiar like that
+28-11-26:01-46-09 [GitHub Copilot; model: gpt-6-luna] [tokens: 324911 (input: 323026, cache_read: 318996, cache_write: 4009, output: 1885)] [API estimate: $0.005 USD] Rename the [closeOnBackdropClick](views/dialog.ts#L5) to something like addEventListenerHandlingBackdropClick or something similiar like that
 
-28-11-26:01-50-13 [GitHub Copilot] What ist he point of update keyboard button in the settings? Now that I am at it, create a settings directory and put the setting files there
+28-11-26:01-50-13 [GitHub Copilot; model: gpt-6-luna] [tokens: 511783 (input: 505936, cache_read: 471022, cache_write: 34872, output: 5847)] [API estimate: $0.01 USD] What ist he point of update keyboard button in the settings? Now that I am at it, create a settings directory and put the setting files there
 
-28-11-26:01-53-43 [GitHub Copilot] Ok I see. Then the setting storage and localstorage should be two files in the previous directory that you probably just removed and the settings themselves should be files in the settings directory
+28-11-26:01-53-43 [GitHub Copilot; model: gpt-6-luna] [tokens: 1000965 (input: 988600, cache_read: 966708, cache_write: 21841, output: 12365)] [API estimate: $0.02 USD] Ok I see. Then the setting storage and localstorage should be two files in the previous directory that you probably just removed and the settings themselves should be files in the settings directory
 
-28-11-26:12-19-56 [GitHub Copilot] Remove dist directory from GitHub
+28-11-26:12-19-56 [GitHub Copilot; model: gpt-6-luna] [tokens: 264927 (input: 261981, cache_read: 237549, cache_write: 24396, output: 2946)] [API estimate: $0.01 USD] Remove dist directory from GitHub
 
-28-11-26:12-23-17 [GitHub Copilot] Add localization. Either use some library or do it manually. The localizations should be present in localization directory under "cs", "en" subdirectories. For now add only these two languages. Also add the information about localization to agents.md
+28-11-26:12-23-17 [GitHub Copilot; model: gpt-6-luna] [tokens: 3690050 (input: 3657911, cache_read: 3544052, cache_write: 113739, output: 32139)] [API estimate: $0.07 USD] Add localization. Either use some library or do it manually. The localizations should be present in localization directory under "cs", "en" subdirectories. For now add only these two languages. Also add the information about localization to agents.md
 
-28-11-26:12-36-29 [GitHub Copilot] 1) The locale should be part of settings.
+28-11-26:12-36-29 [GitHub Copilot; model: gpt-6-luna] [tokens: 8319670 (input: 8283261, cache_read: 8049132, cache_write: 233973, output: 36409)] [API estimate: $0.13 USD] 1) The locale should be part of settings.
 2) You should add button at top right that lets me change language
 3) Since the czech version is ai generated put into the combobox "CZ (AI)"
 4) Integrate the AI into the agents.md that is if a new translation is ai generated it should have AI suffix in the combobox that lets me choose language.
 
-28-11-26:13-05-27 [GitHub Copilot] in local-sotrage-settings storage and other files (probably at least appController seems to be doing that), remove the code that handles two different versions of settings. Nobody is using the application yet so it is not needed. Just keep the version with locale and storage key.
+28-11-26:13-05-27 [GitHub Copilot; model: gpt-6-luna] [tokens: 2591067 (input: 2583855, cache_read: 2570887, cache_write: 12857, output: 7212)] [API estimate: $0.03 USD] in local-sotrage-settings storage and other files (probably at least appController seems to be doing that), remove the code that handles two different versions of settings. Nobody is using the application yet so it is not needed. Just keep the version with locale and storage key.
 And move the settings version back to 1.

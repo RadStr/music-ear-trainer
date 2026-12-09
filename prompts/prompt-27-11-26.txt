@@ -1,42 +1,42 @@
-27-11-26:00-42-24 [GitHub Copilot] Change attack and release to 0.2s
+27-11-26:00-42-24 [GitHub Copilot; model: mai-code-2-flash] [tokens: 422630 (input: 419582, cache_read: 340992, cache_write: 0, output: 3048)] [API estimate: $0.01 USD] Change attack and release to 0.2s
 
-27-11-26:01-11-06 [GitHub Copilot] Why is the default parameters of envelope defined on one place an then in the envelopeView it is defined again, why is the default envelope from types not used in the envelopeView, this way you can forget to modify one when changing the other. Fix that.
+27-11-26:01-11-06 [GitHub Copilot; model: gpt-6-luna] [tokens: 257401 (input: 255496, cache_read: 222151, cache_write: 33321, output: 1905)] [API estimate: $0.01 USD] Why is the default parameters of envelope defined on one place an then in the envelopeView it is defined again, why is the default envelope from types not used in the envelopeView, this way you can forget to modify one when changing the other. Fix that.
 
-27-11-26:14-14-45 [GitHub Copilot] Try to give the page a bit more modern look. Use bootstrap and stuff like that. Or maybe use tailwind for styling if possible.
+27-11-26:14-14-45 [GitHub Copilot; model: gpt-6-luna] [tokens: 1648801 (input: 1623695, cache_read: 1387910, cache_write: 235701, output: 25106)] [API estimate: $0.06 USD] Try to give the page a bit more modern look. Use bootstrap and stuff like that. Or maybe use tailwind for styling if possible.
 
-27-11-26:17-09-17 [GitHub Copilot] CAn you change the starting position of scrollbar so on the left is C3 (because the notes under it are usually useless)
+27-11-26:17-09-17 [GitHub Copilot; model: gpt-6-luna] [tokens: 606065 (input: 598656, cache_read: 564257, cache_write: 34348, output: 7409)] [API estimate: $0.01 USD] CAn you change the starting position of scrollbar so on the left is C3 (because the notes under it are usually useless)
 
-27-11-26:19-06-39 [GitHub Copilot] Create a new directory named audio-visualization. This directory will contain further directories. For now audio-wave and played-keys.
+27-11-26:19-06-39 [GitHub Copilot; model: gpt-6-luna] [tokens: 783642 (input: 771652, cache_read: 720753, cache_write: 50842, output: 11990)] [API estimate: $0.02 USD] Create a new directory named audio-visualization. This directory will contain further directories. For now audio-wave and played-keys.
 
 Put file into the audio-visualization, the name is up to you. But the file should contain a interface that represents visualization. Or make it abstract class. However it should get fed the currently played notes (separate) and the resulting audio wave. It will then have draw method that processes it.
 
 In the case of audio-wave it will show currently played audio wave. In the case of played-keys it will simply show currently played keys for now.
 
-27-11-26:19-15-32 [GitHub Copilot] I do not see the drawn wave. So now I would like you to do the following to fix that:
+27-11-26:19-15-32 [GitHub Copilot; model: gpt-6-luna] [tokens: 1997874 (input: 1975225, cache_read: 1927386, cache_write: 47767, output: 22649)] [API estimate: $0.04 USD] I do not see the drawn wave. So now I would like you to do the following to fix that:
 1) Add a new button named "Visualization settings". When clicked it will open a dialog with checkboxes that lets user set on visualizations.
 2) If checkbox is set the corresponding visualization will be shown at top right of the main window.
 
-27-11-26:19-28-57 [GitHub Copilot] Ok I guess. But ideally you would use for cycle to process the different visualizaitons. so ideally fix that. And I have a question regarding the getaudiowave or whatever it was - how many samples does it get or how does it work?
+27-11-26:19-28-57 [GitHub Copilot; model: gpt-6-luna] [tokens: 1108042 (input: 1101124, cache_read: 1083691, cache_write: 17403, output: 6918)] [API estimate: $0.02 USD] Ok I guess. But ideally you would use for cycle to process the different visualizaitons. so ideally fix that. And I have a question regarding the getaudiowave or whatever it was - how many samples does it get or how does it work?
 
 Also in the appView you are doing a lot of setting of variables, cant you like put each initiazliation of a element into a separate method and the method will return the resulting variable to use? For example the audioWavePanel and audioWaveCanvas should be created inside a metohd, similarly playedKeysPanel and playedKeyCanvas inside of a nother method
 
-27-11-26:19-33-08 [GitHub Copilot] Ok but in the appView you should do this for all the initializaitons there is more than the two i just mentioned.
+27-11-26:19-33-08 [GitHub Copilot; model: gpt-6-luna] [tokens: 3270173 (input: 3249965, cache_read: 3206367, cache_write: 43532, output: 20208)] [API estimate: $0.05 USD] Ok but in the appView you should do this for all the initializaitons there is more than the two i just mentioned.
 
-27-11-26:19-39-50 [GitHub Copilot] The shown key in visualization is too small.
+27-11-26:19-39-50 [GitHub Copilot; model: gpt-6-luna] [tokens: 1659999 (input: 1655778, cache_read: 1647758, cache_write: 7990, output: 4221)] [API estimate: $0.02 USD] The shown key in visualization is too small.
 
-27-11-26:19-42-44 [GitHub Copilot] Make sure that:
+27-11-26:19-42-44 [GitHub Copilot; model: gpt-6-luna] [tokens: 1776688 (input: 1769245, cache_read: 1757490, cache_write: 11725, output: 7443)] [API estimate: $0.02 USD] Make sure that:
 1) the visualizations are on when the user opens the page
 2) That the visualization of the wave is correct. Right now I am not sure it seems that the wave is drawn twice with small phase shit. Idk if that is correct or not, tell my why is that so and if it is wrong fix it.
 
-27-11-26:19-57-15 [GitHub Copilot] Remember the chord guessing mini game? I would like the chords be also available in the standard keyboard playing. User can click on "play chords" button and it will show a dialog that lets the user choose the chord to play (or a single note - in such case it behaves as now). If a chord is on then clicking a note plays all the notes in the chord with the root given by the user click.
+27-11-26:19-57-15 [GitHub Copilot; model: gpt-6-luna] [tokens: 1650372 (input: 1624296, cache_read: 1545293, cache_write: 78925, output: 26076)] [API estimate: $0.04 USD] Remember the chord guessing mini game? I would like the chords be also available in the standard keyboard playing. User can click on "play chords" button and it will show a dialog that lets the user choose the chord to play (or a single note - in such case it behaves as now). If a chord is on then clicking a note plays all the notes in the chord with the root given by the user click.
 
-27-11-26:20-06-18 [GitHub Copilot] Why is selectedChordId of type string? Type it better as a string union.
+27-11-26:20-06-18 [GitHub Copilot; model: gpt-6-luna] [tokens: 668990 (input: 663943, cache_read: 653663, cache_write: 10259, output: 5047)] [API estimate: $0.01 USD] Why is selectedChordId of type string? Type it better as a string union.
 
 Also add to agents.md the appview initializaiton methods - that is if you initializae some ui element it sohuld be inside of a method. idk if I am making it understandable, simply follow the current structure.
 
-27-11-26:20-11-14 [GitHub Copilot] Make sure that when playing a chord on the keyboard it shows highlights all the played keys not only the pressed one.
+27-11-26:20-11-14 [GitHub Copilot; model: gpt-6-luna] [tokens: 1101684 (input: 1092240, cache_read: 1076945, cache_write: 15265, output: 9444)] [API estimate: $0.02 USD] Make sure that when playing a chord on the keyboard it shows highlights all the played keys not only the pressed one.
 
-27-11-26:20-24-00 [GitHub Copilot]
+27-11-26:20-24-00 [GitHub Copilot; model: gpt-6-luna] [tokens: 2083675 (input: 2055380, cache_read: 1968430, cache_write: 86869, output: 28295)] [API estimate: $0.04 USD]
 Now lets a make another visualization. Lets name it "intersection" (again a separate directory, now that we are at it at this note about directories to agents.md. Make a separate section in the document if necessary).
 
 What this visualization does is that it takes currently played notes and it visualizes each of the played note separately, meaning its audio wave.
@@ -45,35 +45,35 @@ Lets add also sine-intersection which does the same but visaulizes sines instead
 
 And finally lets add static-intersection. This visualizes a graph and under it a text. This visualization should answer the question how long does it take until the sine waves meet. Basically how much is one multiple of another. Try to make this code extra easy to understand since I want to check it in more detail.
 
-27-11-26:20-50-36 [GitHub Copilot]
+27-11-26:20-50-36 [GitHub Copilot; model: gpt-6-luna] [tokens: 2342873 (input: 2323383, cache_read: 2279547, cache_write: 43782, output: 19490)] [API estimate: $0.04 USD]
 actually remove the intersection-visualization.
 
 Also static intersection should show all of them not just the first two so it could be for example 1:2:3. Also I do not really care about the time it takes to intersect, I care about number of cycles.
 
-27-11-26:21-23-00 [GitHub Copilot]
+27-11-26:21-23-00 [GitHub Copilot; model: gpt-6-luna] [tokens: 1645594 (input: 1629083, cache_read: 1505569, cache_write: 123451, output: 16511)] [API estimate: $0.04 USD]
 Peform research on how usual tools map the key playing to standard keyboard. For example I know that surge xt uses the A keyboard row to play white keys and the Q row to play black keys and uses buttons X,C to go octave down, respectively up. Perform research on how other tools do it. Once done report the research to me, I wil lthen choose the "optimal" layout for this application.
 
-27-11-26:21-36-26 [GitHub Copilot]
+27-11-26:21-36-26 [GitHub Copilot; model: gpt-6-luna] [tokens: 836887 (input: 832729, cache_read: 823936, cache_write: 8775, output: 4158)] [API estimate: $0.01 USD]
 Ok.
 1) Put your research you just did into a file named keyboard-layout and put it into a new agent-research directory. Ideally a md file with the table.
 2) I will use the ableton live layout except that we will use x/c for lower/raise octave and v/b for velocity adjustment (if we ever add it)
 
-27-11-26:21-38-40 [GitHub Copilot]
+27-11-26:21-38-40 [GitHub Copilot; model: gpt-6-luna] [tokens: 1008233 (input: 1006404, cache_read: 1002256, cache_write: 4127, output: 1829)] [API estimate: $0.01 USD]
 Can you please add a note at the start of the keyboard-layout.md file that this a result of research of copilot agent and also provide the prompt. put this at the start of the file.
 
-27-11-26:21-41-58 [GitHub Copilot]
+27-11-26:21-41-58 [GitHub Copilot; model: gpt-6-luna] [tokens: 4135385 (input: 4094564, cache_read: 3969417, cache_write: 124982, output: 40821)] [API estimate: $0.08 USD]
 Ok now lets actually add the code to support pressing of musical keyboard using keyboard instead of only supporting mouse. Ideally create a separate file that has the key mappings. Also it would be nice to have this sort of control interface - since we have 3 ways of controlling keyboard playing - keyboard, mouse and in future possibly a midi keyboard. so create a separate itnerface and 3 separate files/directories, respectively only 2 since we do not have midi keyboard. Also add this architecture note to the agents.md file.
 
-27-11-26:22-21-29 [GitHub Copilot]
+27-11-26:22-21-29 [GitHub Copilot; model: gpt-6-luna] [tokens: 457423 (input: 447637, cache_read: 405259, cache_write: 42348, output: 9786)] [API estimate: $0.01 USD]
 rename keyboard-input to musical-keyboard-input
 
-27-11-26:22-30-28 [GitHub Copilot] You no longer show with red/green (in)correct guessed keys. Can you fix that please. And add it to agents.md that this red/green guesses should be for every future game.
+27-11-26:22-30-28 [GitHub Copilot; model: gpt-6-luna] [tokens: 1267409 (input: 1248120, cache_read: 1182795, cache_write: 65259, output: 19289)] [API estimate: $0.03 USD] You no longer show with red/green (in)correct guessed keys. Can you fix that please. And add it to agents.md that this red/green guesses should be for every future game.
 
 Also improve the Finish guess button - Make the text black and not white
 
-27-11-26:22-40-56 [GitHub Copilot] Ok that is wrong, it should be defined only once and reused in both
+27-11-26:22-40-56 [GitHub Copilot; model: gpt-6-luna] [tokens: 1523183 (input: 1507718, cache_read: 1479156, cache_write: 28514, output: 15465)] [API estimate: $0.03 USD] Ok that is wrong, it should be defined only once and reused in both
 
-27-11-26:23-47-54 [GitHub Copilot]
+27-11-26:23-47-54 [GitHub Copilot; model: gpt-6-luna] [tokens: 1868605 (input: 1848645, cache_read: 1769615, cache_write: 78940, output: 19960)] [API estimate: $0.04 USD]
 Lets clean up the UI/UX. So there are couple of issues
 1) On the musical keyboard page (the main page)
 a) Edit envelope button should open a dialog instead of adding a new section to the page.

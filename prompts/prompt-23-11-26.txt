@@ -1,4 +1,4 @@
-23-11-26:19-28-34 [GitHub Copilot]
+23-11-26:19-28-34 [GitHub Copilot; model: gpt-6-luna] [tokens: 1122450 (input: 1109046, cache_read: 1080586, cache_write: 28415, output: 13404)] [API estimate: $0.02 USD]
 The game seems to work but the UX is not that good.
 
 1) Once the game starts the start new game button should be disabled. It should be enabled only after you put in either correct guess or fail n times.
@@ -9,7 +9,7 @@ The game seems to work but the UX is not that good.
 6) Take the Replay button and put it next to the
 7) Put the finish guess button at the right (in the group of 3, that is swap its place with Reset). ALso make the button slightly green.
 
-23-11-26:19-35-06 [GitHub Copilot]
+23-11-26:19-35-06 [GitHub Copilot; model: gpt-6-luna] [tokens: 558025 (input: 551275, cache_read: 539917, cache_write: 11340, output: 6750)] [API estimate: $0.01 USD]
 Ok I think that I foudn the issue.
 
 1) Take the game start menu/settings and when user opens the game it should be the only thing that it is seen. Also it should be more at the top, separated from the game (that is the reset, replay, guess button and the keyboard)
@@ -17,20 +17,20 @@ Ok I think that I foudn the issue.
 3) Once the game starts the game settings should be hidden, but they could be expanded with needed.
 4) The start new game button should be always enabled
 
-23-11-26:19-41-54 [GitHub Copilot]
+23-11-26:19-41-54 [GitHub Copilot; model: gpt-6-luna] [tokens: 715240 (input: 710504, cache_read: 701439, cache_write: 9044, output: 4736)] [API estimate: $0.01 USD]
 Change the hide/show settings buton to the classic two arrows poinitng up and two arrows pointing down. Respectivaly it jsut just the top for arros without the vertical line.
 
-23-11-26:19-46-21 [GitHub Copilot]
+23-11-26:19-46-21 [GitHub Copilot; model: gpt-6-luna] [tokens: 706877 (input: 694860, cache_read: 677850, cache_write: 16992, output: 12017)] [API estimate: $0.01 USD]
 1) The red and green buttons do not get darker on hover. Fix that, please.
 2) All buttons should be removed/invisble once you either fail all or succeed and a new button named Next round should be shown. Once the button is clicked a new round with new keys but the same setting is started. The next button will be invisble and the control buttons will be shown again
 3) Can you also please add a new button "Play my sequence" that replays the sequence user has currently put in. Note that it should also have the same length as the one we are guessing.
 4) Change the default settings in the game to 3 guessed notes.
 
-23-11-26:21-42-43 [GitHub Copilot]
+23-11-26:21-42-43 [GitHub Copilot; model: gpt-6-luna] [tokens: 942435 (input: 934342, cache_read: 795518, cache_write: 138803, output: 8093)] [API estimate: $0.03 USD]
 Add volume control please
 
-23-11-26:22-02-23 [GitHub Copilot]
+23-11-26:22-02-23 [GitHub Copilot; model: gpt-6-luna] [tokens: 761669 (input: 753588, cache_read: 736507, cache_write: 17066, output: 8081)] [API estimate: $0.01 USD]
 no I want the volume for both classic playing and the note guessing game. Also put it at the top right.
 
-23-11-26:22-03-40 [GitHub Copilot]
+23-11-26:22-03-40 [GitHub Copilot; model: gpt-6-luna] [tokens: 795968 (input: 794661, cache_read: 790107, cache_write: 4539, output: 1307)] [API estimate: $0.01 USD]
 When you show the keys that i guessed right i would like those that are wrong to be shown red

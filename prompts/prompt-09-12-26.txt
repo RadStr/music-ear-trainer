@@ -9,7 +9,10 @@ Can you please add token and prices estimates similarly to how it is done for gi
 09-12-26:19-30-34 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 407680 (input: 75869, cache_read: 326758, output: 5053)] [API estimate: $0.18 USD]
 Can you please round the price estimates to 2 decimal places, that is for example 0.452 will be 0.45. Add it to relevant place so in future it is satisfied and fix it for all the previous estimates.
 
-09-12-26:19-36-54 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: pending] [API estimate: pending]
+09-12-26:19-36-54 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 441636 (input: 84482, cache_read: 353553, output: 3601)] [API estimate: $0.18 USD]
 2 things:
 1) if the result would be 0.00 then  keep going until you reach first non-zero and then round it. For example 0.000045879 will be 0.00005
 2) Can you please do this for all recorded prompts.
+
+09-12-26:19-41-16 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: pending] [API estimate: pending]
+Ok you seem to be skipping a lot of the github copilot's runs, mainly those when i started the proejct, can you please read the corresponding files that contain the usage, and add it there together with the estimates, please.
