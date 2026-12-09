@@ -156,6 +156,8 @@ Rates and estimates are list-price comparisons, not proof of the user's actual i
 - Use only the model provider's official API pricing and documentation, plus GitHub's official Copilot model-pricing documentation when estimating Copilot usage. Verify model identity, currency, per-million rates, context thresholds, cached-input/cache-write treatment, and effective pricing tier.
 - Add each newly observed provider/model's exact official source URL, checked date, applicable rates, and formula here before estimating its cost. Do not substitute a similarly named model. If the provider offers no published API price or exact mapping, mark the estimate unavailable. For Kiro, cite [kiro.dev/pricing](https://kiro.dev/pricing/), [kiro.dev/docs/billing/related-questions/](https://kiro.dev/docs/billing/related-questions/), [kiro.dev/docs/models/available-models/](https://kiro.dev/docs/models/available-models/), and [kiro.dev/blog/kiro-pro-max/](https://kiro.dev/blog/kiro-pro-max/) as above; there is no per-token API mapping, so record credits and a plan-equivalent USD value instead.
 - Update the last-researched date and commit count after each review. Summarize the interpretation and a representative calculation in `prompt-usage.md`, and keep the README reference current.
+- Maintain `api-prices/api-pricing-changes.md` and one file per provider under `api-prices/` (e.g., `api-prices/github-copilot.md`, `api-prices/google-antigravity.md`, `api-prices/kiro.md`), each containing a table per used model whose columns are dates when prices were first recorded or changed (add a new column only when a price changes).
+- When a pricing change is found during research, record it in `api-prices/api-pricing-changes.md`, add a new date column to the affected model's table in `api-prices/<provider>.md`, and append a sentence to `prompts/totals.md` in the format `{NAME-OF_MODEL}: {old_price} -> {new_price}`.
 
 ## Git
 
@@ -181,4 +183,5 @@ Rates and estimates are list-price comparisons, not proof of the user's actual i
 - Record a materially new task follow-up as a separate prompt, even if it concerns the same topic.
 - Never record credentials, private keys, tokens, or unrelated sensitive information. Sensitive information includes filepaths. If there is filepath write it only relative to the root.
 - Record eligible task prompts before finishing the task and verify that the exact prompt text and timestamp appear in the intended daily log. For deferred clarifications, record them when a later actionable prompt refers to them. If recording fails, correct it and verify again; do not claim it was recorded otherwise.
+- Whenever a new prompt or backfilled estimate is added to a `prompts/prompt-DD-MM-YY.txt` file, update `prompts/totals.md`: keep the overall `Model | API pricing | Provider` table at the top and the per-day tables below it in sync.
 - Do not block implementation with prompt recording unless the user explicitly requests it.

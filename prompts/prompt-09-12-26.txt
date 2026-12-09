@@ -14,5 +14,16 @@ Can you please round the price estimates to 2 decimal places, that is for exampl
 1) if the result would be 0.00 then  keep going until you reach first non-zero and then round it. For example 0.000045879 will be 0.00005
 2) Can you please do this for all recorded prompts.
 
-09-12-26:19-41-16 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: pending] [API estimate: pending]
+09-12-26:19-41-16 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 1804630 (input: 134779, cache_read: 1654374, output: 15477)] [API estimate: $0.44 USD]
 Ok you seem to be skipping a lot of the github copilot's runs, mainly those when i started the proejct, can you please read the corresponding files that contain the usage, and add it there together with the estimates, please.
+
+09-12-26:20-04-56 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: pending] [API estimate: pending]
+Add a new file to the prompts directory. Name it "totals". It will contain a table of models and providers at the top and for each their cost. That is: rows are models and each row has two columns. 1) API pricing 2) from which provider is it (github copilot, google antigravity, ..).
+
+Add this to the agents.md or some sideways file.
+
+Then create the same table for each day. Fill it for all the previous days. and add a rule to the agents.md or somewhere thay says to update it when new prompt gets added to a prompt file. 
+
+Also we have talked about API pricing changes. if a new API pricing is found. Put it into some special file named "api-pricing-changes". This file will be in api-prices directory and each provider will contain a file. for example github-copilot and the file will contain a table for each used model. The columns will be dates when the api prices changed and the value in that column will be the price. Note that new column is added only on change. Add this rules to the agents.md or somewhere.
+
+If API change is found, put into the file "totals" file as a sentence. "{NAME-OF_MODEL}: {old_price} -> {new_price}", where the things in {} are the corresponding items that took part in the change.
