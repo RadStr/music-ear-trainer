@@ -42,7 +42,7 @@
 - `npm run test:browser` - run browser tests; requires Playwright and its Chromium browser to already be installed.
 - `npm run test:browser:install` downloads Chromium; do not run it without explicit user authorization.
 
-Run the smallest relevant check before finishing. Run both `npm run check` and `npm run build` when a change affects application behavior or build output. Do not install dependencies or browsers just to run a command unless explicitly authorized.
+Run the relevant tests (`npm test` and, when UI or browser behavior changes, `npm run test:browser` if Playwright/Chromium is already installed) as well as `npm run check` (and `npm run build` when a change affects application behavior or build output) before finishing. Do not install dependencies or browsers just to run a command unless explicitly authorized.
 
 ## Architecture
 
