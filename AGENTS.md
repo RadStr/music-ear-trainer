@@ -107,6 +107,28 @@ Official Kiro plan and credit rates (checked 2026-12-04): Free 50 credits/month;
 
 Kiro model credit multipliers (checked 2026-12-04, [available models](https://kiro.dev/docs/models/available-models/)), applied to the request's credit cost: Auto 1.0x (router, counts as its own selection); GPT-5.6 Sol 4.4x, Terra 2.2x, Luna 0.6x for requests up to 272K tokens (double above); Claude Opus 5.5 2.0x; Opus 5 2.2x; Sonnet 5.5 1.3x; Haiku 5.5 0.06x up to 100K tokens and 0.3x above; Grok 4.7 2.7x up to 200K tokens and 5.4x above; Kimi K3 2.4x; Amazon Ergo 1.2x; open-weight models 0.05x–0.5x. When the model is `Auto`, the routed model is not exposed, so keep `model: Auto` in the log and mark the exact provider model unavailable.
 
+### Google Antigravity usage and API estimates
+
+Google Antigravity writes per-turn step telemetry to `C:\Users\<user>\.gemini\antigravity\brain\<conversation-id>\.system_generated\logs\transcript.jsonl`. Each `PLANNER_RESPONSE` entry for the turn records `model`, `input_tokens`, `cache_read_tokens`, and `output_tokens`. Unlike Copilot `assistant_usage_events`, `input_tokens` in Antigravity's `transcript.jsonl` is uncached input and does not include `cache_read_tokens`, and there is no `cache_write_tokens` field (Gemini 4 Hydrogen uses implicit caching only). Total tokens for the turn are `sum(input_tokens + cache_read_tokens + output_tokens)` across all `PLANNER_RESPONSE` steps for that prompt.
+
+Observed Antigravity models: `gemini-4-hydrogen-medium` and `gemini-4-hydrogen-high`. Both map to **Gemini 4 Hydrogen** (`gemini-4-hydrogen`) with `-medium` / `-high` selecting the thinking level; the per-token API rates are identical across thinking levels, and thinking/reasoning tokens are billed as output tokens. Official Gemini Developer API list rates per million tokens (checked 2026-12-09 at [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) and [Gemini API caching](https://ai.google.dev/gemini-api/docs/caching)):
+
+| Model | Uncached input (`input_tokens`) | Cached input (`cache_read_tokens`) | Output (`output_tokens`, incl. thinking) |
+| --- | ---: | ---: | ---: |
+| `gemini-4-hydrogen` (`-medium`, `-high`) | $1.50 | $0.075 (implicit caching) | $7.50 |
+
+Formula:
+
+```text
+USD = sum(
+  (input_tokens × 1.50
+   + cache_read_tokens × 0.075
+   + output_tokens × 7.50) / 1,000,000
+)
+```
+
+Format Antigravity prompt log headers as: `DD-MM-YY:HH-MM-SS [Google Antigravity; model: <model>] [tokens: <total> (input: <uncached_input>, cache_read: <cache_read>, output: <output>)] [API estimate: $<USD> USD]`.
+
 Calculate a public API-equivalent estimate by summing each call's token categories at its exact provider/model/tier rates:
 
 ```text
@@ -122,7 +144,7 @@ Rates and estimates are list-price comparisons, not proof of the user's actual i
 
 ### Pricing research and refresh
 
-- Pricing last researched on 2026-12-04 (Copilot since 2026-12-02 at repository commit count 63; Kiro researched 2026-12-04 at commit count 67); next scheduled check is commit 90.
+- Pricing last researched on 2026-12-09 (Copilot since 2026-12-02 at repository commit count 63; Kiro researched 2026-12-04 at commit count 67; Google Antigravity `gemini-4-hydrogen-medium` and `gemini-4-hydrogen-high` researched 2026-12-09 at commit count 74); next scheduled check is commit 90.
 - Before calculating prompt costs, check `git rev-list --count HEAD`. Repeat research at each 30-commit threshold (30, 60, 90, ...); if a threshold has passed since the previous check, research at the next opportunity and set the next threshold to the next multiple of 30.
 - Identify the exact provider, model ID, token categories, cache duration, and context tier from local usage telemetry. Do not send project data when researching.
 - Use only the model provider's official API pricing and documentation, plus GitHub's official Copilot model-pricing documentation when estimating Copilot usage. Verify model identity, currency, per-million rates, context thresholds, cached-input/cache-write treatment, and effective pricing tier.

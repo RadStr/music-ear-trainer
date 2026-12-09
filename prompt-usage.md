@@ -25,3 +25,20 @@ Pricing sources checked December 2, 2026: [OpenAI API pricing](https://developer
 Kiro work is billed by request in credits, not tokens, so the log records credits and a plan-equivalent USD value instead of a token estimate. Every paid Kiro plan works out to $0.02 per included credit (for example, Pro at $20 for 1,000 credits), add-on credits cost $0.04 each, and credits are metered to 0.01. A turn's credits are multiplied by the selected model's credit multiplier (Auto 1.0x; see AGENTS.md for the full table sourced from [Kiro's available-models page](https://kiro.dev/docs/models/available-models/)).
 
 A representative conversion: the turn logged at 21:42 on December 4, 2026 (the two new games task) used 19.7391 credits on Auto, for a plan-equivalent cost of `19.7391 × $0.02 = $0.39` (about $0.79 if paid from $0.04 add-on credits). The commit-confirmation turn used 0.4159 credits (≈ $0.01) and the Kiro-pricing research turn 4.6081 credits (≈ $0.09). These are plan-equivalent values, not public API-equivalent ones, because Kiro publishes no per-token base rate. The exact credit figures come from Kiro's local session telemetry: each turn's `usage_summary` payload in `~/.kiro/sessions/<workspace-id>/<session-id>/messages.jsonl` reports `promptTurnSummaries[].usage` in credits, keyed to the turn's `turnId`. Plan and credit rates were checked December 4, 2026 at [kiro.dev/pricing](https://kiro.dev/pricing/), the [billing FAQ](https://kiro.dev/docs/billing/related-questions/), and the [Pro Max announcement](https://kiro.dev/blog/kiro-pro-max/).
+
+## Google Antigravity turns
+
+Google Antigravity writes per-turn step telemetry to `~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`. Each `PLANNER_RESPONSE` step records `model`, `input_tokens`, `cache_read_tokens`, and `output_tokens`. Unlike Copilot's `assistant_usage_events`, `input_tokens` in Antigravity's transcript is uncached input and does not include `cache_read_tokens` (and Gemini 4 Hydrogen uses implicit caching only, with no cache-write surcharge). Therefore, total tokens for a turn are `input_tokens + cache_read_tokens + output_tokens` summed across all `PLANNER_RESPONSE` steps for that prompt.
+
+Observed runs used `gemini-4-hydrogen-medium` and `gemini-4-hydrogen-high`. Both are thinking-level configurations of `gemini-4-hydrogen` and share the same Gemini Developer API list rates per million tokens: **$1.50** uncached input, **$0.075** cached input (`cache_read_tokens`), and **$7.50** output (including thinking/reasoning tokens).
+
+For example, the Antigravity turn logged at 00:24 on December 2, 2026 (`gemini-4-hydrogen-medium`) had 119,663 uncached input tokens, 1,541,920 cached input tokens, and 14,569 output tokens (**1,676,152 total tokens**). Its API-equivalent estimate is **$0.404406000 USD**:
+
+```text
+(119,663 uncached input × $1.50
+ + 1,541,920 cached input × $0.075
+ + 14,569 output × $7.50) / 1,000,000
+= $0.404406000
+```
+
+Pricing sources checked December 9, 2026: [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) and [Gemini API caching](https://ai.google.dev/gemini-api/docs/caching).

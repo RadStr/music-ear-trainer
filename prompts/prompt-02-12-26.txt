@@ -1,9 +1,9 @@
-02-12-26:00-08-48 [Google Antigravity] The tests are not really good. Because everything is part of one big test. create more tests, one for each thing to test (You can still put all tests into a single file for now). Also put this rule into agents.md. And put explanation of testing methodology at the start of the test file.
+02-12-26:00-08-48 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 1028958 (input: 161605, cache_read: 846650, output: 20703)] [API estimate: $0.461178750 USD] The tests are not really good. Because everything is part of one big test. create more tests, one for each thing to test (You can still put all tests into a single file for now). Also put this rule into agents.md. And put explanation of testing methodology at the start of the test file.
 
 
-02-12-26:00-24-20 [Google Antigravity] [tokens: 1676152 (input: 119663, cache_read: 1541920, output: 14569)] Play chords should also have some title like the rest of the groups. Respectively - the title sohuld be Play chords and under it the current button that is named play chords, except its text will be the currently chosen chord to play. And the text next to it should be removed.
+02-12-26:00-24-20 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 1676152 (input: 119663, cache_read: 1541920, output: 14569)] [API estimate: $0.404406000 USD] Play chords should also have some title like the rest of the groups. Respectively - the title sohuld be Play chords and under it the current button that is named play chords, except its text will be the currently chosen chord to play. And the text next to it should be removed.
 
-02-12-26:18-26-51 [Google Antigravity] [tokens: pending] Extend @[AGENTS.md]  by the two following rules.
+02-12-26:18-26-51 [Google Antigravity; model: gemini-4-hydrogen-high] [tokens: 1005736 (input: 112008, cache_read: 886520, output: 7208)] [API estimate: $0.288561000 USD] Extend @[AGENTS.md]  by the two following rules.
 1) the prompts in the prompts directory should also contain the amount of tokens the processing took of the corresponding token took. Ideally it should be model provider agnostic, but that is probably not possible to do.
 2) Put in a line saying that read only commands or programs that do not change filesystem (the model has to be 100% sure that it satisfies such conditions though) can be performed without asking for permission.
 

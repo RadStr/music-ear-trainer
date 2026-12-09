@@ -1,3 +1,7 @@
 09-12-26:17-58-51 [Kiro; model: Auto] [credits: pending] [API estimate: unavailable; plan-equivalent pending credits]
 
 Make the dialog with game matrix n x 3, that is each line should contain 3 games.
+
+
+09-12-26:19-16-40 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: pending] [API estimate: pending]
+Can you please add token and prices estimates similarly to how it is done for github copilot and amazon's kiro? And add it for the previous google antigravity's runs
