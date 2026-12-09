@@ -10,7 +10,7 @@
 02-12-26:18-36-21 [GitHub Copilot; model: gpt-6-luna] [tokens: 116316 (input: 113371, cache_read: 87946, cache_write: 25410, output: 2945)] [API estimate: $0.01 USD]
 [AGENTS.md](AGENTS.md) Sending stuff over network is also dangerous. Basically only read-only or writing to console or building the project and running tests is safe. Also include a section to the agents.md that talks about how to build/run/test the project so agents can use these commands in future.
 
-02-12-26:18-40-00 [GitHub Copilot; model: gpt-6-luna] [tokens: 26907 (input: 25773, cache_read: 25410, cache_write: 360, output: 1134)] [API estimate: $0.00 USD]
+02-12-26:18-40-00 [GitHub Copilot; model: gpt-6-luna] [tokens: 26907 (input: 25773, cache_read: 25410, cache_write: 360, output: 1134)] [API estimate: $0.0009 USD]
 You did not extend prompts directory and ask for committing. Was that because the agents.md file is too large or because the previous prompt had tagged only the agents.md so you could not do change anything else? including extending prompts file or running git?
 
 02-12-26:18-41-10 [GitHub Copilot; model: gpt-6-luna] [tokens: 232295 (input: 226801, cache_read: 217631, cache_write: 9149, output: 5494)] [API estimate: $0.01 USD]
