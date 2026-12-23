@@ -37,8 +37,8 @@ export interface AppView {
   readonly form: HTMLFormElement;
   readonly keyCountInput: HTMLInputElement;
   readonly sourceSelect: HTMLSelectElement;
+  readonly metaAudioPanel: HTMLDivElement;
   readonly metaAudioButtons: readonly HTMLButtonElement[];
-  readonly customSourceButton: HTMLButtonElement;
   readonly customSamplePanel: HTMLDivElement;
   readonly customSampleUrlInput: HTMLInputElement;
   readonly loadCustomSamplesButton: HTMLButtonElement;
@@ -102,8 +102,8 @@ interface KeyboardSizeControlView {
   readonly input: HTMLInputElement;
 }
 
-interface MetaAudioMenuView {
-  readonly element: HTMLDetailsElement;
+interface MetaAudioPanelView {
+  readonly element: HTMLDivElement;
   readonly buttons: readonly HTMLButtonElement[];
 }
 
@@ -116,8 +116,7 @@ interface CustomSamplePanelView {
 interface AudioSourceControlsView {
   readonly sourceLabel: HTMLLabelElement;
   readonly sourceSelect: HTMLSelectElement;
-  readonly metaAudioMenu: MetaAudioMenuView;
-  readonly customSourceButton: HTMLButtonElement;
+  readonly metaAudioPanel: MetaAudioPanelView;
   readonly customSamplePanel: CustomSamplePanelView;
 }
 
@@ -128,8 +127,8 @@ interface KeyboardControlsView {
   readonly form: HTMLFormElement;
   readonly keyCountInput: HTMLInputElement;
   readonly sourceSelect: HTMLSelectElement;
+  readonly metaAudioPanel: HTMLDivElement;
   readonly metaAudioButtons: readonly HTMLButtonElement[];
-  readonly customSourceButton: HTMLButtonElement;
   readonly customSamplePanel: HTMLDivElement;
   readonly customSampleUrlInput: HTMLInputElement;
   readonly loadCustomSamplesButton: HTMLButtonElement;
@@ -171,11 +170,6 @@ interface StaticIntersectionPanelView extends VisualizationPanelView {
 interface VisualizationOptionView {
   readonly label: HTMLLabelElement;
   readonly checkbox: HTMLInputElement;
-}
-
-interface MetaAudioSubmenuView {
-  readonly element: HTMLDivElement;
-  readonly buttons: readonly HTMLButtonElement[];
 }
 
 function createStyleElement(): HTMLStyleElement {
@@ -731,25 +725,21 @@ function createKeyboardSizeControl(): KeyboardSizeControlView {
   return { element, input };
 }
 
-function createWaveformSelect(): HTMLSelectElement {
+function createSoundSourceSelect(): HTMLSelectElement {
   const select: HTMLSelectElement = document.createElement("select");
   select.id = "sound-source";
   select.className = "form-select";
-  const waveformOptions: ReadonlyArray<readonly [string, string]> = [
+  const sourceOptions: ReadonlyArray<readonly [string, string]> = [
     ["sine", "Sine"],
     ["square", "Square"],
     ["sawtooth", "Sawtooth"],
+    ["meta", "Meta audio"],
+    ["custom", "Custom samples"],
   ];
-  for (const [value, labelText] of waveformOptions) {
+  for (const [value, labelText] of sourceOptions) {
     select.append(createSelectOption(value, labelText));
   }
   return select;
-}
-
-function createMetaAudioSummary(): HTMLElement {
-  const summary: HTMLElement = document.createElement("summary");
-  summary.textContent = "Meta audio";
-  return summary;
 }
 
 function createMetaAudioButton(value: string, labelText: string): HTMLButtonElement {
@@ -762,14 +752,19 @@ function createMetaAudioButton(value: string, labelText: string): HTMLButtonElem
   return button;
 }
 
-function createMetaAudioSubmenu(): MetaAudioSubmenuView {
+/**
+ * Creates the collapsible panel for selecting a Meta audio instrument.
+ * @returns The panel element and its instrument buttons.
+ */
+function createMetaAudioPanel(): MetaAudioPanelView {
   const metaOptions: ReadonlyArray<readonly [string, string]> = [
     ["meta-piano", "Piano"],
     ["meta-nylon-guitar", "Nylon guitar"],
     ["meta-steel-guitar", "Steel guitar"],
   ];
   const element: HTMLDivElement = document.createElement("div");
-  element.className = "audio-source-submenu";
+  element.className = "meta-audio-panel";
+  element.hidden = true;
   const buttons: HTMLButtonElement[] = [];
   for (const [value, labelText] of metaOptions) {
     const button: HTMLButtonElement = createMetaAudioButton(value, labelText);
@@ -777,43 +772,6 @@ function createMetaAudioSubmenu(): MetaAudioSubmenuView {
     element.append(button);
   }
   return { element, buttons };
-}
-
-function createMetaAudioDetails(
-  summary: HTMLElement,
-  submenu: HTMLDivElement,
-): HTMLDetailsElement {
-  const element: HTMLDetailsElement = document.createElement("details");
-  element.className = "audio-source-menu";
-  element.append(summary, submenu);
-  element.addEventListener("pointerenter", (): void => {
-    element.open = true;
-  });
-  element.addEventListener("pointerleave", (): void => {
-    if (!element.contains(document.activeElement)) {
-      element.open = false;
-    }
-  });
-  element.addEventListener("focusin", (): void => {
-    element.open = true;
-  });
-  element.addEventListener("focusout", (event: FocusEvent): void => {
-    if (!(event.relatedTarget instanceof Node) || !element.contains(event.relatedTarget)) {
-      element.open = false;
-    }
-  });
-  return element;
-}
-
-/**
- * Creates the expandable instrument sample menu with hover and focus management.
- * @returns The details menu element and its instrument buttons.
- */
-function createMetaAudioMenu(): MetaAudioMenuView {
-  const summary: HTMLElement = createMetaAudioSummary();
-  const submenu: MetaAudioSubmenuView = createMetaAudioSubmenu();
-  const element: HTMLDetailsElement = createMetaAudioDetails(summary, submenu.element);
-  return { element, buttons: submenu.buttons };
 }
 
 function createCustomSampleUrlInput(): HTMLInputElement {
@@ -857,38 +815,27 @@ function createCustomSamplePanel(): CustomSamplePanelView {
   return { element, urlInput, loadButton };
 }
 
-function createWaveformLabel(sourceSelect: HTMLSelectElement): HTMLLabelElement {
+function createSoundSourceLabel(sourceSelect: HTMLSelectElement): HTMLLabelElement {
   const sourceLabel: HTMLLabelElement = document.createElement("label");
   sourceLabel.htmlFor = sourceSelect.id;
-  sourceLabel.textContent = "Waveform";
+  sourceLabel.textContent = "Sound source";
   sourceLabel.append(sourceSelect);
   return sourceLabel;
 }
 
-function createCustomSourceButton(): HTMLButtonElement {
-  const customSourceButton: HTMLButtonElement = document.createElement("button");
-  customSourceButton.type = "button";
-  customSourceButton.className = "btn btn-outline-secondary custom-source-button";
-  customSourceButton.textContent = "Custom samples…";
-  customSourceButton.setAttribute("aria-pressed", "false");
-  return customSourceButton;
-}
-
 /**
  * Creates the sound source selector and the associated sample controls.
- * @returns The source selector, instrument menu, and custom sample panel.
+ * @returns The source selector, instrument panel, and custom sample panel.
  */
 function createAudioSourceControls(): AudioSourceControlsView {
-  const sourceSelect: HTMLSelectElement = createWaveformSelect();
-  const sourceLabel: HTMLLabelElement = createWaveformLabel(sourceSelect);
-  const metaAudioMenu: MetaAudioMenuView = createMetaAudioMenu();
-  const customSourceButton: HTMLButtonElement = createCustomSourceButton();
+  const sourceSelect: HTMLSelectElement = createSoundSourceSelect();
+  const sourceLabel: HTMLLabelElement = createSoundSourceLabel(sourceSelect);
+  const metaAudioPanel: MetaAudioPanelView = createMetaAudioPanel();
   const customSamplePanel: CustomSamplePanelView = createCustomSamplePanel();
   return {
     sourceLabel,
     sourceSelect,
-    metaAudioMenu,
-    customSourceButton,
+    metaAudioPanel,
     customSamplePanel,
   };
 }
@@ -948,21 +895,18 @@ function createAudioSourceRow(
 ): HTMLDivElement {
   const audioSourceRow: HTMLDivElement = document.createElement("div");
   audioSourceRow.className = "keyboard-settings-row";
-  audioSourceRow.append(
-    audioSourceControls.sourceLabel,
-    audioSourceControls.metaAudioMenu.element,
-    audioSourceControls.customSourceButton,
-  );
+  audioSourceRow.append(audioSourceControls.sourceLabel);
   return audioSourceRow;
 }
 
 function createAudioSourceGroup(
   audioSourceRow: HTMLDivElement,
+  metaAudioPanel: HTMLDivElement,
   customSamplePanel: HTMLDivElement,
 ): HTMLDivElement {
   const audioSourceGroup: HTMLDivElement = document.createElement("div");
   audioSourceGroup.className = "keyboard-settings-group";
-  audioSourceGroup.append(audioSourceRow, customSamplePanel);
+  audioSourceGroup.append(audioSourceRow, metaAudioPanel, customSamplePanel);
   return audioSourceGroup;
 }
 
@@ -1052,6 +996,7 @@ function createKeyboardControls(): KeyboardControlsView {
   const audioSourceRow: HTMLDivElement = createAudioSourceRow(audioSourceControls);
   const audioSourceGroup: HTMLDivElement = createAudioSourceGroup(
     audioSourceRow,
+    audioSourceControls.metaAudioPanel.element,
     audioSourceControls.customSamplePanel.element,
   );
   const chordGroup: HTMLDivElement = createChordGroup(chordSettings);
@@ -1088,8 +1033,8 @@ function createKeyboardControls(): KeyboardControlsView {
     form,
     keyCountInput: keyCountControl.input,
     sourceSelect: audioSourceControls.sourceSelect,
-    metaAudioButtons: audioSourceControls.metaAudioMenu.buttons,
-    customSourceButton: audioSourceControls.customSourceButton,
+    metaAudioPanel: audioSourceControls.metaAudioPanel.element,
+    metaAudioButtons: audioSourceControls.metaAudioPanel.buttons,
     customSamplePanel: audioSourceControls.customSamplePanel.element,
     customSampleUrlInput: audioSourceControls.customSamplePanel.urlInput,
     loadCustomSamplesButton: audioSourceControls.customSamplePanel.loadButton,
@@ -1621,8 +1566,7 @@ const APP_VIEW_STYLES: string = `
       color: #5146aa;
       transform: translateY(-1px);
     }
-    button:focus-visible,
-    .audio-source-menu summary:focus-visible {
+    button:focus-visible {
       outline: 3px solid #8176df;
       outline-offset: 2px;
     }
@@ -1655,51 +1599,18 @@ const APP_VIEW_STYLES: string = `
       box-shadow: 0 4px 12px #46408e1a;
       transform: translateY(-1px);
     }
-    .audio-source-menu {
-      position: relative;
+    .meta-audio-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
     }
-    .audio-source-menu summary {
-      border: 1px solid #dfe1ea;
-      border-radius: 0.65rem;
-      cursor: pointer;
-      list-style: none;
-      padding: 0.65rem 0.9rem;
-      white-space: nowrap;
-    }
-    .audio-source-menu summary::-webkit-details-marker {
+    .meta-audio-panel[hidden] {
       display: none;
     }
-    .audio-source-submenu {
-      background: #fff;
-      border: 1px solid #e5e6ee;
-      border-radius: 0.75rem;
-      box-shadow: 0 12px 30px #22243d20;
-      display: none;
-      left: 0;
-      min-width: 11rem;
-      padding: 0.45rem;
-      position: absolute;
-      top: 100%;
-      z-index: 5;
-    }
-    .audio-source-menu:hover .audio-source-submenu,
-    .audio-source-menu:focus-within .audio-source-submenu,
-    .audio-source-menu[open] .audio-source-submenu {
-      display: grid;
-    }
-    .audio-source-submenu button {
-      border: 0;
-      border-radius: 0.45rem;
-      text-align: left;
-      width: 100%;
-    }
-    .audio-source-submenu button:hover,
-    .audio-source-submenu button[aria-pressed="true"] {
-      background: #f1f0fc;
-    }
-    .custom-source-button[aria-pressed="true"] {
+    .meta-audio-panel button[aria-pressed="true"] {
       background: #f1f0fc;
       border-color: #aaa4e3;
+      color: #5146aa;
     }
     .custom-sample-panel {
       align-items: end;
@@ -1842,8 +1753,8 @@ export function createAppView(envelopeView: EnvelopeView, locale: Locale): AppVi
     form: keyboardScreen.form,
     keyCountInput: keyboardScreen.keyCountInput,
     sourceSelect: keyboardScreen.sourceSelect,
+    metaAudioPanel: keyboardScreen.metaAudioPanel,
     metaAudioButtons: keyboardScreen.metaAudioButtons,
-    customSourceButton: keyboardScreen.customSourceButton,
     customSamplePanel: keyboardScreen.customSamplePanel,
     customSampleUrlInput: keyboardScreen.customSampleUrlInput,
     loadCustomSamplesButton: keyboardScreen.loadCustomSamplesButton,

@@ -40,8 +40,8 @@ export const english = {
   "Meta audio": "Meta audio",
   "Sample directory URL": "Sample directory URL",
   "Use sample directory": "Use sample directory",
-  Waveform: "Waveform",
-  "Custom samples…": "Custom samples…",
+  "Sound source": "Sound source",
+  "Custom samples": "Custom samples",
   "Keyboard settings": "Keyboard settings",
   "Hold a piano key with the mouse or use A, W, S, E, D, F, T, G, Y, H, U, J, K to play C4 through C5. Press X/C to lower/raise the octave. Notes stop on release unless the release envelope is increased.":
     "Hold a piano key with the mouse or use A, W, S, E, D, F, T, G, Y, H, U, J, K to play C4 through C5. Press X/C to lower/raise the octave. Notes stop on release unless the release envelope is increased.",

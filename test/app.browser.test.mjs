@@ -1103,4 +1103,47 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     assert.equal(savedAfterReload.version, 1);
     assert.equal(savedAfterReload.locale, "cs");
   });
+
+  test("sound source combobox includes meta audio and custom samples and shows their options only when chosen", async () => {
+    await page.getByRole("button", { name: "Keyboard settings" }).click();
+    const dialog = page.getByRole("dialog", { name: "Keyboard settings" });
+    const sourceSelect = dialog.locator("#sound-source");
+    const metaPanel = dialog.locator(".meta-audio-panel");
+    const customPanel = dialog.locator(".custom-sample-panel");
+
+    assert.deepEqual(
+      await sourceSelect.locator("option").evaluateAll((options) =>
+        options.map((option) => option.value),
+      ),
+      ["sine", "square", "sawtooth", "meta", "custom"],
+    );
+    assert.equal(await metaPanel.isVisible(), false);
+    assert.equal(await customPanel.isVisible(), false);
+
+    await sourceSelect.selectOption("meta");
+    assert.equal(await metaPanel.isVisible(), true);
+    assert.equal(await customPanel.isVisible(), false);
+    const nylonGuitarButton = metaPanel.getByRole("button", { name: "Nylon guitar" });
+    await nylonGuitarButton.click();
+    assert.equal(await nylonGuitarButton.getAttribute("aria-pressed"), "true");
+
+    await sourceSelect.selectOption("custom");
+    assert.equal(await metaPanel.isVisible(), false);
+    assert.equal(await customPanel.isVisible(), true);
+
+    await sourceSelect.selectOption("square");
+    assert.equal(await metaPanel.isVisible(), false);
+    assert.equal(await customPanel.isVisible(), false);
+
+    await sourceSelect.selectOption("meta");
+    assert.equal(await nylonGuitarButton.getAttribute("aria-pressed"), "true");
+    await dialog.getByRole("button", { name: "Apply" }).click();
+
+    await page.reload();
+    await page.getByRole("button", { name: "Keyboard settings" }).click();
+    assert.equal(await sourceSelect.inputValue(), "meta");
+    assert.equal(await metaPanel.isVisible(), true);
+    assert.equal(await customPanel.isVisible(), false);
+    assert.equal(await nylonGuitarButton.getAttribute("aria-pressed"), "true");
+  });
 });

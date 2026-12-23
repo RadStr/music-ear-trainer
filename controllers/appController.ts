@@ -83,6 +83,7 @@ export class AppController {
   private readonly visualizations: readonly VisualizationControl[];
   private visualizationFrame: number | undefined;
   private selectedSource: AppSettings["keyboard"]["audioSource"] = "sine";
+  private lastMetaSource: AppSettings["keyboard"]["audioSource"] = "meta-piano";
   private selectedChordId: ChordSelection = "single-note";
   private keyboardSettingsSnapshot: KeyboardSettingsSnapshot | undefined;
 
@@ -164,10 +165,16 @@ export class AppController {
     setMasterVolume(this.view.volumeInput.valueAsNumber / 100);
     this.view.sourceSelect.addEventListener("change", (_event: Event): void => {
       const source: string = this.view.sourceSelect.value;
-      if (!isAudioSource(source)) {
-        throw new Error(`Unsupported sound source: ${source}`);
+      if (source === "meta") {
+        this.selectedSource = this.selectedSource.startsWith("meta-")
+          ? this.selectedSource
+          : this.lastMetaSource;
+      } else {
+        if (!isAudioSource(source)) {
+          throw new Error(`Unsupported sound source: ${source}`);
+        }
+        this.selectedSource = source;
       }
-      this.selectedSource = source;
       this.updateSoundSourceUI();
       this.persistSettings();
     });
@@ -177,15 +184,11 @@ export class AppController {
           throw new Error(`Unsupported sound source: ${button.value}`);
         }
         this.selectedSource = button.value;
+        this.lastMetaSource = button.value;
         this.updateSoundSourceUI();
         this.persistSettings();
       });
     }
-    this.view.customSourceButton.addEventListener("click", (_event: MouseEvent): void => {
-      this.selectedSource = "custom";
-      this.updateSoundSourceUI();
-      this.persistSettings();
-    });
     this.view.loadCustomSamplesButton.addEventListener("click", (_event: MouseEvent): void => {
       this.loadCustomSamples();
     });
@@ -295,12 +298,10 @@ export class AppController {
       this.settings.keyboard.customSampleDirectoryUrl.length === 0
         ? "sine"
         : savedSource;
-    this.view.sourceSelect.value =
-      this.selectedSource === "sine" ||
-      this.selectedSource === "square" ||
-      this.selectedSource === "sawtooth"
-        ? this.selectedSource
-        : "sine";
+    if (this.selectedSource.startsWith("meta-")) {
+      this.lastMetaSource = this.selectedSource;
+    }
+    this.view.sourceSelect.value = this.getSourceSelectValue(this.selectedSource);
     if (this.selectedSource === "custom") {
       try {
         this.customAudioController.setDirectoryUrl(
@@ -317,6 +318,7 @@ export class AppController {
   }
 
   private resetKeyboardSettings(): void {
+    this.lastMetaSource = "meta-piano";
     this.settings = {
       ...this.settings,
       keyboard: DEFAULT_KEYBOARD_SETTINGS,
@@ -340,6 +342,9 @@ export class AppController {
    */
   private restoreKeyboardControls(state: KeyboardControlsState): void {
     this.selectedSource = state.selectedSource;
+    if (state.selectedSource.startsWith("meta-")) {
+      this.lastMetaSource = state.selectedSource;
+    }
     this.selectedChordId = state.selectedChordId;
     this.view.keyCountInput.value = state.keyCount;
     this.view.keyCountInput.setCustomValidity("");
@@ -354,12 +359,7 @@ export class AppController {
       throw new Error("The saved keyboard playback option is missing.");
     }
     this.view.chordButton.textContent = selectedChordOption.textContent;
-    this.view.sourceSelect.value =
-      state.selectedSource === "sine" ||
-      state.selectedSource === "square" ||
-      state.selectedSource === "sawtooth"
-        ? state.selectedSource
-        : "sine";
+    this.view.sourceSelect.value = this.getSourceSelectValue(state.selectedSource);
     if (state.persistedCustomSampleDirectoryUrl.length > 0) {
       this.customAudioController.setDirectoryUrl(
         state.persistedCustomSampleDirectoryUrl,
@@ -638,16 +638,20 @@ export class AppController {
     return Promise.reject(new Error(`Unsupported sound source: ${source}`));
   }
 
+  private getSourceSelectValue(
+    source: AppSettings["keyboard"]["audioSource"],
+  ): string {
+    return source.startsWith("meta-") ? "meta" : source;
+  }
+
   private updateSoundSourceUI(): void {
-    const source: string = this.selectedSource;
+    const source: AppSettings["keyboard"]["audioSource"] = this.selectedSource;
+    this.view.sourceSelect.value = this.getSourceSelectValue(source);
+    this.view.metaAudioPanel.hidden = !source.startsWith("meta-");
     this.view.customSamplePanel.hidden = source !== "custom";
     for (const button of this.view.metaAudioButtons) {
       button.setAttribute("aria-pressed", String(button.value === source));
     }
-    this.view.customSourceButton.setAttribute(
-      "aria-pressed",
-      String(source === "custom"),
-    );
     if (source === "custom") {
       this.view.soundStatus.textContent =
         "Use a directory containing files named 1.wav through 88.wav (OGG, MP3, and other common formats are also checked).";

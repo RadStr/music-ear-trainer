@@ -42,8 +42,8 @@ export const czech = {
   "Meta audio": "Nástroje Meta",
   "Sample directory URL": "URL adresáře se vzorky",
   "Use sample directory": "Použít adresář se vzorky",
-  Waveform: "Průběh vlny",
-  "Custom samples…": "Vlastní zvukové vzorky…",
+  "Sound source": "Zdroj zvuku",
+  "Custom samples": "Vlastní zvukové vzorky",
   "Keyboard settings": "Nastavení klaviatury",
   "Hold a piano key with the mouse or use A, W, S, E, D, F, T, G, Y, H, U, J, K to play C4 through C5. Press X/C to lower/raise the octave. Notes stop on release unless the release envelope is increased.":
     "Podržte klávesu myší nebo použijte A, W, S, E, D, F, T, G, Y, H, U, J, K pro tóny C4 až C5. Klávesami X/C snižte/zvyšte oktávu. Tón po uvolnění ustane, pokud neprodloužíte fázi doznívání.",

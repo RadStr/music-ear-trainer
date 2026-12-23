@@ -1,0 +1,6 @@
+23-12-26:20-26-46 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: pending] [API estimate: pending]
+Make meta audio one of the options in the combobox, that currently contains sine, ...
+
+Make custom samples also one of the options
+
+The corresponding options are shown only when chosen
