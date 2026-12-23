@@ -14,4 +14,4 @@ python usage-pricing/kiro.py "C:\Users\<user>\.kiro\sessions\<workspace-id>\<ses
 ```
 
 - Pass `--credits <X.XX> --model <selector>` if backfilling from the Kiro usage UI when the session file is unavailable.
-- Pass `--addon` to use the `$0.04/credit` add-on rate instead of the default `$0.02/credit` included-credit rate.
+- Pass `--addon` to use the add-on credit rate instead of the default included-credit rate defined in `usage-pricing/kiro.py`.

@@ -3,17 +3,34 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import json
 from pathlib import Path
 from typing import Any
 
 from common import round_usd
 
+
+@dataclass(frozen=True)
+class AntigravityModelRates:
+    """List-price API rates in USD per 1 million tokens for a Google Antigravity model."""
+
+    uncached_input_per_million: float
+    cached_input_per_million: float
+    output_per_million: float  # Includes thinking/reasoning tokens.
+
+
 # Official Gemini Developer API list rates per 1M tokens (checked 2026-12-09).
-RATES_PER_MILLION: dict[str, tuple[float, float, float]] = {
-    "gemini-4-hydrogen-medium": (1.50, 0.075, 7.50),
-    "gemini-4-hydrogen-high": (1.50, 0.075, 7.50),
-    "gemini-4-hydrogen": (1.50, 0.075, 7.50),
+GEMINI_4_HYDROGEN_RATES = AntigravityModelRates(
+    uncached_input_per_million=1.50,
+    cached_input_per_million=0.075,  # Implicit caching
+    output_per_million=7.50,
+)
+
+RATES_PER_MILLION: dict[str, AntigravityModelRates] = {
+    "gemini-4-hydrogen-medium": GEMINI_4_HYDROGEN_RATES,
+    "gemini-4-hydrogen-high": GEMINI_4_HYDROGEN_RATES,
+    "gemini-4-hydrogen": GEMINI_4_HYDROGEN_RATES,
 }
 
 
@@ -24,11 +41,10 @@ def compute_turn_cost(
     rates = RATES_PER_MILLION.get(model)
     if rates is None:
         return None
-    in_rate, cache_rate, out_rate = rates
     return (
-        input_tokens * in_rate
-        + cache_read_tokens * cache_rate
-        + output_tokens * out_rate
+        input_tokens * rates.uncached_input_per_million
+        + cache_read_tokens * rates.cached_input_per_million
+        + output_tokens * rates.output_per_million
     ) / 1_000_000.0
 
 

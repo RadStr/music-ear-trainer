@@ -14,4 +14,4 @@ python usage-pricing/google_antigravity.py "<appDataDir>\brain\<conversation-id>
 ```
 
 - Omit `--turn` to format the latest turn, or pass `--turn 0` to inspect all turns in the conversation.
-- The script sums `input_tokens` (uncached), `cache_read_tokens`, and `output_tokens` across all `PLANNER_RESPONSE` entries for the turn, computes `total = input + cache_read + output`, applies `gemini-4-hydrogen` list rates (`$1.50` / `$0.075` / `$7.50` per 1M tokens), and formats the prompt log header.
+- The script sums `input_tokens` (uncached), `cache_read_tokens`, and `output_tokens` across all `PLANNER_RESPONSE` entries for the turn, computes `total = input + cache_read + output`, applies the model rates defined in `usage-pricing/google_antigravity.py`, and formats the prompt log header.

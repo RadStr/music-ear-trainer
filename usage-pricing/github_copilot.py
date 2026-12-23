@@ -3,24 +3,68 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import json
 from pathlib import Path
 from typing import Any
 
 from common import round_usd
 
+# Input token threshold above which GPT-6 Luna switches from default to long-context rates.
 LONG_CONTEXT_THRESHOLD = 272_000
+
+
+@dataclass(frozen=True)
+class CopilotModelRates:
+    """List-price API rates in USD per 1 million tokens for a GitHub Copilot model."""
+
+    uncached_input_per_million: float
+    cached_input_per_million: float
+    cache_write_per_million: float
+    output_per_million: float
+
+
+# Official GPT-6 Luna rates (checked 2026-12-02) and MAI Code 2 Flash promotional rates
+# through 2027-05-17 (checked 2026-12-09), in USD per 1 million tokens.
+GPT_6_LUNA_DEFAULT_30M = CopilotModelRates(
+    uncached_input_per_million=0.10,
+    cached_input_per_million=0.01,
+    cache_write_per_million=0.125,
+    output_per_million=0.50,
+)
+GPT_6_LUNA_DEFAULT_12H = CopilotModelRates(
+    uncached_input_per_million=0.10,
+    cached_input_per_million=0.01,
+    cache_write_per_million=0.25,
+    output_per_million=0.50,
+)
+GPT_6_LUNA_LONG_30M = CopilotModelRates(
+    uncached_input_per_million=0.20,
+    cached_input_per_million=0.02,
+    cache_write_per_million=0.25,
+    output_per_million=0.75,
+)
+GPT_6_LUNA_LONG_12H = CopilotModelRates(
+    uncached_input_per_million=0.20,
+    cached_input_per_million=0.02,
+    cache_write_per_million=0.50,
+    output_per_million=0.75,
+)
+MAI_CODE_2_FLASH_PROMO = CopilotModelRates(
+    uncached_input_per_million=0.05,
+    cached_input_per_million=0.005,
+    cache_write_per_million=0.0,
+    output_per_million=0.25,
+)
 
 
 def _gpt_6_luna_rates(
     input_tokens: int, cache_write_minutes: int
-) -> tuple[float, float, float, float]:
-    long_ctx = input_tokens > LONG_CONTEXT_THRESHOLD
-    if long_ctx:
-        write_rate = 0.50 if cache_write_minutes == 720 else 0.25
-        return (0.20, 0.02, write_rate, 0.75)
-    write_rate = 0.25 if cache_write_minutes == 720 else 0.125
-    return (0.10, 0.01, write_rate, 0.50)
+) -> CopilotModelRates:
+    """Select default or long-context GPT-6 Luna rates for a single API call."""
+    if input_tokens > LONG_CONTEXT_THRESHOLD:
+        return GPT_6_LUNA_LONG_12H if cache_write_minutes == 720 else GPT_6_LUNA_LONG_30M
+    return GPT_6_LUNA_DEFAULT_12H if cache_write_minutes == 720 else GPT_6_LUNA_DEFAULT_30M
 
 
 def compute_call_cost(event: dict[str, Any], cache_write_minutes: int = 30) -> float | None:
@@ -33,17 +77,17 @@ def compute_call_cost(event: dict[str, Any], cache_write_minutes: int = 30) -> f
     uncached_input = max(0, input_tokens - cache_read - cache_write)
 
     if model == "gpt-6-luna":
-        in_r, cr_r, cw_r, out_r = _gpt_6_luna_rates(input_tokens, cache_write_minutes)
+        rates = _gpt_6_luna_rates(input_tokens, cache_write_minutes)
     elif model == "mai-code-2-flash":
-        in_r, cr_r, cw_r, out_r = (0.05, 0.005, 0.0, 0.25)
+        rates = MAI_CODE_2_FLASH_PROMO
     else:
         return None
 
     return (
-        uncached_input * in_r
-        + cache_read * cr_r
-        + cache_write * cw_r
-        + output_tokens * out_r
+        uncached_input * rates.uncached_input_per_million
+        + cache_read * rates.cached_input_per_million
+        + cache_write * rates.cache_write_per_million
+        + output_tokens * rates.output_per_million
     ) / 1_000_000.0
 
 

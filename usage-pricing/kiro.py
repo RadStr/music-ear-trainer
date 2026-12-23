@@ -9,6 +9,9 @@ from typing import Any
 
 from common import round_usd
 
+# Official Kiro plan-equivalent credit rates in USD (checked 2026-12-04).
+# Every paid tier (Pro, Pro+, Pro Max, Power) works out to $0.02 per included credit;
+# add-on credits cost $0.04 per credit.
 INCLUDED_CREDIT_USD = 0.02
 ADDON_CREDIT_USD = 0.04
 

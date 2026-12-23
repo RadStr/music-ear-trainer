@@ -12,5 +12,8 @@ Also sine should be the default, not the meta one.
 
 Split the initializers in envelopeController into multiple methods.
 
-23-12-26:21-14-26 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: pending] [API estimate: pending]
+23-12-26:21-14-26 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 1260544 (input: 30858, cache_read: 1219260, output: 10426)] [API estimate: $0.22 USD]
 Create the python programs that are used to parse the token usage for each provider and the computation of api prices. Each provider should have one file and it should be inside some special directory. Create corresponding skills in skills.md (or do some splitting) and refer to them from agents.md so they are called for the corresponding actions instead of figuring it on fly as now.
+
+23-12-26:21-33-41 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: pending] [API estimate: pending]
+I do not like that you mention the rates in skills, it should be only part of the files. Also you should document the api prices a bit better. For example in the copilot you just return tuple but you do not say anywhere what each values mean.
