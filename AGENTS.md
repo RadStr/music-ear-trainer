@@ -81,6 +81,12 @@ Run the relevant tests (`npm test` and, when UI or browser behavior changes, `np
 
 ## API pricing estimates
 
+Use the provider-specific Python parsers in `usage-pricing/` via their corresponding skills (`.agents/skills/usage-pricing-copilot/SKILL.md`, `.agents/skills/usage-pricing-antigravity/SKILL.md`, `.agents/skills/usage-pricing-kiro/SKILL.md`) instead of calculating token breakdowns and USD estimates manually:
+
+- GitHub Copilot: `usage-pricing/github_copilot.py` (skill `usage-pricing-copilot`)
+- Google Antigravity: `usage-pricing/google_antigravity.py` (skill `usage-pricing-antigravity`)
+- Kiro: `usage-pricing/kiro.py` (skill `usage-pricing-kiro`)
+
 Use the exact provider and model identifiers exposed by usage telemetry; do not infer a public model from an alias. Observed GitHub Copilot models: `gpt-6-luna` and `mai-code-2-flash`. For GPT-6 Luna, the official standard API list rates per million tokens are:
 
 | Context tier per API call | Uncached input | Cached input | Cache write | Output |

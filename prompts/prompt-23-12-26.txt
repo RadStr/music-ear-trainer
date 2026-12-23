@@ -5,9 +5,12 @@ Make custom samples also one of the options
 
 The corresponding options are shown only when chosen
 
-23-12-26:20-58-11 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: pending] [API estimate: pending]
+23-12-26:20-58-11 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 1187603 (input: 35059, cache_read: 1142877, output: 9667)] [API estimate: $0.21 USD]
 The use sample directory button should not be there, it should be accepted by clicking the Apply.
 
 Also sine should be the default, not the meta one.
 
 Split the initializers in envelopeController into multiple methods.
+
+23-12-26:21-14-26 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: pending] [API estimate: pending]
+Create the python programs that are used to parse the token usage for each provider and the computation of api prices. Each provider should have one file and it should be inside some special directory. Create corresponding skills in skills.md (or do some splitting) and refer to them from agents.md so they are called for the corresponding actions instead of figuring it on fly as now.
