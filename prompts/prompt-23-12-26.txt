@@ -1,6 +1,13 @@
-23-12-26:20-26-46 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: pending] [API estimate: pending]
+23-12-26:20-26-46 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 1792389 (input: 118934, cache_read: 1647537, output: 25918)] [API estimate: $0.50 USD]
 Make meta audio one of the options in the combobox, that currently contains sine, ...
 
 Make custom samples also one of the options
 
 The corresponding options are shown only when chosen
+
+23-12-26:20-58-11 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: pending] [API estimate: pending]
+The use sample directory button should not be there, it should be accepted by clicking the Apply.
+
+Also sine should be the default, not the meta one.
+
+Split the initializers in envelopeController into multiple methods.

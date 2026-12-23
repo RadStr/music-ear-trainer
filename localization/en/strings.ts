@@ -39,7 +39,6 @@ export const english = {
   "Steel guitar": "Steel guitar",
   "Meta audio": "Meta audio",
   "Sample directory URL": "Sample directory URL",
-  "Use sample directory": "Use sample directory",
   "Sound source": "Sound source",
   "Custom samples": "Custom samples",
   "Keyboard settings": "Keyboard settings",

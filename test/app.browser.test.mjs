@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Browser end-to-end test methodology:
  *
  * 1. Real bundle under test: Each run builds `dist/index.html` once via `build.mjs` and serves
@@ -1117,8 +1117,13 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
       ),
       ["sine", "square", "sawtooth", "meta", "custom"],
     );
+    assert.equal(await sourceSelect.inputValue(), "sine");
     assert.equal(await metaPanel.isVisible(), false);
     assert.equal(await customPanel.isVisible(), false);
+    assert.equal(
+      await customPanel.getByRole("button", { name: "Use sample directory" }).count(),
+      0,
+    );
 
     await sourceSelect.selectOption("meta");
     assert.equal(await metaPanel.isVisible(), true);
@@ -1131,6 +1136,16 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     assert.equal(await metaPanel.isVisible(), false);
     assert.equal(await customPanel.isVisible(), true);
 
+    await dialog.locator("#custom-sample-url").fill("https://example.com/samples/");
+    await dialog.getByRole("button", { name: "Apply" }).click();
+    assert.equal(await dialog.isVisible(), false);
+    const savedCustom = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("radstr-learning-by-ear.settings"))?.keyboard,
+    );
+    assert.equal(savedCustom.audioSource, "custom");
+    assert.equal(savedCustom.customSampleDirectoryUrl, "https://example.com/samples/");
+
+    await page.getByRole("button", { name: "Keyboard settings" }).click();
     await sourceSelect.selectOption("square");
     assert.equal(await metaPanel.isVisible(), false);
     assert.equal(await customPanel.isVisible(), false);

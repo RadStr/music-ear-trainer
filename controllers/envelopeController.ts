@@ -13,11 +13,19 @@ export class EnvelopeController {
    */
   constructor(view: EnvelopeView, initialEnvelope: Envelope) {
     this.view = view;
-    this.currentEnvelope = initialEnvelope;
+    this.bindViewChangeHandler();
+    this.applyInitialEnvelope(initialEnvelope);
+  }
+
+  private bindViewChangeHandler(): void {
     this.view.setChangeHandler((envelope: Envelope | undefined): void => {
       this.currentEnvelope = envelope;
       this.changeHandler(envelope);
     });
+  }
+
+  private applyInitialEnvelope(initialEnvelope: Envelope): void {
+    this.currentEnvelope = initialEnvelope;
     this.view.setEnvelope(initialEnvelope);
   }
 

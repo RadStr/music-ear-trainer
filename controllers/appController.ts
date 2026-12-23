@@ -189,9 +189,6 @@ export class AppController {
         this.persistSettings();
       });
     }
-    this.view.loadCustomSamplesButton.addEventListener("click", (_event: MouseEvent): void => {
-      this.loadCustomSamples();
-    });
     for (const visualization of this.visualizations) {
       visualization.checkbox.addEventListener("change", (): void => {
         this.updateVisualizations();
@@ -201,6 +198,9 @@ export class AppController {
 
     this.view.form.addEventListener("submit", (event: SubmitEvent): void => {
       event.preventDefault();
+      if (this.selectedSource === "custom" && !this.loadCustomSamples()) {
+        return;
+      }
       if (this.renderSelectedKeyboard()) {
         this.persistSettings();
         this.view.keyboardSettingsDialog.close("apply");
@@ -649,6 +649,7 @@ export class AppController {
     this.view.sourceSelect.value = this.getSourceSelectValue(source);
     this.view.metaAudioPanel.hidden = !source.startsWith("meta-");
     this.view.customSamplePanel.hidden = source !== "custom";
+    this.view.customSampleUrlInput.disabled = source !== "custom";
     for (const button of this.view.metaAudioButtons) {
       button.setAttribute("aria-pressed", String(button.value === source));
     }
@@ -666,7 +667,7 @@ export class AppController {
     }
   }
 
-  private loadCustomSamples(): void {
+  private loadCustomSamples(): boolean {
     try {
       const directoryUrl: string = this.customAudioController.setDirectoryUrl(
         this.view.customSampleUrlInput.value,
@@ -682,11 +683,13 @@ export class AppController {
       this.view.soundStatus.textContent =
         `Custom sample directory ready: ${directoryUrl} Samples load when played.`;
       this.persistSettings();
+      return true;
     } catch (error: unknown) {
       const message: string = error instanceof Error ? error.message : String(error);
       this.view.customSampleUrlInput.setCustomValidity(localize(message));
       this.view.customSampleUrlInput.reportValidity();
       this.view.soundStatus.textContent = `Unable to use sample directory: ${message}`;
+      return false;
     }
   }
 

@@ -1,4 +1,4 @@
-﻿import { CHORDS } from "../games/pitchGameData";
+import { CHORDS } from "../games/pitchGameData";
 import { LOCALE_CHOICES, type Locale } from "../settings/language-settings";
 import { addBackdropClickListener } from "./dialog";
 import type { EnvelopeView } from "./envelopeView";
@@ -41,7 +41,6 @@ export interface AppView {
   readonly metaAudioButtons: readonly HTMLButtonElement[];
   readonly customSamplePanel: HTMLDivElement;
   readonly customSampleUrlInput: HTMLInputElement;
-  readonly loadCustomSamplesButton: HTMLButtonElement;
   readonly soundStatus: HTMLOutputElement;
   readonly frequencyOutput: HTMLOutputElement;
   readonly keyboardContainer: HTMLDivElement;
@@ -110,7 +109,6 @@ interface MetaAudioPanelView {
 interface CustomSamplePanelView {
   readonly element: HTMLDivElement;
   readonly urlInput: HTMLInputElement;
-  readonly loadButton: HTMLButtonElement;
 }
 
 interface AudioSourceControlsView {
@@ -131,7 +129,6 @@ interface KeyboardControlsView {
   readonly metaAudioButtons: readonly HTMLButtonElement[];
   readonly customSamplePanel: HTMLDivElement;
   readonly customSampleUrlInput: HTMLInputElement;
-  readonly loadCustomSamplesButton: HTMLButtonElement;
   readonly chordDialog: HTMLDialogElement;
   readonly chordSelect: HTMLSelectElement;
   readonly chordButton: HTMLButtonElement;
@@ -739,6 +736,7 @@ function createSoundSourceSelect(): HTMLSelectElement {
   for (const [value, labelText] of sourceOptions) {
     select.append(createSelectOption(value, labelText));
   }
+  select.value = "sine";
   return select;
 }
 
@@ -792,17 +790,9 @@ function createCustomSampleUrlLabel(urlInput: HTMLInputElement): HTMLLabelElemen
   return urlLabel;
 }
 
-function createLoadCustomSamplesButton(): HTMLButtonElement {
-  const loadButton: HTMLButtonElement = document.createElement("button");
-  loadButton.type = "button";
-  loadButton.className = "btn btn-outline-secondary";
-  loadButton.textContent = "Use sample directory";
-  return loadButton;
-}
-
 /**
  * Creates the collapsible panel for loading custom audio sample directories.
- * @returns The panel element, URL input, and load button.
+ * @returns The panel element and URL input.
  */
 function createCustomSamplePanel(): CustomSamplePanelView {
   const element: HTMLDivElement = document.createElement("div");
@@ -810,9 +800,8 @@ function createCustomSamplePanel(): CustomSamplePanelView {
   element.hidden = true;
   const urlInput: HTMLInputElement = createCustomSampleUrlInput();
   const urlLabel: HTMLLabelElement = createCustomSampleUrlLabel(urlInput);
-  const loadButton: HTMLButtonElement = createLoadCustomSamplesButton();
-  element.append(urlLabel, loadButton);
-  return { element, urlInput, loadButton };
+  element.append(urlLabel);
+  return { element, urlInput };
 }
 
 function createSoundSourceLabel(sourceSelect: HTMLSelectElement): HTMLLabelElement {
@@ -1037,7 +1026,6 @@ function createKeyboardControls(): KeyboardControlsView {
     metaAudioButtons: audioSourceControls.metaAudioPanel.buttons,
     customSamplePanel: audioSourceControls.customSamplePanel.element,
     customSampleUrlInput: audioSourceControls.customSamplePanel.urlInput,
-    loadCustomSamplesButton: audioSourceControls.customSamplePanel.loadButton,
     chordDialog: chordSettings.dialog,
     chordSelect: chordSettings.select,
     chordButton: chordSettings.button,
@@ -1757,7 +1745,6 @@ export function createAppView(envelopeView: EnvelopeView, locale: Locale): AppVi
     metaAudioButtons: keyboardScreen.metaAudioButtons,
     customSamplePanel: keyboardScreen.customSamplePanel,
     customSampleUrlInput: keyboardScreen.customSampleUrlInput,
-    loadCustomSamplesButton: keyboardScreen.loadCustomSamplesButton,
     soundStatus: keyboardScreen.soundStatus,
     frequencyOutput: keyboardScreen.frequencyOutput,
     keyboardContainer: keyboardScreen.keyboardContainer,

@@ -41,7 +41,6 @@ export const czech = {
   "Steel guitar": "Kytara s ocelovými strunami",
   "Meta audio": "Nástroje Meta",
   "Sample directory URL": "URL adresáře se vzorky",
-  "Use sample directory": "Použít adresář se vzorky",
   "Sound source": "Zdroj zvuku",
   "Custom samples": "Vlastní zvukové vzorky",
   "Keyboard settings": "Nastavení klaviatury",
