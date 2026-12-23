@@ -21,7 +21,10 @@ I do not like that you mention the rates in skills, it should be only part of th
 23-12-26:21-43-15 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 841532 (input: 17730, cache_read: 819943, output: 3859)] [API estimate: $0.12 USD]
 You know what? I like this. Actually create a new research directory. For each tool (github copilot, antigravity, ...) create a file in which you describe the possible ways of setting permissions, including filepaths to possible files that contain the rules.
 
-23-12-26:21-54-42 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: pending] [API estimate: pending]
+23-12-26:21-54-42 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: 911841 (input: 20931, cache_read: 885957, output: 4953)] [API estimate: $0.13 USD]
 Name the directory a bit more specific than research.
 
 Also extend the research by the UI settings if there are some you missed.
+
+23-12-26:22-15-11 [Google Antigravity; model: gemini-4-hydrogen-medium] [tokens: pending] [API estimate: pending]
+Add to agents.md that any time a prompt runs it should turn all the previous "pending" tokens into the prices and stuff, even if they are not from the same model provider (that is if i run github copilot, it should fix all possible fixable pendings of google antigravity, and so on.).
