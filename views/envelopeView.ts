@@ -43,6 +43,37 @@ interface EnvelopePreviewView {
   readonly totalTimeLabel: SVGTextElement;
 }
 
+interface EnvelopeDialogActionsView {
+  readonly element: HTMLDivElement;
+  readonly resetButton: HTMLButtonElement;
+  readonly doneButton: HTMLButtonElement;
+}
+
+function createEnvelopeToggleButton(): HTMLButtonElement {
+  const button: HTMLButtonElement = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-outline-secondary";
+  button.textContent = "Edit envelope";
+  button.setAttribute("aria-haspopup", "dialog");
+  button.setAttribute("aria-controls", "envelope-editor-dialog");
+  return button;
+}
+
+function createEnvelopeDialogActions(): EnvelopeDialogActionsView {
+  const element: HTMLDivElement = document.createElement("div");
+  element.className = "visualization-settings-actions";
+  const resetButton: HTMLButtonElement = document.createElement("button");
+  resetButton.type = "button";
+  resetButton.className = "btn btn-outline-secondary";
+  resetButton.textContent = "Reset to default";
+  const doneButton: HTMLButtonElement = document.createElement("button");
+  doneButton.type = "submit";
+  doneButton.className = "btn btn-primary";
+  doneButton.textContent = "Done";
+  element.append(resetButton, doneButton);
+  return { element, resetButton, doneButton };
+}
+
 function createEnvelopePreview(): EnvelopePreviewView {
   const figure: HTMLElement = document.createElement("figure");
   figure.className = "envelope-preview";
@@ -170,12 +201,7 @@ export function createEnvelopeView(): EnvelopeView {
   const element: HTMLDivElement = document.createElement("div");
   element.className = "envelope-editor";
 
-  const toggleButton: HTMLButtonElement = document.createElement("button");
-  toggleButton.type = "button";
-  toggleButton.className = "btn btn-outline-secondary";
-  toggleButton.textContent = "Edit envelope";
-  toggleButton.setAttribute("aria-haspopup", "dialog");
-  toggleButton.setAttribute("aria-controls", "envelope-editor-dialog");
+  const toggleButton: HTMLButtonElement = createEnvelopeToggleButton();
 
   const controls: HTMLFieldSetElement = document.createElement("fieldset");
   controls.className = "envelope-controls";
@@ -200,18 +226,8 @@ export function createEnvelopeView(): EnvelopeView {
   title.textContent = "ADSR envelope";
   const form: HTMLFormElement = document.createElement("form");
   form.method = "dialog";
-  const actions: HTMLDivElement = document.createElement("div");
-  actions.className = "visualization-settings-actions";
-  const resetButton: HTMLButtonElement = document.createElement("button");
-  resetButton.type = "button";
-  resetButton.className = "btn btn-outline-secondary";
-  resetButton.textContent = "Reset to default";
-  const doneButton: HTMLButtonElement = document.createElement("button");
-  doneButton.type = "submit";
-  doneButton.className = "btn btn-primary";
-  doneButton.textContent = "Done";
-  actions.append(resetButton, doneButton);
-  form.append(controls, actions);
+  const actions: EnvelopeDialogActionsView = createEnvelopeDialogActions();
+  form.append(controls, actions.element);
   dialog.append(title, form);
   element.append(toggleButton, dialog);
 
@@ -374,7 +390,7 @@ export function createEnvelopeView(): EnvelopeView {
   }
 
   toggleButton.addEventListener("click", (): void => dialog.showModal());
-  resetButton.addEventListener("click", (): void => applyEnvelope(DEFAULT_ENVELOPE));
+  actions.resetButton.addEventListener("click", (): void => applyEnvelope(DEFAULT_ENVELOPE));
 
   updateChart();
 

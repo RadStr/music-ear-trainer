@@ -1,5 +1,12 @@
 import { ensureGuessFeedbackStyles } from "./guessFeedback";
-import { createOctaveFieldset, type OctaveFieldsetView } from "./octaveRange";
+import {
+  createLiveStatus,
+  createNumberControl,
+  createOctaveFieldset,
+  createPrimarySubmitButton,
+  type NumberControlView,
+  type OctaveFieldsetView,
+} from "./octaveRange";
 
 export type ComparisonAnswer = "lower" | "same" | "higher";
 
@@ -200,28 +207,17 @@ export function createLowerHigherView(): LowerHigherView {
     "Octaves for the notes",
   );
 
-  const failureLimitLabel: HTMLLabelElement = document.createElement("label");
-  failureLimitLabel.htmlFor = "lower-higher-failure-limit";
-  failureLimitLabel.textContent = "Allowed failed guesses (1–10)";
-  const failureLimitInput: HTMLInputElement = document.createElement("input");
-  failureLimitInput.id = "lower-higher-failure-limit";
-  failureLimitInput.type = "number";
-  failureLimitInput.className = "form-control";
-  failureLimitInput.min = "1";
-  failureLimitInput.max = "10";
-  failureLimitInput.step = "1";
-  failureLimitInput.value = "3";
-  failureLimitInput.required = true;
-  failureLimitLabel.append(failureLimitInput);
+  const failureLimit: NumberControlView = createNumberControl(
+    "lower-higher-failure-limit",
+    "Allowed failed guesses (1–10)",
+    1,
+    10,
+    3,
+  );
 
-  const startButton: HTMLButtonElement = document.createElement("button");
-  startButton.type = "submit";
-  startButton.className = "btn btn-primary";
-  startButton.textContent = "Start new game";
-  const settingsStatus: HTMLOutputElement = document.createElement("output");
-  settingsStatus.className = "lower-higher-status";
-  settingsStatus.setAttribute("aria-live", "polite");
-  form.append(octaveFieldset.fieldset, failureLimitLabel, startButton, settingsStatus);
+  const startButton: HTMLButtonElement = createPrimarySubmitButton("Start new game");
+  const settingsStatus: HTMLOutputElement = createLiveStatus("lower-higher-status");
+  form.append(octaveFieldset.fieldset, failureLimit.label, startButton, settingsStatus);
 
   const gamePanel: HTMLElement = document.createElement("section");
   gamePanel.className = "lower-higher-panel";
@@ -235,9 +231,7 @@ export function createLowerHigherView(): LowerHigherView {
   const attemptsOutput: HTMLOutputElement = document.createElement("output");
   attemptsOutput.textContent = "Failed guesses: 0 / 3";
   attemptsOutput.setAttribute("aria-live", "polite");
-  const status: HTMLOutputElement = document.createElement("output");
-  status.className = "lower-higher-status";
-  status.setAttribute("aria-live", "polite");
+  const status: HTMLOutputElement = createLiveStatus("lower-higher-status");
   const details: HTMLDivElement = document.createElement("div");
   details.className = "lower-higher-details";
   details.setAttribute("aria-live", "polite");
@@ -259,7 +253,7 @@ export function createLowerHigherView(): LowerHigherView {
     startNewGameButton: navigation.startNewGameButton,
     form,
     octaveFieldset,
-    failureLimitInput,
+    failureLimitInput: failureLimit.input,
     settingsStatus,
     startButton,
     gamePanel,

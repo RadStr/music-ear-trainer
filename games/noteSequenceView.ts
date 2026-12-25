@@ -1,4 +1,10 @@
 import { ensureGuessFeedbackStyles } from "./guessFeedback";
+import {
+  createLiveStatus,
+  createNumberControl,
+  createPrimarySubmitButton,
+  type NumberControlView,
+} from "./octaveRange";
 
 export interface NoteSequenceView {
   readonly element: HTMLElement;
@@ -46,34 +52,6 @@ function createNoteSequenceNavigation(): NoteSequenceNavigationView {
   element.className = "note-sequence-navigation";
   element.append(backButton, startNewGameButton);
   return { element, backButton, startNewGameButton };
-}
-
-interface NumberControlView {
-  readonly label: HTMLLabelElement;
-  readonly input: HTMLInputElement;
-}
-
-function createNumberControl(
-  id: string,
-  labelText: string,
-  minimum: number,
-  maximum: number,
-  value: number,
-): NumberControlView {
-  const label: HTMLLabelElement = document.createElement("label");
-  label.htmlFor = id;
-  label.textContent = labelText;
-  const input: HTMLInputElement = document.createElement("input");
-  input.id = id;
-  input.type = "number";
-  input.className = "form-control";
-  input.min = String(minimum);
-  input.max = String(maximum);
-  input.step = "1";
-  input.value = String(value);
-  input.required = true;
-  label.append(input);
-  return { label, input };
 }
 
 interface NoteSequenceActionsView {
@@ -125,6 +103,19 @@ function createNoteSequenceActions(): NoteSequenceActionsView {
     resetButton,
     nextRoundButton,
   };
+}
+
+function createRandomNoteLengthsControl(): {
+  readonly label: HTMLLabelElement;
+  readonly input: HTMLInputElement;
+} {
+  const label: HTMLLabelElement = document.createElement("label");
+  label.className = "note-sequence-randomize";
+  const input: HTMLInputElement = document.createElement("input");
+  input.type = "checkbox";
+  input.className = "form-check-input";
+  label.append(input, document.createTextNode("Random note lengths"));
+  return { label, input };
 }
 
 /**
@@ -254,18 +245,12 @@ export function createNoteSequenceView(): NoteSequenceView {
   const hintLimit: NumberControlView =
     createNumberControl("sequence-hint-limit", "Allowed hints per round (0–10)", 0, 10, 3);
 
-  const randomizeLabel: HTMLLabelElement = document.createElement("label");
-  randomizeLabel.className = "note-sequence-randomize";
-  const randomizeLengthsInput: HTMLInputElement = document.createElement("input");
-  randomizeLengthsInput.type = "checkbox";
-  randomizeLengthsInput.className = "form-check-input";
-  randomizeLabel.append(randomizeLengthsInput, document.createTextNode("Random note lengths"));
-
-  const startButton: HTMLButtonElement = document.createElement("button");
-  startButton.type = "submit";
-  startButton.className = "btn btn-primary";
-  startButton.textContent = "Start new game";
-  form.append(noteCount.label, failureLimit.label, hintLimit.label, randomizeLabel, startButton);
+  const randomNoteLengths: {
+    readonly label: HTMLLabelElement;
+    readonly input: HTMLInputElement;
+  } = createRandomNoteLengthsControl();
+  const startButton: HTMLButtonElement = createPrimarySubmitButton("Start new game");
+  form.append(noteCount.label, failureLimit.label, hintLimit.label, randomNoteLengths.label, startButton);
 
   const actions: NoteSequenceActionsView = createNoteSequenceActions();
 
@@ -283,9 +268,7 @@ export function createNoteSequenceView(): NoteSequenceView {
   guessHeading.textContent = "Your sequence";
   const guessList: HTMLOListElement = document.createElement("ol");
   guessList.className = "note-sequence-guess guess-feedback-list";
-  const status: HTMLOutputElement = document.createElement("output");
-  status.className = "note-sequence-status";
-  status.setAttribute("aria-live", "polite");
+  const status: HTMLOutputElement = createLiveStatus("note-sequence-status");
 
   settingsPanel.append(
     navigation.element,
@@ -312,7 +295,7 @@ export function createNoteSequenceView(): NoteSequenceView {
     noteCountInput: noteCount.input,
     failureLimitInput: failureLimit.input,
     hintLimitInput: hintLimit.input,
-    randomizeLengthsInput,
+    randomizeLengthsInput: randomNoteLengths.input,
     startButton,
     gamePanel,
     replayButton: actions.replayButton,

@@ -1,5 +1,11 @@
 import type { PitchPattern } from "./pitchGameData";
 import { ensureGuessFeedbackStyles } from "./guessFeedback";
+import {
+  createLiveStatus,
+  createNumberControl,
+  createPrimarySubmitButton,
+  type NumberControlView,
+} from "./octaveRange";
 
 export type PitchGameKind = "chords" | "scales";
 
@@ -311,33 +317,20 @@ export function createPitchIdentificationView(
   }
   form.append(modeFieldset);
 
-  const failureLimitLabel: HTMLLabelElement = document.createElement("label");
-  failureLimitLabel.htmlFor = `${kind}-failure-limit`;
-  failureLimitLabel.textContent = "Allowed failed guesses (1–10)";
-  const failureLimitInput: HTMLInputElement = document.createElement("input");
-  failureLimitInput.id = `${kind}-failure-limit`;
-  failureLimitInput.type = "number";
-  failureLimitInput.className = "form-control";
-  failureLimitInput.min = "1";
-  failureLimitInput.max = "10";
-  failureLimitInput.step = "1";
-  failureLimitInput.value = "3";
-  failureLimitInput.required = true;
-  failureLimitLabel.append(failureLimitInput);
-
-  const hintLimitLabel: HTMLLabelElement = document.createElement("label");
-  hintLimitLabel.htmlFor = `${kind}-hint-limit`;
-  hintLimitLabel.textContent = "Allowed hints per round (0–10)";
-  const hintLimitInput: HTMLInputElement = document.createElement("input");
-  hintLimitInput.id = `${kind}-hint-limit`;
-  hintLimitInput.type = "number";
-  hintLimitInput.className = "form-control";
-  hintLimitInput.min = "0";
-  hintLimitInput.max = "10";
-  hintLimitInput.step = "1";
-  hintLimitInput.value = "3";
-  hintLimitInput.required = true;
-  hintLimitLabel.append(hintLimitInput);
+  const failureLimit: NumberControlView = createNumberControl(
+    `${kind}-failure-limit`,
+    "Allowed failed guesses (1–10)",
+    1,
+    10,
+    3,
+  );
+  const hintLimit: NumberControlView = createNumberControl(
+    `${kind}-hint-limit`,
+    "Allowed hints per round (0–10)",
+    0,
+    10,
+    3,
+  );
 
   const patternOptions: HTMLFieldSetElement = document.createElement("fieldset");
   patternOptions.className = "pitch-game-pattern-options";
@@ -356,10 +349,7 @@ export function createPitchIdentificationView(
     patternOptions.append(label);
   }
 
-  const startButton: HTMLButtonElement = document.createElement("button");
-  startButton.type = "submit";
-  startButton.className = "btn btn-primary";
-  startButton.textContent = "Start new game";
+  const startButton: HTMLButtonElement = createPrimarySubmitButton("Start new game");
   const backToModesButton: HTMLButtonElement = document.createElement("button");
   backToModesButton.type = "button";
   backToModesButton.className = "btn btn-outline-secondary";
@@ -372,12 +362,10 @@ export function createPitchIdentificationView(
   const navigation: HTMLDivElement = document.createElement("div");
   navigation.className = "pitch-game-navigation";
   navigation.append(backButton, startNewGameButton);
-  const settingsStatus: HTMLOutputElement = document.createElement("output");
-  settingsStatus.className = "pitch-game-status";
-  settingsStatus.setAttribute("aria-live", "polite");
+  const settingsStatus: HTMLOutputElement = createLiveStatus("pitch-game-status");
   form.append(
-    failureLimitLabel,
-    hintLimitLabel,
+    failureLimit.label,
+    hintLimit.label,
     patternOptions,
     backToModesButton,
     startButton,
@@ -410,9 +398,7 @@ export function createPitchIdentificationView(
   guessHeading.textContent = kind === "chords" ? "Your notes" : "Your answer";
   const guessList: HTMLOListElement = document.createElement("ol");
   guessList.className = "pitch-game-guess guess-feedback-list";
-  const status: HTMLOutputElement = document.createElement("output");
-  status.className = "pitch-game-status";
-  status.setAttribute("aria-live", "polite");
+  const status: HTMLOutputElement = createLiveStatus("pitch-game-status");
   const details: HTMLDivElement = document.createElement("div");
   details.className = "pitch-game-details";
   details.setAttribute("aria-live", "polite");
@@ -478,8 +464,8 @@ export function createPitchIdentificationView(
     modeButtons,
     form,
     modeInputs,
-    failureLimitInput,
-    hintLimitInput,
+    failureLimitInput: failureLimit.input,
+    hintLimitInput: hintLimit.input,
     patternOptions,
     settingsStatus,
     startButton,

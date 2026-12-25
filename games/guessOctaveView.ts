@@ -1,5 +1,12 @@
 import { ensureGuessFeedbackStyles } from "./guessFeedback";
-import { createOctaveFieldset, type OctaveFieldsetView } from "./octaveRange";
+import {
+  createLiveStatus,
+  createNumberControl,
+  createOctaveFieldset,
+  createPrimarySubmitButton,
+  type NumberControlView,
+  type OctaveFieldsetView,
+} from "./octaveRange";
 
 export interface GuessOctaveView {
   readonly element: HTMLElement;
@@ -194,45 +201,27 @@ export function createGuessOctaveView(): GuessOctaveView {
     "Octave range for the notes",
   );
 
-  const hintLimitLabel: HTMLLabelElement = document.createElement("label");
-  hintLimitLabel.htmlFor = "octave-game-hint-limit";
-  hintLimitLabel.textContent = "Allowed hints per round (0–10)";
-  const hintLimitInput: HTMLInputElement = document.createElement("input");
-  hintLimitInput.id = "octave-game-hint-limit";
-  hintLimitInput.type = "number";
-  hintLimitInput.className = "form-control";
-  hintLimitInput.min = "0";
-  hintLimitInput.max = "10";
-  hintLimitInput.step = "1";
-  hintLimitInput.value = "3";
-  hintLimitInput.required = true;
-  hintLimitLabel.append(hintLimitInput);
+  const hintLimit: NumberControlView = createNumberControl(
+    "octave-game-hint-limit",
+    "Allowed hints per round (0–10)",
+    0,
+    10,
+    3,
+  );
+  const guessLimit: NumberControlView = createNumberControl(
+    "octave-game-guess-limit",
+    "Allowed guesses (1–10)",
+    1,
+    10,
+    3,
+  );
 
-  const guessLimitLabel: HTMLLabelElement = document.createElement("label");
-  guessLimitLabel.htmlFor = "octave-game-guess-limit";
-  guessLimitLabel.textContent = "Allowed guesses (1–10)";
-  const guessLimitInput: HTMLInputElement = document.createElement("input");
-  guessLimitInput.id = "octave-game-guess-limit";
-  guessLimitInput.type = "number";
-  guessLimitInput.className = "form-control";
-  guessLimitInput.min = "1";
-  guessLimitInput.max = "10";
-  guessLimitInput.step = "1";
-  guessLimitInput.value = "3";
-  guessLimitInput.required = true;
-  guessLimitLabel.append(guessLimitInput);
-
-  const startButton: HTMLButtonElement = document.createElement("button");
-  startButton.type = "submit";
-  startButton.className = "btn btn-primary";
-  startButton.textContent = "Start new game";
-  const settingsStatus: HTMLOutputElement = document.createElement("output");
-  settingsStatus.className = "octave-game-status";
-  settingsStatus.setAttribute("aria-live", "polite");
+  const startButton: HTMLButtonElement = createPrimarySubmitButton("Start new game");
+  const settingsStatus: HTMLOutputElement = createLiveStatus("octave-game-status");
   form.append(
     octaveFieldset.fieldset,
-    hintLimitLabel,
-    guessLimitLabel,
+    hintLimit.label,
+    guessLimit.label,
     startButton,
     settingsStatus,
   );
@@ -255,9 +244,7 @@ export function createGuessOctaveView(): GuessOctaveView {
   guessHeading.textContent = "Your guesses";
   const guessList: HTMLOListElement = document.createElement("ol");
   guessList.className = "octave-game-guess guess-feedback-list";
-  const status: HTMLOutputElement = document.createElement("output");
-  status.className = "octave-game-status";
-  status.setAttribute("aria-live", "polite");
+  const status: HTMLOutputElement = createLiveStatus("octave-game-status");
   const details: HTMLDivElement = document.createElement("div");
   details.className = "octave-game-details";
   details.setAttribute("aria-live", "polite");
@@ -281,8 +268,8 @@ export function createGuessOctaveView(): GuessOctaveView {
     startNewGameButton: navigation.startNewGameButton,
     form,
     octaveFieldset,
-    hintLimitInput,
-    guessLimitInput,
+    hintLimitInput: hintLimit.input,
+    guessLimitInput: guessLimit.input,
     settingsStatus,
     startButton,
     gamePanel,

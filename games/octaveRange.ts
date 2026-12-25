@@ -23,6 +23,60 @@ export interface OctaveFieldsetView {
   readonly setAllOctaves: (all: boolean) => void;
 }
 
+export interface NumberControlView {
+  readonly label: HTMLLabelElement;
+  readonly input: HTMLInputElement;
+}
+
+/** Creates a primary form submit button with the supplied text. */
+export function createPrimarySubmitButton(text: string): HTMLButtonElement {
+  const button: HTMLButtonElement = document.createElement("button");
+  button.type = "submit";
+  button.className = "btn btn-primary";
+  button.textContent = text;
+  return button;
+}
+
+/** Creates an aria-live status output with the supplied CSS class. */
+export function createLiveStatus(className: string): HTMLOutputElement {
+  const status: HTMLOutputElement = document.createElement("output");
+  status.className = className;
+  status.setAttribute("aria-live", "polite");
+  return status;
+}
+
+/**
+ * Creates one labeled numeric setting control.
+ * @param id The control id and label target.
+ * @param labelText The visible setting label.
+ * @param minimum The inclusive minimum value.
+ * @param maximum The inclusive maximum value.
+ * @param value The initial value.
+ * @returns The assembled label and numeric input.
+ */
+export function createNumberControl(
+  id: string,
+  labelText: string,
+  minimum: number,
+  maximum: number,
+  value: number,
+): NumberControlView {
+  const label: HTMLLabelElement = document.createElement("label");
+  label.htmlFor = id;
+  label.textContent = labelText;
+  const input: HTMLInputElement = document.createElement("input");
+  input.id = id;
+  input.type = "number";
+  input.className = "form-control";
+  input.min = String(minimum);
+  input.max = String(maximum);
+  input.step = "1";
+  input.value = String(value);
+  input.required = true;
+  label.append(input);
+  return { label, input };
+}
+
 /**
  * Creates the shared octave-selection fieldset with an "All octaves" switch.
  * @param idPrefix Unique id prefix for the game using the fieldset.
