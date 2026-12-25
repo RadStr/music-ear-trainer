@@ -1,11 +1,17 @@
-import type { Envelope, PlayingAudio } from "../audio/types";
-import { ConfettiEffect } from "../effects/ConfettiEffect";
-import { ExplodingTextEffect } from "../effects/ExplodingTextEffect";
-import type { Effect } from "../effects/Effect";
-import { midiNoteName, renderKeyboard } from "../keyboard";
-import { evaluateGuess, setGuessFeedback } from "./guessFeedback";
+import type { Envelope, PlayingAudio } from "../../audio/types";
+import { ConfettiEffect } from "../../effects/ConfettiEffect";
+import { ExplodingTextEffect } from "../../effects/ExplodingTextEffect";
+import type { Effect } from "../../effects/Effect";
+import { midiNoteName, renderKeyboard } from "../../keyboard";
+import { evaluateGuess, setGuessFeedback } from "../guessFeedback";
 import type { NoteSequenceView } from "./noteSequenceView";
-import { localize } from "../localization";
+import {
+  resetNoteSequenceHints,
+  updateNoteSequenceHintsView,
+  useNoteSequenceHint,
+  type NoteSequenceHints,
+} from "./noteSequenceHints";
+import { localize } from "../../localization";
 
 const FIRST_GAME_NOTE: number = 60;
 const GAME_KEY_COUNT: number = 25;
@@ -20,7 +26,7 @@ const GAME_ENVELOPE: Envelope = {
   release: 0.01,
 };
 
-export class NoteSequenceController {
+export class NoteSequenceController implements NoteSequenceHints {
   private readonly view: NoteSequenceView;
   private readonly playNote: (midiNote: number, envelope: Envelope) => PlayingAudio;
   private readonly winEffects: readonly Effect[] = [
@@ -35,8 +41,8 @@ export class NoteSequenceController {
   private gameActive: boolean = false;
   private failedGuesses: number = 0;
   private failureLimit: number = 3;
-  private hintsAllowed: number = 3;
-  private hintsUsed: number = 0;
+  hintsAllowed: number = 3;
+  hintsUsed: number = 0;
   private playbackToken: number = 0;
   private playbackTimeout: number | undefined;
   private playbackVoice: PlayingAudio | undefined;
@@ -116,7 +122,7 @@ export class NoteSequenceController {
     this.failedGuesses = 0;
     this.hintsUsed = 0;
     this.failureLimit = this.view.failureLimitInput.valueAsNumber || 3;
-    this.hintsAllowed = this.view.hintLimitInput.valueAsNumber || 0;
+    resetNoteSequenceHints(this, this.view.hintLimitInput.valueAsNumber || 0);
     this.view.gamePanel.hidden = true;
     this.view.form.hidden = false;
     this.view.startNewGameButton.hidden = true;
@@ -188,8 +194,7 @@ export class NoteSequenceController {
         : NOTE_DURATION_SECONDS,
     );
     this.failureLimit = failureLimit;
-    this.hintsAllowed = hintsAllowed;
-    this.hintsUsed = 0;
+    resetNoteSequenceHints(this, hintsAllowed);
     this.failedGuesses = 0;
     this.gameActive = true;
     this.guess = [];
@@ -370,10 +375,9 @@ export class NoteSequenceController {
   }
 
   private useHint(): void {
-    if (!this.gameActive || this.hintsUsed >= this.hintsAllowed) {
+    if (!this.gameActive || !useNoteSequenceHint(this)) {
       return;
     }
-    this.hintsUsed += 1;
     this.updateHintsOutput();
     window.alert(localize("TODO: to be implemented"));
   }
@@ -445,10 +449,9 @@ export class NoteSequenceController {
   }
 
   private updateHintsOutput(): void {
-    this.view.hintsOutput.textContent =
-      `Hints used: ${this.hintsUsed} / ${this.hintsAllowed}`;
+    updateNoteSequenceHintsView(this, this.view);
     this.view.hintButton.disabled =
-      !this.gameActive || this.hintsUsed >= this.hintsAllowed;
+      !this.gameActive || this.view.hintButton.disabled;
   }
 
   private stopPlayback(): void {

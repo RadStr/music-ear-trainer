@@ -1,15 +1,16 @@
-import type { Envelope, PlayingAudio } from "../audio/types";
-import { ConfettiEffect } from "../effects/ConfettiEffect";
-import { ExplodingTextEffect } from "../effects/ExplodingTextEffect";
-import type { Effect } from "../effects/Effect";
-import { midiNoteName } from "../keyboard";
-import { setGuessFeedback } from "./guessFeedback";
+import type { Envelope, PlayingAudio } from "../../audio/types";
+import { ConfettiEffect } from "../../effects/ConfettiEffect";
+import { ExplodingTextEffect } from "../../effects/ExplodingTextEffect";
+import type { Effect } from "../../effects/Effect";
+import { midiNoteName } from "../../keyboard";
+import { setGuessFeedback } from "../guessFeedback";
 import {
   everyGameOctave,
   octaveFirstMidi,
-} from "./octaveRange";
+} from "../octaveRange";
 import type { ComparisonAnswer, LowerHigherView } from "./lowerHigherView";
-import { localize } from "../localization";
+import type { LowerHigherHints } from "./lowerHigherHints";
+import { localize } from "../../localization";
 
 const NOTE_DURATION_SECONDS: number = 0.7;
 const NOTE_GAP_MILLISECONDS: number = 350;
@@ -22,7 +23,7 @@ const GAME_ENVELOPE: Envelope = {
 };
 
 /** Runs the lower/higher game: two random notes and a three-way comparison answer. */
-export class LowerHigherController {
+export class LowerHigherController implements LowerHigherHints {
   private readonly view: LowerHigherView;
   private readonly playNote: (midiNote: number, envelope: Envelope) => PlayingAudio;
   private readonly winEffects: readonly Effect[] = [

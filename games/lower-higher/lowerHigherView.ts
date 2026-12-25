@@ -1,4 +1,4 @@
-import { ensureGuessFeedbackStyles } from "./guessFeedback";
+import { ensureGuessFeedbackStyles } from "../guessFeedback";
 import {
   createLiveStatus,
   createNumberControl,
@@ -6,37 +6,38 @@ import {
   createPrimarySubmitButton,
   type NumberControlView,
   type OctaveFieldsetView,
-} from "./octaveRange";
+} from "../octaveRange";
 
-export interface GuessOctaveView {
+export type ComparisonAnswer = "lower" | "same" | "higher";
+
+export interface LowerHigherView {
   readonly element: HTMLElement;
   readonly backButton: HTMLButtonElement;
   readonly startNewGameButton: HTMLButtonElement;
   readonly form: HTMLFormElement;
   readonly octaveFieldset: OctaveFieldsetView;
-  readonly hintLimitInput: HTMLInputElement;
-  readonly guessLimitInput: HTMLInputElement;
+  readonly failureLimitInput: HTMLInputElement;
   readonly settingsStatus: HTMLOutputElement;
   readonly startButton: HTMLButtonElement;
   readonly gamePanel: HTMLElement;
   readonly replayButton: HTMLButtonElement;
-  readonly hintButton: HTMLButtonElement;
   readonly nextRoundButton: HTMLButtonElement;
-  readonly keyboardContainer: HTMLDivElement;
-  readonly guessList: HTMLOListElement;
+  readonly answerButtons: readonly {
+    readonly answer: ComparisonAnswer;
+    readonly button: HTMLButtonElement;
+  }[];
   readonly attemptsOutput: HTMLOutputElement;
-  readonly hintsOutput: HTMLOutputElement;
   readonly status: HTMLOutputElement;
   readonly details: HTMLDivElement;
 }
 
-interface GuessOctaveNavigationView {
+interface LowerHigherNavigationView {
   readonly element: HTMLDivElement;
   readonly backButton: HTMLButtonElement;
   readonly startNewGameButton: HTMLButtonElement;
 }
 
-function createGuessOctaveNavigation(): GuessOctaveNavigationView {
+function createLowerHigherNavigation(): LowerHigherNavigationView {
   const backButton: HTMLButtonElement = document.createElement("button");
   backButton.type = "button";
   backButton.className = "btn btn-outline-secondary";
@@ -49,77 +50,91 @@ function createGuessOctaveNavigation(): GuessOctaveNavigationView {
   startNewGameButton.hidden = true;
 
   const element: HTMLDivElement = document.createElement("div");
-  element.className = "octave-game-navigation";
+  element.className = "lower-higher-navigation";
   element.append(backButton, startNewGameButton);
   return { element, backButton, startNewGameButton };
 }
 
-interface GuessOctaveActionsView {
+interface LowerHigherActionsView {
   readonly element: HTMLDivElement;
   readonly replayButton: HTMLButtonElement;
-  readonly hintButton: HTMLButtonElement;
   readonly nextRoundButton: HTMLButtonElement;
+  readonly answersList: HTMLDivElement;
+  readonly answerButtons: readonly { answer: ComparisonAnswer; button: HTMLButtonElement }[];
 }
 
-function createGuessOctaveActions(): GuessOctaveActionsView {
+function createLowerHigherActions(): LowerHigherActionsView {
   const replayButton: HTMLButtonElement = document.createElement("button");
   replayButton.type = "button";
   replayButton.className = "btn btn-outline-primary";
-  replayButton.textContent = "Replay";
+  replayButton.textContent = "Replay notes";
   replayButton.disabled = true;
-  const hintButton: HTMLButtonElement = document.createElement("button");
-  hintButton.type = "button";
-  hintButton.className = "btn btn-outline-primary";
-  hintButton.textContent = "Hint";
-  hintButton.disabled = true;
   const nextRoundButton: HTMLButtonElement = document.createElement("button");
   nextRoundButton.type = "button";
   nextRoundButton.className = "btn btn-primary";
   nextRoundButton.textContent = "Next round";
   nextRoundButton.hidden = true;
   const element: HTMLDivElement = document.createElement("div");
-  element.className = "octave-game-actions";
-  element.append(replayButton, hintButton, nextRoundButton);
-  return { element, replayButton, hintButton, nextRoundButton };
+  element.className = "lower-higher-actions";
+  element.append(replayButton, nextRoundButton);
+
+  const answersList: HTMLDivElement = document.createElement("div");
+  answersList.className = "lower-higher-answers guess-feedback-list";
+  const answerOptions: readonly (readonly [ComparisonAnswer, string])[] = [
+    ["lower", "Lower"],
+    ["same", "Same"],
+    ["higher", "Higher"],
+  ];
+  const answerButtons: { answer: ComparisonAnswer; button: HTMLButtonElement }[] = [];
+  for (const [answer, labelText] of answerOptions) {
+    const button: HTMLButtonElement = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-outline-primary";
+    button.textContent = labelText;
+    button.disabled = true;
+    answersList.append(button);
+    answerButtons.push({ answer, button });
+  }
+  return { element, replayButton, nextRoundButton, answersList, answerButtons };
 }
 
 /**
- * Builds the guess-octave game view with octave range, hints, and keyboard guesses.
- * @returns The guess-octave view elements and control bindings.
+ * Builds the lower/higher game view with octave settings and answer buttons.
+ * @returns The lower/higher view elements and control bindings.
  */
-export function createGuessOctaveView(): GuessOctaveView {
+export function createLowerHigherView(): LowerHigherView {
   ensureGuessFeedbackStyles();
   const styles: HTMLStyleElement = document.createElement("style");
   styles.textContent = `
-    .octave-game-settings {
+    .lower-higher-settings {
       background: #fff;
       border: 1px solid #e7e8f0;
       border-radius: 1.25rem;
       box-shadow: 0 18px 48px #29316a0c;
       padding: clamp(1.25rem, 3vw, 2.25rem);
     }
-    .octave-game-settings h1 {
+    .lower-higher-settings h1 {
       margin-top: 0.75rem;
     }
-    .octave-game-navigation {
+    .lower-higher-navigation {
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
     }
-    .octave-game-navigation button[hidden],
-    .octave-game-controls[hidden],
-    .octave-game-panel[hidden],
-    .octave-game-actions button[hidden] {
+    .lower-higher-navigation button[hidden],
+    .lower-higher-controls[hidden],
+    .lower-higher-panel[hidden],
+    .lower-higher-actions button[hidden] {
       display: none;
     }
-    .octave-game-controls {
+    .lower-higher-controls {
       align-items: end;
       display: flex;
       flex-wrap: wrap;
       gap: 0.75rem;
       margin: 1.5rem 0 0.5rem;
     }
-    .octave-game-controls fieldset,
+    .lower-higher-controls fieldset,
     .octave-range-options {
       border: 1px solid #e5e6ee;
       border-radius: 0.75rem;
@@ -128,135 +143,105 @@ export function createGuessOctaveView(): GuessOctaveView {
       min-width: 13rem;
       padding: 0.75rem 1rem;
     }
-    .octave-game-panel {
+    .octave-range-options label {
+      align-items: center;
+      display: inline-flex;
+      gap: 0.35rem;
+      margin-right: 0.75rem;
+    }
+    .lower-higher-panel {
       margin-top: 1.5rem;
     }
-    .octave-game-actions {
+    .lower-higher-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
       margin: 1rem 0;
     }
-    .octave-game-actions button,
-    .octave-game-controls button {
+    .lower-higher-actions button,
+    .lower-higher-controls button {
       cursor: pointer;
       padding: 0.35rem 0.75rem;
     }
-    .octave-game-guess {
+    .lower-higher-answers {
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
-      list-style: none;
-      margin: 0.5rem 0;
-      padding: 0;
+      margin: 1rem 0;
     }
-    .octave-game-guess button {
-      cursor: default;
-      padding: 0.3rem 0.6rem;
+    .lower-higher-answers button {
+      cursor: pointer;
+      min-width: 8rem;
+      padding: 0.5rem 1rem;
     }
-    .octave-game-keyboard .piano-key.guess-feedback--correct,
-    .octave-game-keyboard .piano-key.guess-feedback--incorrect {
-      color: #fff;
-      font-weight: 700;
-      z-index: 3;
-    }
-    .octave-game-keyboard .piano-key.guess-feedback--correct {
-      background: #188038;
-      border-color: #0b5c27;
-    }
-    .octave-game-keyboard .piano-key.guess-feedback--incorrect {
-      background: #d93025;
-      border-color: #a50e0e;
-    }
-    .octave-game-status {
+    .lower-higher-status {
       font-weight: 600;
       margin-top: 1rem;
     }
-    .octave-game-details {
+    .lower-higher-details {
       margin-top: 0.75rem;
     }
   `;
   document.head.append(styles);
 
   const element: HTMLElement = document.createElement("section");
-  element.className = "octave-game-view";
+  element.className = "lower-higher-view";
   element.hidden = true;
 
   const settingsPanel: HTMLElement = document.createElement("section");
-  settingsPanel.className = "octave-game-settings";
+  settingsPanel.className = "lower-higher-settings";
 
-  const navigation: GuessOctaveNavigationView = createGuessOctaveNavigation();
+  const navigation: LowerHigherNavigationView = createLowerHigherNavigation();
 
   const heading: HTMLHeadingElement = document.createElement("h1");
-  heading.textContent = "Guess octave";
+  heading.textContent = "Lower or higher";
   const instructions: HTMLParagraphElement = document.createElement("p");
   instructions.textContent =
-    "Listen to the note, then click any key of the octave it belongs to. The clicked octave plays the heard pitch in that octave.";
+    "Listen to two notes and decide whether the first note is lower, the same as, or higher than the second.";
 
   const form: HTMLFormElement = document.createElement("form");
-  form.id = "octave-game-controls";
-  form.className = "octave-game-controls";
+  form.id = "lower-higher-controls";
+  form.className = "lower-higher-controls";
   const octaveFieldset: OctaveFieldsetView = createOctaveFieldset(
-    "octave-game",
-    "Octave range for the notes",
+    "lower-higher",
+    "Octaves for the notes",
   );
 
-  const hintLimit: NumberControlView = createNumberControl(
-    "octave-game-hint-limit",
-    "Allowed hints per round (0–10)",
-    0,
-    10,
-    3,
-  );
-  const guessLimit: NumberControlView = createNumberControl(
-    "octave-game-guess-limit",
-    "Allowed guesses (1–10)",
+  const failureLimit: NumberControlView = createNumberControl(
+    "lower-higher-failure-limit",
+    "Allowed failed guesses (1–10)",
     1,
     10,
     3,
   );
 
   const startButton: HTMLButtonElement = createPrimarySubmitButton("Start new game");
-  const settingsStatus: HTMLOutputElement = createLiveStatus("octave-game-status");
-  form.append(
-    octaveFieldset.fieldset,
-    hintLimit.label,
-    guessLimit.label,
-    startButton,
-    settingsStatus,
-  );
+  const settingsStatus: HTMLOutputElement = createLiveStatus("lower-higher-status");
+  form.append(octaveFieldset.fieldset, failureLimit.label, startButton, settingsStatus);
 
   const gamePanel: HTMLElement = document.createElement("section");
-  gamePanel.className = "octave-game-panel";
+  gamePanel.className = "lower-higher-panel";
   gamePanel.hidden = true;
 
-  const actions: GuessOctaveActionsView = createGuessOctaveActions();
+  const actions: LowerHigherActionsView = createLowerHigherActions();
 
-  const keyboardContainer: HTMLDivElement = document.createElement("div");
-  keyboardContainer.className = "octave-game-keyboard";
+  const answersHeading: HTMLHeadingElement = document.createElement("h2");
+  answersHeading.textContent = "Is the first note lower, the same, or higher?";
+
   const attemptsOutput: HTMLOutputElement = document.createElement("output");
-  attemptsOutput.textContent = "Guesses used: 0 / 3";
+  attemptsOutput.textContent = "Failed guesses: 0 / 3";
   attemptsOutput.setAttribute("aria-live", "polite");
-  const hintsOutput: HTMLOutputElement = document.createElement("output");
-  hintsOutput.textContent = "Hints used: 0 / 3";
-  hintsOutput.setAttribute("aria-live", "polite");
-  const guessHeading: HTMLHeadingElement = document.createElement("h2");
-  guessHeading.textContent = "Your guesses";
-  const guessList: HTMLOListElement = document.createElement("ol");
-  guessList.className = "octave-game-guess guess-feedback-list";
-  const status: HTMLOutputElement = createLiveStatus("octave-game-status");
+  const status: HTMLOutputElement = createLiveStatus("lower-higher-status");
   const details: HTMLDivElement = document.createElement("div");
-  details.className = "octave-game-details";
+  details.className = "lower-higher-details";
   details.setAttribute("aria-live", "polite");
 
   settingsPanel.append(navigation.element, heading, instructions, form);
   gamePanel.append(
     actions.element,
-    keyboardContainer,
+    answersHeading,
+    actions.answersList,
     attemptsOutput,
-    hintsOutput,
-    guessHeading,
-    guessList,
     status,
     details,
   );
@@ -268,18 +253,14 @@ export function createGuessOctaveView(): GuessOctaveView {
     startNewGameButton: navigation.startNewGameButton,
     form,
     octaveFieldset,
-    hintLimitInput: hintLimit.input,
-    guessLimitInput: guessLimit.input,
+    failureLimitInput: failureLimit.input,
     settingsStatus,
     startButton,
     gamePanel,
     replayButton: actions.replayButton,
-    hintButton: actions.hintButton,
     nextRoundButton: actions.nextRoundButton,
-    keyboardContainer,
-    guessList,
+    answerButtons: actions.answerButtons,
     attemptsOutput,
-    hintsOutput,
     status,
     details,
   };

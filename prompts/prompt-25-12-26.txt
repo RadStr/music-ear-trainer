@@ -37,3 +37,10 @@ For some reason you are no longer updating the used prompts? Why? Change the age
 
 25-12-26:22-29-36 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
 Also it is really weird that you do not know currently used model for github copilot? You used to know that, did anything change? Why are you no longer showing it.
+
+25-12-26:22-38-46 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+Lets do two things regarding hints/controllers.
+1] A lot of the controllers share fields (like hint fields for example). Try to create interfaces that extract such info and make the classes implement them. Or you can you types if it is better than interfaces.
+2) Each game within the games directory should be a separate directory with the name of the game. It will contain the view, controller and file that handles hints. That for example note sequence wil lhave directory note-sequence and inside it the noteSequenceController file and so on.
+
+Add the 2) to the agents.md

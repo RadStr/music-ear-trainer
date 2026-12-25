@@ -53,6 +53,7 @@ Run the relevant tests (`npm test` and, when UI or browser behavior changes, `np
 - Place each method or class in the existing file that owns the same responsibility.
 - Keep the backend-neutral `SettingsStorage` interface in `model/settings-storage.ts` and storage implementations such as `LocalStorageSettingsStorage` in separate files under `model/`. Define persisted application settings and defaults in feature-specific files under `settings/`, with `settings/app-settings.ts` composing them.
 - Keep shared game guess evaluation and red/green feedback in `games/guessFeedback.ts`; game controllers should reuse it with the appropriate ordered or unordered matching mode.
+- Keep each game in its own directory under `games/` (for example `games/note-sequence/`). A game directory contains that game's view, controller, and hint-handling file (for example `noteSequenceView.ts`, `noteSequenceController.ts`, and `noteSequenceHints.ts`); shared game infrastructure may remain directly under `games/`.
 - Put related initializations into a focused method. For example, when several elements belong to the same toolbar or control group, create and assemble them together in a method instead of initializing and combining them separately in a large composing function:
   ```ts
   function createKeyboardToolbar(

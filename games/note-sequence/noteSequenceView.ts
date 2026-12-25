@@ -1,10 +1,10 @@
-import { ensureGuessFeedbackStyles } from "./guessFeedback";
+import { ensureGuessFeedbackStyles } from "../guessFeedback";
 import {
   createLiveStatus,
   createNumberControl,
   createPrimarySubmitButton,
   type NumberControlView,
-} from "./octaveRange";
+} from "../octaveRange";
 
 export interface NoteSequenceView {
   readonly element: HTMLElement;

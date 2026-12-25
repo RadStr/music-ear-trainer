@@ -1,11 +1,11 @@
-import type { PitchPattern } from "./pitchGameData";
-import { ensureGuessFeedbackStyles } from "./guessFeedback";
+import type { PitchPattern } from "../pitchGameData";
+import { ensureGuessFeedbackStyles } from "../guessFeedback";
 import {
   createLiveStatus,
   createNumberControl,
   createPrimarySubmitButton,
   type NumberControlView,
-} from "./octaveRange";
+} from "../octaveRange";
 
 export type PitchGameKind = "chords" | "scales";
 
