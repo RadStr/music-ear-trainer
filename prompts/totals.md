@@ -7,6 +7,7 @@
 | `gemini-4-hydrogen-high` | $1.09 USD | Google Antigravity |
 | `gemini-4-hydrogen-medium` | $5.78 USD (+ 2 pending) | Google Antigravity |
 | `Auto` | unavailable (plan-equivalent $0.92 at $0.02/credit) (+ 1 pending) | Kiro |
+| `unavailable` | unavailable | GitHub Copilot |
 
 ## 22-11-26
 
@@ -101,3 +102,9 @@
 | Model | API pricing | Provider |
 | --- | ---: | --- |
 | `gemini-4-hydrogen-medium` | $1.47 USD (+ 1 pending) | Google Antigravity |
+
+## 25-12-26
+
+| Model | API pricing | Provider |
+| --- | ---: | --- |
+| `unavailable` | unavailable | GitHub Copilot |

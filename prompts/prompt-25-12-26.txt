@@ -1,0 +1,36 @@
+25-12-26:21-57-30 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+Add to agents.md that initializations that are related should be put into a method. For example:
+function createKeyboardToolbar(
+  settingsButton: HTMLButtonElement,
+  envelopeElement: HTMLElement,
+): HTMLDivElement {
+  const toolbar: HTMLDivElement = document.createElement("div");
+  toolbar.className = "keyboard-toolbar";
+  toolbar.append(settingsButton, envelopeElement);
+  return toolbar;
+}
+
+After you add it, fix it for everything.
+
+25-12-26:22-06-41 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+AS for the last prompt, you missed a lot and I mean a lot of such occurencies of the grouped initializations. Scan the view files again and fix it.
+
+25-12-26:22-13-24 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+The user has the following text selected in their IDE. This may or may not be related to their request.
+File: lowerHigherView.ts (selected lines; anonymized)
+The following text was selected:
+```
+  const failureLimitLabel: HTMLLabelElement = document.createElement("label");
+  failureLimitLabel.htmlFor = "lower-higher-failure-limit";
+  failureLimitLabel.textContent = "Allowed failed guesses (1–10)";
+  const failureLimitInput: HTMLInputElement = document.createElement("input");
+  failureLimitInput.id = "lower-higher-failure-limit";
+  failureLimitInput.type = "number";
+  failureLim...
+```
+Note: This selection was truncated. Use the ide-get_selection or view tool if full context is needed.
+
+What about these? Note that some of them should be split a bit more. Also check further, since I may have missed some.
+
+25-12-26:22-20-36 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+For some reason you are no longer updating the used prompts? Why? Change the agents.md so this will never happen. That is no matter the agent it will always try to add the used prompts. And add the missing prompts.
