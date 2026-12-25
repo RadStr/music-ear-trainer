@@ -48,6 +48,49 @@ function createLowerHigherNavigation(): LowerHigherNavigationView {
   return { element, backButton, startNewGameButton };
 }
 
+interface LowerHigherActionsView {
+  readonly element: HTMLDivElement;
+  readonly replayButton: HTMLButtonElement;
+  readonly nextRoundButton: HTMLButtonElement;
+  readonly answersList: HTMLDivElement;
+  readonly answerButtons: readonly { answer: ComparisonAnswer; button: HTMLButtonElement }[];
+}
+
+function createLowerHigherActions(): LowerHigherActionsView {
+  const replayButton: HTMLButtonElement = document.createElement("button");
+  replayButton.type = "button";
+  replayButton.className = "btn btn-outline-primary";
+  replayButton.textContent = "Replay notes";
+  replayButton.disabled = true;
+  const nextRoundButton: HTMLButtonElement = document.createElement("button");
+  nextRoundButton.type = "button";
+  nextRoundButton.className = "btn btn-primary";
+  nextRoundButton.textContent = "Next round";
+  nextRoundButton.hidden = true;
+  const element: HTMLDivElement = document.createElement("div");
+  element.className = "lower-higher-actions";
+  element.append(replayButton, nextRoundButton);
+
+  const answersList: HTMLDivElement = document.createElement("div");
+  answersList.className = "lower-higher-answers guess-feedback-list";
+  const answerOptions: readonly (readonly [ComparisonAnswer, string])[] = [
+    ["lower", "Lower"],
+    ["same", "Same"],
+    ["higher", "Higher"],
+  ];
+  const answerButtons: { answer: ComparisonAnswer; button: HTMLButtonElement }[] = [];
+  for (const [answer, labelText] of answerOptions) {
+    const button: HTMLButtonElement = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-outline-primary";
+    button.textContent = labelText;
+    button.disabled = true;
+    answersList.append(button);
+    answerButtons.push({ answer, button });
+  }
+  return { element, replayButton, nextRoundButton, answersList, answerButtons };
+}
+
 /**
  * Builds the lower/higher game view with octave settings and answer buttons.
  * @returns The lower/higher view elements and control bindings.
@@ -184,39 +227,10 @@ export function createLowerHigherView(): LowerHigherView {
   gamePanel.className = "lower-higher-panel";
   gamePanel.hidden = true;
 
-  const replayButton: HTMLButtonElement = document.createElement("button");
-  replayButton.type = "button";
-  replayButton.className = "btn btn-outline-primary";
-  replayButton.textContent = "Replay notes";
-  replayButton.disabled = true;
-  const nextRoundButton: HTMLButtonElement = document.createElement("button");
-  nextRoundButton.type = "button";
-  nextRoundButton.className = "btn btn-primary";
-  nextRoundButton.textContent = "Next round";
-  nextRoundButton.hidden = true;
-  const playbackActions: HTMLDivElement = document.createElement("div");
-  playbackActions.className = "lower-higher-actions";
-  playbackActions.append(replayButton, nextRoundButton);
+  const actions: LowerHigherActionsView = createLowerHigherActions();
 
   const answersHeading: HTMLHeadingElement = document.createElement("h2");
   answersHeading.textContent = "Is the first note lower, the same, or higher?";
-  const answersList: HTMLDivElement = document.createElement("div");
-  answersList.className = "lower-higher-answers guess-feedback-list";
-  const answerOptions: readonly (readonly [ComparisonAnswer, string])[] = [
-    ["lower", "Lower"],
-    ["same", "Same"],
-    ["higher", "Higher"],
-  ];
-  const answerButtons: { answer: ComparisonAnswer; button: HTMLButtonElement }[] = [];
-  for (const [answer, labelText] of answerOptions) {
-    const button: HTMLButtonElement = document.createElement("button");
-    button.type = "button";
-    button.className = "btn btn-outline-primary";
-    button.textContent = labelText;
-    button.disabled = true;
-    answersList.append(button);
-    answerButtons.push({ answer, button });
-  }
 
   const attemptsOutput: HTMLOutputElement = document.createElement("output");
   attemptsOutput.textContent = "Failed guesses: 0 / 3";
@@ -230,9 +244,9 @@ export function createLowerHigherView(): LowerHigherView {
 
   settingsPanel.append(navigation.element, heading, instructions, form);
   gamePanel.append(
-    playbackActions,
+    actions.element,
     answersHeading,
-    answersList,
+    actions.answersList,
     attemptsOutput,
     status,
     details,
@@ -249,9 +263,9 @@ export function createLowerHigherView(): LowerHigherView {
     settingsStatus,
     startButton,
     gamePanel,
-    replayButton,
-    nextRoundButton,
-    answerButtons,
+    replayButton: actions.replayButton,
+    nextRoundButton: actions.nextRoundButton,
+    answerButtons: actions.answerButtons,
     attemptsOutput,
     status,
     details,

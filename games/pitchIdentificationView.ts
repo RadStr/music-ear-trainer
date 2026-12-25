@@ -35,6 +35,62 @@ export interface PitchIdentificationView {
   readonly setKeyboardAnswerMode: (enabled: boolean, headingText: string) => void;
 }
 
+interface PitchGameActionsView {
+  readonly element: HTMLDivElement;
+  readonly replayButton: HTMLButtonElement;
+  readonly hintButton: HTMLButtonElement;
+  readonly playGuessButton: HTMLButtonElement;
+  readonly finishButton: HTMLButtonElement;
+  readonly resetButton: HTMLButtonElement;
+  readonly nextRoundButton: HTMLButtonElement;
+}
+
+function createPitchGameActions(): PitchGameActionsView {
+  const replayButton: HTMLButtonElement = document.createElement("button");
+  replayButton.type = "button";
+  replayButton.className = "btn btn-outline-primary";
+  replayButton.textContent = "Replay";
+  replayButton.disabled = true;
+  const hintButton: HTMLButtonElement = document.createElement("button");
+  hintButton.type = "button";
+  hintButton.className = "btn btn-outline-primary";
+  hintButton.textContent = "Hint";
+  hintButton.disabled = true;
+  const playGuessButton: HTMLButtonElement = document.createElement("button");
+  playGuessButton.type = "button";
+  playGuessButton.className = "btn btn-outline-primary";
+  playGuessButton.textContent = "Play chosen notes";
+  playGuessButton.disabled = true;
+  playGuessButton.hidden = true;
+  const finishButton: HTMLButtonElement = document.createElement("button");
+  finishButton.type = "button";
+  finishButton.className = "btn btn-success pitch-game-finish";
+  finishButton.textContent = "Finish guess";
+  finishButton.disabled = true;
+  const resetButton: HTMLButtonElement = document.createElement("button");
+  resetButton.type = "button";
+  resetButton.className = "btn btn-outline-danger pitch-game-reset";
+  resetButton.textContent = "Reset notes";
+  resetButton.disabled = true;
+  const nextRoundButton: HTMLButtonElement = document.createElement("button");
+  nextRoundButton.type = "button";
+  nextRoundButton.className = "btn btn-primary";
+  nextRoundButton.textContent = "Next round";
+  nextRoundButton.hidden = true;
+  const element: HTMLDivElement = document.createElement("div");
+  element.className = "pitch-game-actions";
+  element.append(replayButton, hintButton, playGuessButton, resetButton, finishButton, nextRoundButton);
+  return {
+    element,
+    replayButton,
+    hintButton,
+    playGuessButton,
+    finishButton,
+    resetButton,
+    nextRoundButton,
+  };
+}
+
 /**
  * Builds a pitch identification game view for chords or scales.
  * @param kind Chooses chord or scale behavior and labels.
@@ -328,40 +384,13 @@ export function createPitchIdentificationView(
     settingsStatus,
   );
 
-  const replayButton: HTMLButtonElement = document.createElement("button");
-  replayButton.type = "button";
-  replayButton.className = "btn btn-outline-primary";
-  replayButton.textContent = "Replay";
-  replayButton.disabled = true;
-  const hintButton: HTMLButtonElement = document.createElement("button");
-  hintButton.type = "button";
-  hintButton.className = "btn btn-outline-primary";
-  hintButton.textContent = "Hint";
-  hintButton.disabled = true;
-  const playGuessButton: HTMLButtonElement = document.createElement("button");
-  playGuessButton.type = "button";
-  playGuessButton.className = "btn btn-outline-primary";
-  playGuessButton.textContent = "Play chosen notes";
-  playGuessButton.disabled = true;
-  playGuessButton.hidden = true;
-  const finishButton: HTMLButtonElement = document.createElement("button");
-  finishButton.type = "button";
-  finishButton.textContent = "Finish guess";
-  finishButton.className = "btn btn-success pitch-game-finish";
-  finishButton.disabled = true;
-  const resetButton: HTMLButtonElement = document.createElement("button");
-  resetButton.type = "button";
-  resetButton.textContent = "Reset notes";
-  resetButton.className = "btn btn-outline-danger pitch-game-reset";
-  resetButton.disabled = true;
-  const nextRoundButton: HTMLButtonElement = document.createElement("button");
-  nextRoundButton.type = "button";
-  nextRoundButton.className = "btn btn-primary";
-  nextRoundButton.textContent = "Next round";
-  nextRoundButton.hidden = true;
-  const actions: HTMLDivElement = document.createElement("div");
-  actions.className = "pitch-game-actions";
-  actions.append(replayButton, hintButton, playGuessButton, resetButton, finishButton, nextRoundButton);
+  const actions: PitchGameActionsView = createPitchGameActions();
+  const replayButton: HTMLButtonElement = actions.replayButton;
+  const hintButton: HTMLButtonElement = actions.hintButton;
+  const playGuessButton: HTMLButtonElement = actions.playGuessButton;
+  const finishButton: HTMLButtonElement = actions.finishButton;
+  const resetButton: HTMLButtonElement = actions.resetButton;
+  const nextRoundButton: HTMLButtonElement = actions.nextRoundButton;
 
   const gamePanel: HTMLElement = document.createElement("section");
   gamePanel.className = "pitch-game-panel";
@@ -428,7 +457,7 @@ export function createPitchIdentificationView(
     form,
   );
   gamePanel.append(
-    actions,
+    actions.element,
     keyboardContainer,
     answerOptions,
     attemptsOutput,

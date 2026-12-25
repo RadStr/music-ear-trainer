@@ -37,6 +37,62 @@ function createSvgElement<K extends keyof SVGElementTagNameMap>(
   return element;
 }
 
+interface EnvelopePreviewView {
+  readonly figure: HTMLElement;
+  readonly curve: SVGPathElement;
+  readonly totalTimeLabel: SVGTextElement;
+}
+
+function createEnvelopePreview(): EnvelopePreviewView {
+  const figure: HTMLElement = document.createElement("figure");
+  figure.className = "envelope-preview";
+  const chart: SVGSVGElement = createSvgElement("svg", {
+    viewBox: "0 0 720 250",
+    role: "img",
+    "aria-labelledby": "envelope-chart-title envelope-chart-description",
+  });
+  const chartTitle: SVGTitleElement = createSvgElement("title", { id: "envelope-chart-title" }, "ADSR envelope preview");
+  const chartDescription: SVGDescElement = createSvgElement(
+    "desc",
+    { id: "envelope-chart-description" },
+    "A graph of the attack, decay, one-second sustain preview, and release stages.",
+  );
+  const chartGrid: SVGLineElement = createSvgElement("line", {
+    x1: String(CHART_LEFT), y1: String(CHART_TOP), x2: String(CHART_RIGHT), y2: String(CHART_TOP),
+    class: "envelope-chart-grid",
+  });
+  const xAxis: SVGLineElement = createSvgElement("line", {
+    x1: String(CHART_LEFT), y1: String(CHART_BOTTOM), x2: String(CHART_RIGHT), y2: String(CHART_BOTTOM),
+    class: "envelope-chart-axis",
+  });
+  const yAxis: SVGLineElement = createSvgElement("line", {
+    x1: String(CHART_LEFT), y1: String(CHART_TOP), x2: String(CHART_LEFT), y2: String(CHART_BOTTOM),
+    class: "envelope-chart-axis",
+  });
+  const curve: SVGPathElement = createSvgElement("path", { class: "envelope-chart-curve" });
+  const maximumLevelLabel: SVGTextElement = createSvgElement("text", {
+    x: String(CHART_LEFT - 10), y: String(CHART_TOP + 4), "text-anchor": "end", class: "envelope-chart-label",
+  }, "1.0");
+  const minimumLevelLabel: SVGTextElement = createSvgElement("text", {
+    x: String(CHART_LEFT - 10), y: String(CHART_BOTTOM + 4), "text-anchor": "end", class: "envelope-chart-label",
+  }, "0");
+  const startTimeLabel: SVGTextElement = createSvgElement("text", {
+    x: String(CHART_LEFT), y: String(CHART_BOTTOM + 20), class: "envelope-chart-label",
+  }, "0 s");
+  const totalTimeLabel: SVGTextElement = createSvgElement("text", {
+    x: String(CHART_RIGHT), y: String(CHART_BOTTOM + 20), "text-anchor": "end", class: "envelope-chart-label",
+  });
+  const xAxisLabel: SVGTextElement = createSvgElement("text", {
+    x: String((CHART_LEFT + CHART_RIGHT) / 2), y: "244", "text-anchor": "middle", class: "envelope-chart-label",
+  }, "Time (seconds)");
+  chart.append(chartTitle, chartDescription, chartGrid, xAxis, yAxis, curve, maximumLevelLabel, minimumLevelLabel, startTimeLabel, totalTimeLabel, xAxisLabel);
+  const caption: HTMLElement = document.createElement("figcaption");
+  caption.textContent =
+    "Preview includes a 1-second sustain hold; during playback, sustain lasts while the mouse is held.";
+  figure.append(chart, caption);
+  return { figure, curve, totalTimeLabel };
+}
+
 /**
  * Builds the envelope controls, chart, validation, and change callback API.
  * @returns The envelope view and its control handlers.
@@ -130,110 +186,9 @@ export function createEnvelopeView(): EnvelopeView {
   controlGrid.className = "envelope-controls-grid";
   controls.append(legend, controlGrid);
 
-  const figure: HTMLElement = document.createElement("figure");
-  figure.className = "envelope-preview";
-  const chart: SVGSVGElement = createSvgElement("svg", {
-    viewBox: "0 0 720 250",
-    role: "img",
-    "aria-labelledby": "envelope-chart-title envelope-chart-description",
-  });
-  const chartTitle: SVGTitleElement = createSvgElement(
-    "title",
-    { id: "envelope-chart-title" },
-    "ADSR envelope preview",
-  );
-  const chartDescription: SVGDescElement = createSvgElement(
-    "desc",
-    { id: "envelope-chart-description" },
-    "A graph of the attack, decay, one-second sustain preview, and release stages.",
-  );
-  const chartGrid: SVGLineElement = createSvgElement("line", {
-    x1: String(CHART_LEFT),
-    y1: String(CHART_TOP),
-    x2: String(CHART_RIGHT),
-    y2: String(CHART_TOP),
-    class: "envelope-chart-grid",
-  });
-  const xAxis: SVGLineElement = createSvgElement("line", {
-    x1: String(CHART_LEFT),
-    y1: String(CHART_BOTTOM),
-    x2: String(CHART_RIGHT),
-    y2: String(CHART_BOTTOM),
-    class: "envelope-chart-axis",
-  });
-  const yAxis: SVGLineElement = createSvgElement("line", {
-    x1: String(CHART_LEFT),
-    y1: String(CHART_TOP),
-    x2: String(CHART_LEFT),
-    y2: String(CHART_BOTTOM),
-    class: "envelope-chart-axis",
-  });
-  const curve: SVGPathElement = createSvgElement("path", {
-    class: "envelope-chart-curve",
-  });
-  const maximumLevelLabel: SVGTextElement = createSvgElement(
-    "text",
-    {
-      x: String(CHART_LEFT - 10),
-      y: String(CHART_TOP + 4),
-      "text-anchor": "end",
-      class: "envelope-chart-label",
-    },
-    "1.0",
-  );
-  const minimumLevelLabel: SVGTextElement = createSvgElement(
-    "text",
-    {
-      x: String(CHART_LEFT - 10),
-      y: String(CHART_BOTTOM + 4),
-      "text-anchor": "end",
-      class: "envelope-chart-label",
-    },
-    "0",
-  );
-  const startTimeLabel: SVGTextElement = createSvgElement(
-    "text",
-    {
-      x: String(CHART_LEFT),
-      y: String(CHART_BOTTOM + 20),
-      class: "envelope-chart-label",
-    },
-    "0 s",
-  );
-  const totalTimeLabel: SVGTextElement = createSvgElement("text", {
-    x: String(CHART_RIGHT),
-    y: String(CHART_BOTTOM + 20),
-    "text-anchor": "end",
-    class: "envelope-chart-label",
-  });
-  const xAxisLabel: SVGTextElement = createSvgElement(
-    "text",
-    {
-      x: String((CHART_LEFT + CHART_RIGHT) / 2),
-      y: "244",
-      "text-anchor": "middle",
-      class: "envelope-chart-label",
-    },
-    "Time (seconds)",
-  );
-  chart.append(
-    chartTitle,
-    chartDescription,
-    chartGrid,
-    xAxis,
-    yAxis,
-    curve,
-    maximumLevelLabel,
-    minimumLevelLabel,
-    startTimeLabel,
-    totalTimeLabel,
-    xAxisLabel,
-  );
-  const caption: HTMLElement = document.createElement("figcaption");
-  caption.textContent =
-    "Preview includes a 1-second sustain hold; during playback, sustain lasts while the mouse is held.";
-  figure.append(chart, caption);
-  controls.append(figure);
+  const preview: EnvelopePreviewView = createEnvelopePreview();
+  const { curve, totalTimeLabel } = preview;
+  controls.append(preview.figure);
 
   const dialog: HTMLDialogElement = document.createElement("dialog");
   dialog.id = "envelope-editor-dialog";

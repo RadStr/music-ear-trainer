@@ -47,6 +47,35 @@ function createGuessOctaveNavigation(): GuessOctaveNavigationView {
   return { element, backButton, startNewGameButton };
 }
 
+interface GuessOctaveActionsView {
+  readonly element: HTMLDivElement;
+  readonly replayButton: HTMLButtonElement;
+  readonly hintButton: HTMLButtonElement;
+  readonly nextRoundButton: HTMLButtonElement;
+}
+
+function createGuessOctaveActions(): GuessOctaveActionsView {
+  const replayButton: HTMLButtonElement = document.createElement("button");
+  replayButton.type = "button";
+  replayButton.className = "btn btn-outline-primary";
+  replayButton.textContent = "Replay";
+  replayButton.disabled = true;
+  const hintButton: HTMLButtonElement = document.createElement("button");
+  hintButton.type = "button";
+  hintButton.className = "btn btn-outline-primary";
+  hintButton.textContent = "Hint";
+  hintButton.disabled = true;
+  const nextRoundButton: HTMLButtonElement = document.createElement("button");
+  nextRoundButton.type = "button";
+  nextRoundButton.className = "btn btn-primary";
+  nextRoundButton.textContent = "Next round";
+  nextRoundButton.hidden = true;
+  const element: HTMLDivElement = document.createElement("div");
+  element.className = "octave-game-actions";
+  element.append(replayButton, hintButton, nextRoundButton);
+  return { element, replayButton, hintButton, nextRoundButton };
+}
+
 /**
  * Builds the guess-octave game view with octave range, hints, and keyboard guesses.
  * @returns The guess-octave view elements and control bindings.
@@ -212,24 +241,7 @@ export function createGuessOctaveView(): GuessOctaveView {
   gamePanel.className = "octave-game-panel";
   gamePanel.hidden = true;
 
-  const replayButton: HTMLButtonElement = document.createElement("button");
-  replayButton.type = "button";
-  replayButton.className = "btn btn-outline-primary";
-  replayButton.textContent = "Replay";
-  replayButton.disabled = true;
-  const hintButton: HTMLButtonElement = document.createElement("button");
-  hintButton.type = "button";
-  hintButton.className = "btn btn-outline-primary";
-  hintButton.textContent = "Hint";
-  hintButton.disabled = true;
-  const nextRoundButton: HTMLButtonElement = document.createElement("button");
-  nextRoundButton.type = "button";
-  nextRoundButton.className = "btn btn-primary";
-  nextRoundButton.textContent = "Next round";
-  nextRoundButton.hidden = true;
-  const actions: HTMLDivElement = document.createElement("div");
-  actions.className = "octave-game-actions";
-  actions.append(replayButton, hintButton, nextRoundButton);
+  const actions: GuessOctaveActionsView = createGuessOctaveActions();
 
   const keyboardContainer: HTMLDivElement = document.createElement("div");
   keyboardContainer.className = "octave-game-keyboard";
@@ -252,7 +264,7 @@ export function createGuessOctaveView(): GuessOctaveView {
 
   settingsPanel.append(navigation.element, heading, instructions, form);
   gamePanel.append(
-    actions,
+    actions.element,
     keyboardContainer,
     attemptsOutput,
     hintsOutput,
@@ -274,9 +286,9 @@ export function createGuessOctaveView(): GuessOctaveView {
     settingsStatus,
     startButton,
     gamePanel,
-    replayButton,
-    hintButton,
-    nextRoundButton,
+    replayButton: actions.replayButton,
+    hintButton: actions.hintButton,
+    nextRoundButton: actions.nextRoundButton,
     keyboardContainer,
     guessList,
     attemptsOutput,

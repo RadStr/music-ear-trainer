@@ -48,6 +48,85 @@ function createNoteSequenceNavigation(): NoteSequenceNavigationView {
   return { element, backButton, startNewGameButton };
 }
 
+interface NumberControlView {
+  readonly label: HTMLLabelElement;
+  readonly input: HTMLInputElement;
+}
+
+function createNumberControl(
+  id: string,
+  labelText: string,
+  minimum: number,
+  maximum: number,
+  value: number,
+): NumberControlView {
+  const label: HTMLLabelElement = document.createElement("label");
+  label.htmlFor = id;
+  label.textContent = labelText;
+  const input: HTMLInputElement = document.createElement("input");
+  input.id = id;
+  input.type = "number";
+  input.className = "form-control";
+  input.min = String(minimum);
+  input.max = String(maximum);
+  input.step = "1";
+  input.value = String(value);
+  input.required = true;
+  label.append(input);
+  return { label, input };
+}
+
+interface NoteSequenceActionsView {
+  readonly element: HTMLDivElement;
+  readonly replayButton: HTMLButtonElement;
+  readonly hintButton: HTMLButtonElement;
+  readonly playMySequenceButton: HTMLButtonElement;
+  readonly finishButton: HTMLButtonElement;
+  readonly resetButton: HTMLButtonElement;
+  readonly nextRoundButton: HTMLButtonElement;
+}
+
+function createNoteSequenceActions(): NoteSequenceActionsView {
+  const createActionButton = (
+    text: string,
+    className: string,
+  ): HTMLButtonElement => {
+    const button: HTMLButtonElement = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.textContent = text;
+    button.disabled = true;
+    return button;
+  };
+  const replayButton: HTMLButtonElement =
+    createActionButton("Replay notes", "btn btn-outline-primary");
+  replayButton.disabled = true;
+  const hintButton: HTMLButtonElement =
+    createActionButton("Hint", "btn btn-outline-primary");
+  const playMySequenceButton: HTMLButtonElement =
+    createActionButton("Play my sequence", "btn btn-outline-primary");
+  const finishButton: HTMLButtonElement =
+    createActionButton("Finish guess", "btn btn-success note-sequence-finish");
+  const resetButton: HTMLButtonElement =
+    createActionButton("Reset keys", "btn btn-outline-danger note-sequence-reset");
+  const nextRoundButton: HTMLButtonElement =
+    createActionButton("Next round", "btn btn-primary");
+  nextRoundButton.disabled = false;
+  nextRoundButton.hidden = true;
+  const element: HTMLDivElement = document.createElement("div");
+  element.className = "note-sequence-actions";
+  element.append(replayButton, hintButton, playMySequenceButton, resetButton, finishButton, nextRoundButton);
+  return {
+    element,
+    replayButton,
+    hintButton,
+    playMySequenceButton,
+    finishButton,
+    resetButton,
+    nextRoundButton,
+  };
+}
+
 /**
  * Builds the note sequence game view and all of its lifecycle controls.
  * @returns The note sequence view elements and control bindings.
@@ -168,47 +247,12 @@ export function createNoteSequenceView(): NoteSequenceView {
   const form: HTMLFormElement = document.createElement("form");
   form.id = "note-sequence-controls";
   form.className = "note-sequence-controls";
-  const countLabel: HTMLLabelElement = document.createElement("label");
-  countLabel.htmlFor = "sequence-note-count";
-  countLabel.textContent = "Number of notes (1–20)";
-  const noteCountInput: HTMLInputElement = document.createElement("input");
-  noteCountInput.id = "sequence-note-count";
-  noteCountInput.type = "number";
-  noteCountInput.className = "form-control";
-  noteCountInput.min = "1";
-  noteCountInput.max = "20";
-  noteCountInput.step = "1";
-  noteCountInput.value = "3";
-  noteCountInput.required = true;
-  countLabel.append(noteCountInput);
-
-  const failureLimitLabel: HTMLLabelElement = document.createElement("label");
-  failureLimitLabel.htmlFor = "sequence-failure-limit";
-  failureLimitLabel.textContent = "Allowed failed guesses (1–10)";
-  const failureLimitInput: HTMLInputElement = document.createElement("input");
-  failureLimitInput.id = "sequence-failure-limit";
-  failureLimitInput.type = "number";
-  failureLimitInput.className = "form-control";
-  failureLimitInput.min = "1";
-  failureLimitInput.max = "10";
-  failureLimitInput.step = "1";
-  failureLimitInput.value = "3";
-  failureLimitInput.required = true;
-  failureLimitLabel.append(failureLimitInput);
-
-  const hintLimitLabel: HTMLLabelElement = document.createElement("label");
-  hintLimitLabel.htmlFor = "sequence-hint-limit";
-  hintLimitLabel.textContent = "Allowed hints per round (0–10)";
-  const hintLimitInput: HTMLInputElement = document.createElement("input");
-  hintLimitInput.id = "sequence-hint-limit";
-  hintLimitInput.type = "number";
-  hintLimitInput.className = "form-control";
-  hintLimitInput.min = "0";
-  hintLimitInput.max = "10";
-  hintLimitInput.step = "1";
-  hintLimitInput.value = "3";
-  hintLimitInput.required = true;
-  hintLimitLabel.append(hintLimitInput);
+  const noteCount: NumberControlView =
+    createNumberControl("sequence-note-count", "Number of notes (1–20)", 1, 20, 3);
+  const failureLimit: NumberControlView =
+    createNumberControl("sequence-failure-limit", "Allowed failed guesses (1–10)", 1, 10, 3);
+  const hintLimit: NumberControlView =
+    createNumberControl("sequence-hint-limit", "Allowed hints per round (0–10)", 0, 10, 3);
 
   const randomizeLabel: HTMLLabelElement = document.createElement("label");
   randomizeLabel.className = "note-sequence-randomize";
@@ -221,48 +265,9 @@ export function createNoteSequenceView(): NoteSequenceView {
   startButton.type = "submit";
   startButton.className = "btn btn-primary";
   startButton.textContent = "Start new game";
-  form.append(countLabel, failureLimitLabel, hintLimitLabel, randomizeLabel, startButton);
+  form.append(noteCount.label, failureLimit.label, hintLimit.label, randomizeLabel, startButton);
 
-  const replayButton: HTMLButtonElement = document.createElement("button");
-  replayButton.type = "button";
-  replayButton.className = "btn btn-outline-primary";
-  replayButton.textContent = "Replay notes";
-  replayButton.disabled = true;
-  const hintButton: HTMLButtonElement = document.createElement("button");
-  hintButton.type = "button";
-  hintButton.className = "btn btn-outline-primary";
-  hintButton.textContent = "Hint";
-  hintButton.disabled = true;
-  const playMySequenceButton: HTMLButtonElement = document.createElement("button");
-  playMySequenceButton.type = "button";
-  playMySequenceButton.className = "btn btn-outline-primary";
-  playMySequenceButton.textContent = "Play my sequence";
-  playMySequenceButton.disabled = true;
-  const finishButton: HTMLButtonElement = document.createElement("button");
-  finishButton.type = "button";
-  finishButton.textContent = "Finish guess";
-  finishButton.className = "btn btn-success note-sequence-finish";
-  finishButton.disabled = true;
-  const resetButton: HTMLButtonElement = document.createElement("button");
-  resetButton.type = "button";
-  resetButton.textContent = "Reset keys";
-  resetButton.className = "btn btn-outline-danger note-sequence-reset";
-  resetButton.disabled = true;
-  const nextRoundButton: HTMLButtonElement = document.createElement("button");
-  nextRoundButton.type = "button";
-  nextRoundButton.className = "btn btn-primary";
-  nextRoundButton.textContent = "Next round";
-  nextRoundButton.hidden = true;
-  const actions: HTMLDivElement = document.createElement("div");
-  actions.className = "note-sequence-actions";
-  actions.append(
-    replayButton,
-    hintButton,
-    playMySequenceButton,
-    resetButton,
-    finishButton,
-    nextRoundButton,
-  );
+  const actions: NoteSequenceActionsView = createNoteSequenceActions();
 
   const gamePanel: HTMLElement = document.createElement("section");
   gamePanel.className = "note-sequence-game-panel";
@@ -289,7 +294,7 @@ export function createNoteSequenceView(): NoteSequenceView {
     form,
   );
   gamePanel.append(
-    actions,
+    actions.element,
     keyboardContainer,
     attemptsOutput,
     hintsOutput,
@@ -304,18 +309,18 @@ export function createNoteSequenceView(): NoteSequenceView {
     backButton: navigation.backButton,
     startNewGameButton: navigation.startNewGameButton,
     form,
-    noteCountInput,
-    failureLimitInput,
-    hintLimitInput,
+    noteCountInput: noteCount.input,
+    failureLimitInput: failureLimit.input,
+    hintLimitInput: hintLimit.input,
     randomizeLengthsInput,
     startButton,
     gamePanel,
-    replayButton,
-    hintButton,
-    playMySequenceButton,
-    finishButton,
-    resetButton,
-    nextRoundButton,
+    replayButton: actions.replayButton,
+    hintButton: actions.hintButton,
+    playMySequenceButton: actions.playMySequenceButton,
+    finishButton: actions.finishButton,
+    resetButton: actions.resetButton,
+    nextRoundButton: actions.nextRoundButton,
     keyboardContainer,
     guessList,
     attemptsOutput,
