@@ -24,6 +24,30 @@ export interface NoteSequenceView {
   readonly status: HTMLOutputElement;
 }
 
+interface NoteSequenceNavigationView {
+  readonly element: HTMLDivElement;
+  readonly backButton: HTMLButtonElement;
+  readonly startNewGameButton: HTMLButtonElement;
+}
+
+function createNoteSequenceNavigation(): NoteSequenceNavigationView {
+  const backButton: HTMLButtonElement = document.createElement("button");
+  backButton.type = "button";
+  backButton.className = "btn btn-outline-secondary";
+  backButton.textContent = "Back to keyboard";
+
+  const startNewGameButton: HTMLButtonElement = document.createElement("button");
+  startNewGameButton.type = "button";
+  startNewGameButton.className = "btn btn-outline-secondary";
+  startNewGameButton.textContent = "Start a new game";
+  startNewGameButton.hidden = true;
+
+  const element: HTMLDivElement = document.createElement("div");
+  element.className = "note-sequence-navigation";
+  element.append(backButton, startNewGameButton);
+  return { element, backButton, startNewGameButton };
+}
+
 /**
  * Builds the note sequence game view and all of its lifecycle controls.
  * @returns The note sequence view elements and control bindings.
@@ -133,20 +157,7 @@ export function createNoteSequenceView(): NoteSequenceView {
   const settingsPanel: HTMLElement = document.createElement("section");
   settingsPanel.className = "note-sequence-settings";
 
-  const backButton: HTMLButtonElement = document.createElement("button");
-  backButton.type = "button";
-  backButton.className = "btn btn-outline-secondary";
-  backButton.textContent = "Back to keyboard";
-
-  const startNewGameButton: HTMLButtonElement = document.createElement("button");
-  startNewGameButton.type = "button";
-  startNewGameButton.className = "btn btn-outline-secondary";
-  startNewGameButton.textContent = "Start a new game";
-  startNewGameButton.hidden = true;
-
-  const navigation: HTMLDivElement = document.createElement("div");
-  navigation.className = "note-sequence-navigation";
-  navigation.append(backButton, startNewGameButton);
+  const navigation: NoteSequenceNavigationView = createNoteSequenceNavigation();
 
   const heading: HTMLHeadingElement = document.createElement("h1");
   heading.textContent = "Note sequence";
@@ -272,7 +283,7 @@ export function createNoteSequenceView(): NoteSequenceView {
   status.setAttribute("aria-live", "polite");
 
   settingsPanel.append(
-    navigation,
+    navigation.element,
     heading,
     instructions,
     form,
@@ -290,8 +301,8 @@ export function createNoteSequenceView(): NoteSequenceView {
 
   return {
     element,
-    backButton,
-    startNewGameButton,
+    backButton: navigation.backButton,
+    startNewGameButton: navigation.startNewGameButton,
     form,
     noteCountInput,
     failureLimitInput,

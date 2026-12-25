@@ -24,6 +24,30 @@ export interface LowerHigherView {
   readonly details: HTMLDivElement;
 }
 
+interface LowerHigherNavigationView {
+  readonly element: HTMLDivElement;
+  readonly backButton: HTMLButtonElement;
+  readonly startNewGameButton: HTMLButtonElement;
+}
+
+function createLowerHigherNavigation(): LowerHigherNavigationView {
+  const backButton: HTMLButtonElement = document.createElement("button");
+  backButton.type = "button";
+  backButton.className = "btn btn-outline-secondary";
+  backButton.textContent = "Back to keyboard";
+
+  const startNewGameButton: HTMLButtonElement = document.createElement("button");
+  startNewGameButton.type = "button";
+  startNewGameButton.className = "btn btn-outline-secondary";
+  startNewGameButton.textContent = "Start a new game";
+  startNewGameButton.hidden = true;
+
+  const element: HTMLDivElement = document.createElement("div");
+  element.className = "lower-higher-navigation";
+  element.append(backButton, startNewGameButton);
+  return { element, backButton, startNewGameButton };
+}
+
 /**
  * Builds the lower/higher game view with octave settings and answer buttons.
  * @returns The lower/higher view elements and control bindings.
@@ -117,18 +141,7 @@ export function createLowerHigherView(): LowerHigherView {
   const settingsPanel: HTMLElement = document.createElement("section");
   settingsPanel.className = "lower-higher-settings";
 
-  const backButton: HTMLButtonElement = document.createElement("button");
-  backButton.type = "button";
-  backButton.className = "btn btn-outline-secondary";
-  backButton.textContent = "Back to keyboard";
-  const startNewGameButton: HTMLButtonElement = document.createElement("button");
-  startNewGameButton.type = "button";
-  startNewGameButton.className = "btn btn-outline-secondary";
-  startNewGameButton.textContent = "Start a new game";
-  startNewGameButton.hidden = true;
-  const navigation: HTMLDivElement = document.createElement("div");
-  navigation.className = "lower-higher-navigation";
-  navigation.append(backButton, startNewGameButton);
+  const navigation: LowerHigherNavigationView = createLowerHigherNavigation();
 
   const heading: HTMLHeadingElement = document.createElement("h1");
   heading.textContent = "Lower or higher";
@@ -215,7 +228,7 @@ export function createLowerHigherView(): LowerHigherView {
   details.className = "lower-higher-details";
   details.setAttribute("aria-live", "polite");
 
-  settingsPanel.append(navigation, heading, instructions, form);
+  settingsPanel.append(navigation.element, heading, instructions, form);
   gamePanel.append(
     playbackActions,
     answersHeading,
@@ -228,8 +241,8 @@ export function createLowerHigherView(): LowerHigherView {
 
   return {
     element,
-    backButton,
-    startNewGameButton,
+    backButton: navigation.backButton,
+    startNewGameButton: navigation.startNewGameButton,
     form,
     octaveFieldset,
     failureLimitInput,

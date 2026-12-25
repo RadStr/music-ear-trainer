@@ -53,6 +53,19 @@ Run the relevant tests (`npm test` and, when UI or browser behavior changes, `np
 - Place each method or class in the existing file that owns the same responsibility.
 - Keep the backend-neutral `SettingsStorage` interface in `model/settings-storage.ts` and storage implementations such as `LocalStorageSettingsStorage` in separate files under `model/`. Define persisted application settings and defaults in feature-specific files under `settings/`, with `settings/app-settings.ts` composing them.
 - Keep shared game guess evaluation and red/green feedback in `games/guessFeedback.ts`; game controllers should reuse it with the appropriate ordered or unordered matching mode.
+- Put related initializations into a focused method. For example, when several elements belong to the same toolbar or control group, create and assemble them together in a method instead of initializing and combining them separately in a large composing function:
+  ```ts
+  function createKeyboardToolbar(
+    settingsButton: HTMLButtonElement,
+    envelopeElement: HTMLElement,
+  ): HTMLDivElement {
+    const toolbar: HTMLDivElement = document.createElement("div");
+    toolbar.className = "keyboard-toolbar";
+    toolbar.append(settingsButton, envelopeElement);
+    return toolbar;
+  }
+  ```
+- Apply this rule throughout the codebase: keep large view/controller entry points focused on composition, and extract related element construction, configuration, and assembly into named `create...` methods or small typed view objects.
 - In `views/appView.ts`, initialize UI elements inside focused `create...` methods that return the element or a small typed view object. Keep `createAppView` focused on composing those methods, following patterns such as `createAudioWavePanel`, `createPlayedKeysPanel`, and `createKeyboardControls`; avoid initializing UI elements inline there.
 - Create a new file under `todo-improve-architecture/` only when no existing file clearly owns the responsibility and the implementation is not a natural part of an existing module.
 - Name the file with 1-3 lowercase kebab-case words that describe the feature.

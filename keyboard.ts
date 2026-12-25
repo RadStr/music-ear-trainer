@@ -34,6 +34,25 @@ interface PressedKeyState {
   readonly highlightedNotes: readonly number[];
 }
 
+interface KeyboardLayout {
+  readonly viewport: HTMLDivElement;
+  readonly keyboard: HTMLDivElement;
+}
+
+function createKeyboardLayout(layoutWhiteKeyCount: number): KeyboardLayout {
+  const viewport: HTMLDivElement = document.createElement("div");
+  viewport.className = "keyboard-viewport";
+
+  const keyboard: HTMLDivElement = document.createElement("div");
+  keyboard.className = "piano-keyboard";
+  keyboard.setAttribute("role", "group");
+  keyboard.setAttribute("aria-label", "Musical keyboard");
+  keyboard.style.width = `max(100%, ${layoutWhiteKeyCount * 42}px)`;
+  viewport.append(keyboard);
+
+  return { viewport, keyboard };
+}
+
 const KEYBOARD_EVENT_CONTROLLERS: WeakMap<HTMLElement, AbortController> = new WeakMap<
   HTMLElement,
   AbortController
@@ -123,14 +142,7 @@ export function renderKeyboard(
     document.head.append(styles);
   }
 
-  const viewport: HTMLDivElement = document.createElement("div");
-  viewport.className = "keyboard-viewport";
-
-  const keyboard: HTMLDivElement = document.createElement("div");
-  keyboard.className = "piano-keyboard";
-  keyboard.setAttribute("role", "group");
-  keyboard.setAttribute("aria-label", "Musical keyboard");
-  keyboard.style.width = `max(100%, ${layoutWhiteKeyCount * 42}px)`;
+  const { viewport, keyboard }: KeyboardLayout = createKeyboardLayout(layoutWhiteKeyCount);
 
   const pressedInputs: Map<string, PressedKeyState> = new Map<string, PressedKeyState>();
   const keysByMidiNote: Map<number, HTMLButtonElement> = new Map<
@@ -213,7 +225,6 @@ export function renderKeyboard(
     keyboard.append(key);
   }
 
-  viewport.append(keyboard);
   container.replaceChildren(viewport);
   const inputCallbacks: KeyboardInputCallbacks = {
     onPress: (midiNote: number, inputId: string): void => pressKey(midiNote, inputId),
