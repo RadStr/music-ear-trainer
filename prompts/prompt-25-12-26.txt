@@ -34,3 +34,6 @@ Note: This selection was truncated. Use the ide-get_selection or view tool if fu
 
 25-12-26:22-20-36 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
 For some reason you are no longer updating the used prompts? Why? Change the agents.md so this will never happen. That is no matter the agent it will always try to add the used prompts. And add the missing prompts.
+
+25-12-26:22-29-36 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+Also it is really weird that you do not know currently used model for github copilot? You used to know that, did anything change? Why are you no longer showing it.
