@@ -118,20 +118,51 @@ export function createGuessOctaveView(): GuessOctaveView {
       display: none;
     }
     .octave-game-controls {
-      align-items: end;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
+      align-items: start;
+      display: grid;
+      gap: 1rem;
       margin: 1.5rem 0 0.5rem;
+      max-width: 34rem;
     }
     .octave-game-controls fieldset,
-    .octave-range-options {
+    .octave-game-controls .octave-range-options {
+      background: #f8f9fc;
       border: 1px solid #e5e6ee;
       border-radius: 0.75rem;
-      flex: 1 1 100%;
       margin: 0;
       min-width: 13rem;
-      padding: 0.75rem 1rem;
+      padding: 1rem;
+      width: 100%;
+    }
+    .octave-game-controls .octave-range-options legend {
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      padding: 0 0.25rem;
+    }
+    .octave-game-controls .octave-range-options label {
+      align-items: center;
+      display: inline-flex;
+      gap: 0.4rem;
+      margin: 0.25rem 0.75rem 0.25rem 0;
+    }
+    .octave-game-controls > label {
+      background: #f8f9fc;
+      border: 1px solid #e5e6ee;
+      border-radius: 0.75rem;
+      display: grid;
+      font-weight: 600;
+      gap: 0.5rem;
+      padding: 0.85rem 1rem;
+      width: 100%;
+    }
+    .octave-game-controls > label input {
+      max-width: 12rem;
+    }
+    .octave-game-controls > button {
+      justify-self: start;
+    }
+    .octave-game-controls > output {
+      width: 100%;
     }
     .octave-game-panel {
       margin-top: 1.5rem;
