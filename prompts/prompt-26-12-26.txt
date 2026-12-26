@@ -82,3 +82,9 @@ Add the setting for number of rounds to each game. Also since this is for every 
 
 26-12-26:22-03-01 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
 For the octave guessing game, can you please also hide the not chosen octaves the same way you do it if hints are applied
+
+26-12-26:22-07-53 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
+How could that malforming happen????
+
+26-12-26:22-08-41 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
+Ok extend agents.md to make it sure that it does not happen again

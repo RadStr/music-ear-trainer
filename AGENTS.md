@@ -44,3 +44,5 @@
 - Record eligible prompts and reconcile usage/pending entries before staging prompt changes.
 - Run relevant validation, inspect the app-root worktree, and stage repository changes unless the user said not to stage.
 - Never commit without explicit confirmation. Before committing, ask whether to commit using an editable, prefilled commit-message field; do not treat earlier or unrelated commit requests as confirmation for a later change.
+- Before executing a commit, verify that an AI-assisted commit includes the exact trailer `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>`. Copy this exact value; do not manually type or recompose the address, and do not use `noreply-github.com`, aliases, or any other variant.
+- After executing a commit, inspect `git show -s --format=%B HEAD` and verify the exact required trailer is present before reporting the commit as complete.
