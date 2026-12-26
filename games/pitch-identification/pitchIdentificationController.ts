@@ -6,12 +6,7 @@ import { midiNoteName, renderKeyboard } from "../../keyboard";
 import { evaluateGuess, setGuessFeedback } from "../guessFeedback";
 import { NOTE_PITCH_CLASSES, type PitchPattern } from "../pitchGameData";
 import type { PitchGameKind, PitchIdentificationView } from "./pitchIdentificationView";
-import {
-  resetPitchIdentificationHints,
-  updatePitchIdentificationHintsView,
-  usePitchIdentificationHint,
-  type PitchIdentificationHints,
-} from "./pitchIdentificationHints";
+import { DefaultHints, type Hints } from "../hints";
 import { localize } from "../../localization";
 
 const FIRST_GAME_NOTE: number = 60;
@@ -28,8 +23,9 @@ const GAME_ENVELOPE: Envelope = {
 };
 type GameMode = "random-notes" | "identify-pattern" | "identify-notes";
 
-export class PitchIdentificationController implements PitchIdentificationHints {
+export class PitchIdentificationController {
   private readonly view: PitchIdentificationView;
+  private readonly hints: Hints;
   private readonly kind: PitchGameKind;
   private readonly patterns: readonly PitchPattern[];
   private readonly playNote: (midiNote: number, envelope: Envelope) => PlayingAudio;
@@ -45,8 +41,6 @@ export class PitchIdentificationController implements PitchIdentificationHints {
   private gameActive: boolean = false;
   private failedGuesses: number = 0;
   private failureLimit: number = 3;
-  hintsAllowed: number = 3;
-  hintsUsed: number = 0;
   private gameMode: GameMode = "identify-pattern";
   private playbackToken: number = 0;
   private playbackTimeout: number | undefined;
@@ -64,11 +58,16 @@ export class PitchIdentificationController implements PitchIdentificationHints {
     kind: PitchGameKind,
     patterns: readonly PitchPattern[],
     playNote: (midiNote: number, envelope: Envelope) => PlayingAudio,
+    hintsImplementation?: Hints,
   ) {
     this.view = view;
     this.kind = kind;
     this.patterns = patterns;
     this.playNote = playNote;
+    this.hints = hintsImplementation ?? new DefaultHints(
+      { hintsAllowed: 3, hintsUsed: 0 },
+      () => this.updateHintsOutput(),
+    );
 
     this.view.form.addEventListener("submit", (event: SubmitEvent): void => {
       event.preventDefault();
@@ -146,11 +145,10 @@ export class PitchIdentificationController implements PitchIdentificationHints {
     this.guess = [];
     this.submitted = false;
     this.failedGuesses = 0;
-    this.hintsUsed = 0;
     this.gameMode =
       this.kind === "chords" ? "random-notes" : "identify-pattern";
     this.failureLimit = this.view.failureLimitInput.valueAsNumber || 3;
-    resetPitchIdentificationHints(this, this.view.hintLimitInput.valueAsNumber || 0);
+    this.hints.reset(this.view.hintLimitInput.valueAsNumber || 0);
     this.view.gamePanel.hidden = true;
     this.view.modeMenu.hidden = false;
     this.view.form.hidden = true;
@@ -190,7 +188,7 @@ export class PitchIdentificationController implements PitchIdentificationHints {
       ?.replaceChildren();
     this.setKeyboardDisabled(true);
     this.updateAttemptsOutput();
-    this.updateHintsOutput();
+    this.hints.updateView();
     this.renderGuess();
   }
 
@@ -261,7 +259,7 @@ export class PitchIdentificationController implements PitchIdentificationHints {
         : this.patternToMidiNotes(this.targetPattern);
     this.failedGuesses = 0;
     this.failureLimit = failureLimit;
-    resetPitchIdentificationHints(this, hintsAllowed);
+    this.hints.reset(hintsAllowed);
     this.gameActive = true;
     this.guess = [];
     this.submitted = false;
@@ -299,7 +297,7 @@ export class PitchIdentificationController implements PitchIdentificationHints {
       });
     this.setKeyboardDisabled(!keyboardAnswerMode);
     this.updateAttemptsOutput();
-    this.updateHintsOutput();
+    this.hints.updateView();
     this.renderGuess();
     this.playTarget();
   }
@@ -493,14 +491,14 @@ export class PitchIdentificationController implements PitchIdentificationHints {
         this.view.status.textContent = "Not quite. Reset your notes to try again.";
       }
     }
-    this.updateHintsOutput();
+    this.hints.updateView();
   }
 
   private useHint(): void {
-    if (!this.gameActive || !usePitchIdentificationHint(this)) {
+    if (!this.gameActive || !this.hints.use()) {
       return;
     }
-    this.updateHintsOutput();
+    this.hints.updateView();
     window.alert(localize("TODO: to be implemented"));
   }
 
@@ -674,7 +672,10 @@ export class PitchIdentificationController implements PitchIdentificationHints {
   }
 
   private updateHintsOutput(): void {
-    updatePitchIdentificationHintsView(this, this.view);
+    this.view.hintsOutput.textContent =
+      `Hints used: ${this.hints.hintsUsed} / ${this.hints.hintsAllowed}`;
+    this.view.hintButton.disabled =
+      !this.hints.hintsAllowed || this.hints.hintsUsed >= this.hints.hintsAllowed;
     this.view.hintButton.disabled =
       !this.gameActive || this.view.hintButton.disabled;
   }

@@ -6,12 +6,7 @@ import { midiNoteName, renderKeyboard } from "../../keyboard";
 import { setGuessFeedback } from "../guessFeedback";
 import { midiOctave, octaveFirstMidi, octavePitchMidi } from "../octaveRange";
 import type { GuessOctaveView } from "./guessOctaveView";
-import {
-  resetGuessOctaveHints,
-  updateGuessOctaveHintsView,
-  useGuessOctaveHint,
-  type GuessOctaveHints,
-} from "./guessOctaveHints";
+import { DefaultHints, type Hints } from "../hints";
 import { localize } from "../../localization";
 
 const TARGET_DURATION_SECONDS: number = 1.2;
@@ -33,9 +28,10 @@ interface OctaveGuess {
  * Runs the guess-octave game: identify the octave of a played note by
  * clicking any key of that octave on the musical keyboard.
  */
-export class GuessOctaveController implements GuessOctaveHints {
+export class GuessOctaveController {
   private readonly view: GuessOctaveView;
   private readonly playNote: (midiNote: number, envelope: Envelope) => PlayingAudio;
+  private readonly hints: Hints;
   private readonly winEffects: readonly Effect[] = [
     new ConfettiEffect(),
     new ExplodingTextEffect(),
@@ -47,8 +43,6 @@ export class GuessOctaveController implements GuessOctaveHints {
   private gameActive: boolean = false;
   private roundOver: boolean = false;
   private guessesAllowed: number = 3;
-  hintsAllowed: number = 3;
-  hintsUsed: number = 0;
   private playbackToken: number = 0;
   private playbackTimeout: number | undefined;
   private playbackVoice: PlayingAudio | undefined;
@@ -61,9 +55,14 @@ export class GuessOctaveController implements GuessOctaveHints {
   constructor(
     view: GuessOctaveView,
     playNote: (midiNote: number, envelope: Envelope) => PlayingAudio,
+    hintsImplementation?: Hints,
   ) {
     this.view = view;
     this.playNote = playNote;
+    this.hints = hintsImplementation ?? new DefaultHints(
+      { hintsAllowed: 3, hintsUsed: 0 },
+      () => this.updateHintsOutput(),
+    );
 
     this.view.form.addEventListener("submit", (event: SubmitEvent): void => {
       event.preventDefault();
@@ -93,9 +92,8 @@ export class GuessOctaveController implements GuessOctaveHints {
     this.targetOctave = 4;
     this.guesses = [];
     this.roundOver = false;
-    this.hintsUsed = 0;
     this.guessesAllowed = this.view.guessLimitInput.valueAsNumber || 3;
-    resetGuessOctaveHints(this, this.view.hintLimitInput.valueAsNumber || 0);
+    this.hints.reset(this.view.hintLimitInput.valueAsNumber || 0);
     this.view.gamePanel.hidden = true;
     this.view.form.hidden = false;
     this.view.startNewGameButton.hidden = true;
@@ -111,7 +109,7 @@ export class GuessOctaveController implements GuessOctaveHints {
     this.view.guessList.replaceChildren();
     this.setKeyboardDisabled(true);
     this.updateAttemptsOutput();
-    this.updateHintsOutput();
+    this.hints.updateView();
   }
 
   /**
@@ -145,7 +143,7 @@ export class GuessOctaveController implements GuessOctaveHints {
     }
     this.view.guessLimitInput.setCustomValidity("");
 
-    resetGuessOctaveHints(this, hintsAllowed);
+    this.hints.reset(hintsAllowed);
     this.guessesAllowed = guessesAllowed;
     this.gameActive = true;
     this.view.form.hidden = true;
@@ -153,7 +151,7 @@ export class GuessOctaveController implements GuessOctaveHints {
     this.view.gamePanel.hidden = false;
     this.view.hintButton.disabled = false;
     this.updateAttemptsOutput();
-    this.updateHintsOutput();
+    this.hints.updateView();
     this.startRound();
   }
 
@@ -193,7 +191,7 @@ export class GuessOctaveController implements GuessOctaveHints {
     this.renderGameKeyboard(octaves, lowest, highest);
     this.setKeyboardDisabled(false);
     this.updateAttemptsOutput();
-    this.updateHintsOutput();
+    this.hints.updateView();
     this.playTarget();
   }
 
@@ -368,10 +366,10 @@ export class GuessOctaveController implements GuessOctaveHints {
   }
 
   private useHint(): void {
-    if (!this.gameActive || this.roundOver || !useGuessOctaveHint(this)) {
+    if (!this.gameActive || this.roundOver || !this.hints.use()) {
       return;
     }
-    this.updateHintsOutput();
+    this.hints.updateView();
     window.alert(localize("TODO: to be implemented"));
   }
 
@@ -389,7 +387,10 @@ export class GuessOctaveController implements GuessOctaveHints {
   }
 
   private updateHintsOutput(): void {
-    updateGuessOctaveHintsView(this, this.view);
+    this.view.hintsOutput.textContent =
+      `Hints used: ${this.hints.hintsUsed} / ${this.hints.hintsAllowed}`;
+    this.view.hintButton.disabled =
+      !this.hints.hintsAllowed || this.hints.hintsUsed >= this.hints.hintsAllowed;
     this.view.hintButton.disabled =
       !this.gameActive || this.roundOver || this.view.hintButton.disabled;
   }

@@ -5,12 +5,7 @@ import type { Effect } from "../../effects/Effect";
 import { midiNoteName, renderKeyboard } from "../../keyboard";
 import { evaluateGuess, setGuessFeedback } from "../guessFeedback";
 import type { NoteSequenceView } from "./noteSequenceView";
-import {
-  resetNoteSequenceHints,
-  updateNoteSequenceHintsView,
-  useNoteSequenceHint,
-  type NoteSequenceHints,
-} from "./noteSequenceHints";
+import { DefaultHints, type Hints } from "../hints";
 import { localize } from "../../localization";
 
 const FIRST_GAME_NOTE: number = 60;
@@ -26,8 +21,9 @@ const GAME_ENVELOPE: Envelope = {
   release: 0.01,
 };
 
-export class NoteSequenceController implements NoteSequenceHints {
+export class NoteSequenceController {
   private readonly view: NoteSequenceView;
+  private readonly hints: Hints;
   private readonly playNote: (midiNote: number, envelope: Envelope) => PlayingAudio;
   private readonly winEffects: readonly Effect[] = [
     new ConfettiEffect(),
@@ -41,8 +37,6 @@ export class NoteSequenceController implements NoteSequenceHints {
   private gameActive: boolean = false;
   private failedGuesses: number = 0;
   private failureLimit: number = 3;
-  hintsAllowed: number = 3;
-  hintsUsed: number = 0;
   private playbackToken: number = 0;
   private playbackTimeout: number | undefined;
   private playbackVoice: PlayingAudio | undefined;
@@ -56,9 +50,14 @@ export class NoteSequenceController implements NoteSequenceHints {
   constructor(
     view: NoteSequenceView,
     playNote: (midiNote: number, envelope: Envelope) => PlayingAudio,
+    hintsImplementation?: Hints,
   ) {
     this.view = view;
     this.playNote = playNote;
+    this.hints = hintsImplementation ?? new DefaultHints(
+      { hintsAllowed: 3, hintsUsed: 0 },
+      () => this.updateHintsOutput(),
+    );
 
     this.view.form.addEventListener("submit", (event: SubmitEvent): void => {
       event.preventDefault();
@@ -120,9 +119,8 @@ export class NoteSequenceController implements NoteSequenceHints {
     this.guess = [];
     this.submitted = false;
     this.failedGuesses = 0;
-    this.hintsUsed = 0;
     this.failureLimit = this.view.failureLimitInput.valueAsNumber || 3;
-    resetNoteSequenceHints(this, this.view.hintLimitInput.valueAsNumber || 0);
+    this.hints.reset(this.view.hintLimitInput.valueAsNumber || 0);
     this.view.gamePanel.hidden = true;
     this.view.form.hidden = false;
     this.view.startNewGameButton.hidden = true;
@@ -142,7 +140,7 @@ export class NoteSequenceController implements NoteSequenceHints {
     this.view.nextRoundButton.hidden = true;
     this.setKeyboardDisabled(true);
     this.updateAttemptsOutput();
-    this.updateHintsOutput();
+    this.hints.updateView();
     this.renderGuess();
   }
 
@@ -194,7 +192,7 @@ export class NoteSequenceController implements NoteSequenceHints {
         : NOTE_DURATION_SECONDS,
     );
     this.failureLimit = failureLimit;
-    resetNoteSequenceHints(this, hintsAllowed);
+    this.hints.reset(hintsAllowed);
     this.failedGuesses = 0;
     this.gameActive = true;
     this.guess = [];
@@ -212,7 +210,7 @@ export class NoteSequenceController implements NoteSequenceHints {
     this.view.nextRoundButton.hidden = true;
     this.setKeyboardDisabled(false);
     this.updateAttemptsOutput();
-    this.updateHintsOutput();
+    this.hints.updateView();
     this.renderGuess();
     this.playSequence();
   }
@@ -371,14 +369,14 @@ export class NoteSequenceController implements NoteSequenceHints {
       this.view.status.textContent =
         "Not quite. Reset keys to enter another guess.";
     }
-    this.updateHintsOutput();
+    this.hints.updateView();
   }
 
   private useHint(): void {
-    if (!this.gameActive || !useNoteSequenceHint(this)) {
+    if (!this.gameActive || !this.hints.use()) {
       return;
     }
-    this.updateHintsOutput();
+    this.hints.updateView();
     window.alert(localize("TODO: to be implemented"));
   }
 
@@ -449,7 +447,10 @@ export class NoteSequenceController implements NoteSequenceHints {
   }
 
   private updateHintsOutput(): void {
-    updateNoteSequenceHintsView(this, this.view);
+    this.view.hintsOutput.textContent =
+      `Hints used: ${this.hints.hintsUsed} / ${this.hints.hintsAllowed}`;
+    this.view.hintButton.disabled =
+      !this.hints.hintsAllowed || this.hints.hintsUsed >= this.hints.hintsAllowed;
     this.view.hintButton.disabled =
       !this.gameActive || this.view.hintButton.disabled;
   }

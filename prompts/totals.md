@@ -108,3 +108,9 @@
 | Model | API pricing | Provider |
 | --- | ---: | --- |
 | `unavailable` | unavailable | GitHub Copilot |
+
+## 26-12-26
+
+| Model | API pricing | Provider |
+| --- | ---: | --- |
+| `unavailable` | unavailable | GitHub Copilot |

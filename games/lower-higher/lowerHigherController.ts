@@ -9,7 +9,6 @@ import {
   octaveFirstMidi,
 } from "../octaveRange";
 import type { ComparisonAnswer, LowerHigherView } from "./lowerHigherView";
-import type { LowerHigherHints } from "./lowerHigherHints";
 import { localize } from "../../localization";
 
 const NOTE_DURATION_SECONDS: number = 0.7;
@@ -23,7 +22,7 @@ const GAME_ENVELOPE: Envelope = {
 };
 
 /** Runs the lower/higher game: two random notes and a three-way comparison answer. */
-export class LowerHigherController implements LowerHigherHints {
+export class LowerHigherController {
   private readonly view: LowerHigherView;
   private readonly playNote: (midiNote: number, envelope: Envelope) => PlayingAudio;
   private readonly winEffects: readonly Effect[] = [

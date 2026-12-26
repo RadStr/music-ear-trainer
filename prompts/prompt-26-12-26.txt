@@ -1,0 +1,10 @@
+26-12-26:12-25-19 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+All of the special hint methods such as [usePitchIdentificationHint](games/pitch-identification/pitchIdentificationHints.ts#L13) all literally have the same implemetnation. So make these part of a class make these default implementations. Also put these methods into an interface and make the class implement it. Once you have these, then for each class make sure that it has the itnerface, basically  the ints [interfaces] available through composition where the specific implementation will be chosen in the constructor.
+
+Also don§t understand what is the point of the lowerHigherHints. So Guess that etiher explain to me in chat or remove it and all the similar ones remove also and implement it as i described above.
+
+26-12-26:12-33-37 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+Cool but you did what I told you specifically not to do earlier. You just leaked my absolute path in the latest prompt.
+
+26-12-26:12-35-51 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+Ok then extend agents.md so it does not happen anymore
