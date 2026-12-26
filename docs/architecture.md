@@ -5,6 +5,7 @@
 - Place methods/classes in the existing file that owns their responsibility. Do not add abstractions merely to move small code.
 - Keep shared game guess evaluation and red/green feedback in `games/guessFeedback.ts`; game controllers should use its ordered/unordered matching modes.
 - Keep shared end-of-game/statistics infrastructure in `games/gameStats.ts`. Controllers compose a `GameStats` implementation; use `DefaultGameStats` until a game implements scoring, and inject a game-specific implementation for scoring games.
+- Keep the shared end-game page in `games/endGameView.ts`. Each game may create/use this view (or a game-specific reimplementation) and replace active game content with end-game stats instead of displaying it alongside the game.
 - Keep a game in `games/<game>/` with its view/controller/hint responsibilities (where applicable). Shared game infrastructure remains directly under `games/`.
 - Name a game directory with 1-3 lowercase kebab-case words, matching the game's package-level folder convention (for example, `games/note-sequence/`). Game files use lower camel-case names describing their responsibility, for example `noteSequenceView.ts`, `noteSequenceController.ts`, and `noteSequenceHints.ts`.
 - Keep settings defaults and features in feature files under `settings/`; `settings/app-settings.ts` composes them. Keep the backend-neutral `SettingsStorage` in `model/settings-storage.ts` and implementations such as `LocalStorageSettingsStorage` in `model/`.

@@ -30,5 +30,8 @@ For the guess octave minigame. When the correct octave is guessed. Make the gues
 26-12-26:13-52-16 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
 I think that there is miscommunication. Each game wil lhave n rounds (the number of rounds is also chosen at the start of the game in settings). No stats are shown during game (Except for the number of guesses in current round. Current round and the score that the user get per game).
 
+26-12-26:14-15-32 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
+Ok Create end game screen class that handles the viewing of the end game. All games will use this view. Respectively, either that or its reimplementation. The end game screen will be a separate page, respectively it will replace the game page content. That is the game will no longer be shown only the stats. The stats shoul be inside of the rectangle with small black/grey borders.
+
 26-12-26:13-59-24 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
 I see that the currently used model is hawk-goshawk, why do you not add it to the recorded prompts?

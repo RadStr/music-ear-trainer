@@ -97,6 +97,9 @@ export class GuessOctaveController {
    */
   resetGame(): void {
     this.gameActive = false;
+    this.view.endGameView.hide();
+    this.view.settingsPanel.hidden = false;
+    this.view.gamePanel.hidden = true;
     this.stopPlayback();
     this.targetNote = 0;
     this.targetPitchClass = 0;
@@ -408,10 +411,10 @@ export class GuessOctaveController {
     this.view.replayButton.hidden = true;
     this.view.nextRoundButton.hidden = true;
     this.view.hintButton.disabled = true;
-    this.view.statsOutput.textContent = this.stats.formatSummary();
-    this.view.statsOutput.hidden = false;
-    this.view.status.textContent =
-      `${this.view.status.textContent} Game complete.`.trim();
+    this.view.statsOutput.hidden = true;
+    this.view.settingsPanel.hidden = true;
+    this.view.gamePanel.hidden = true;
+    this.view.endGameView.show(this.stats.summary());
   }
 
   /**

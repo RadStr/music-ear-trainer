@@ -859,7 +859,7 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     assert.equal(await game.locator("#octave-game-guess-limit").isVisible(), true);
     await game.locator("#octave-game-hint-limit").fill("0");
     await game.locator("#octave-game-guess-limit").fill("3");
-    await game.locator("#octave-game-round-limit").fill("1");
+    await game.locator("#octave-game-round-limit").fill("2");
 
     // Deterministic target: octave 6, pitch class 6 -> F♯6 (MIDI 95).
     await page.evaluate(() => {
@@ -945,19 +945,36 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     );
     assert.equal(
       await game.getByRole("button", { name: "Next round" }).isVisible(),
-      false,
+      true,
     );
+    await game.getByRole("button", { name: "Next round" }).click();
+    await gameKeyboard.getByRole("button", { name: "F♯6", exact: true }).click();
     assert.match(
       await game.locator(".octave-game-round").textContent(),
-      /Round: 1 \/ 1/,
+      /Round: 2 \/ 2/,
     );
     assert.match(
       await game.locator(".octave-game-score").textContent(),
-      /Score: 1/,
+      /Score: 3/,
     );
-    assert.match(
-      await game.locator(".octave-game-stats").textContent(),
-      /Wrong guesses: 1; Correct guesses: 1; Points: 1; Total guesses: 2; Average score per round: 1\.00; Maximum score: 1; Rounds: 1/,
+    assert.equal(await game.locator(".octave-game-panel").isVisible(), false);
+    assert.equal(await game.locator(".octave-game-settings").isVisible(), false);
+    assert.deepEqual(
+      await game.locator(".end-game-stats").evaluate((list) =>
+        Array.from(list.querySelectorAll("div")).map((row) => [
+          row.querySelector("dt")?.textContent,
+          row.querySelector("dd")?.textContent,
+        ]),
+      ),
+      [
+        ["Wrong guesses", "1"],
+        ["Correct guesses", "2"],
+        ["Points", "3"],
+        ["Total guesses", "3"],
+        ["Average score per round", "1.50"],
+        ["Maximum score", "2"],
+        ["Rounds", "2"],
+      ],
     );
 
     await game.getByRole("button", { name: "Back to keyboard" }).click();
