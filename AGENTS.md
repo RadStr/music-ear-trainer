@@ -33,6 +33,7 @@
 - [Architecture and file-placement rules](docs/architecture.md): required when adding/moving modules or resolving ownership.
 - [Git and commit workflow](docs/git-workflow.md): required for repository operations.
 - [Prompt recording and privacy](docs/prompt-recording.md): required whenever prompts or prompt logs are handled.
-- [Usage and API pricing](prompt-usage.md): required when calculating or recording prompt usage/cost.
+- [Usage and API-pricing procedure](docs/api-pricing.md): required when calculating or refreshing prompt usage/cost.
+- [Prompt usage examples](prompt-usage.md): interpretive examples/reference.
 - Provider parsers and skills: `usage-pricing/`, `.agents/skills/usage-pricing-*`.
 - `README.md` should reflect important user-facing/setup/workflow changes.

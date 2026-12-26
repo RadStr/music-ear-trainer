@@ -20,3 +20,6 @@ So compact the file please.
 
 26-12-26:12-46-02 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
 Ok but the architecture one is misssing the naming regarding games, that is also a bit important
+
+26-12-26:13-08-37 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+I just notices that we are past 90 commits and you did not update api prcings. But yeah this is mcuh more serious make sure that even though you made it more lean split stuff into more files, it should still contain all the important information. Adn this goes for everything. Not only the api pricing stuff

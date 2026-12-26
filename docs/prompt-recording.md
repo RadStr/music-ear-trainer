@@ -8,6 +8,13 @@
 - Include timestamp, provider, exact model ID, token/credit usage, and API/plan estimate. Use `unavailable` rather than guessing when telemetry or a verified mapping is unavailable.
 - Check all prompt logs for duplicates and pending usage before finishing. Update `prompts/totals.md` whenever a prompt or estimate is added/backfilled.
 - Usage/cost calculation is governed by [prompt-usage.md](../prompt-usage.md) and the provider usage-pricing skills.
+- For Copilot, discover the exact runtime model and usage from accessible session metadata/local `assistant_usage_events`; do not infer it from repository lists or earlier logs.
+- Use `[tokens: pending]`/`[API estimate: pending]` only while a turn may finish; backfill all fixable pending entries across providers on later prompts or before staging.
+- Retain the earliest timestamp when duplicate/resubmitted unchanged requests occur; remove later duplicates and keep materially different task follow-ups as separate entries.
+- If a timestamp-named prompt file was accidentally created, move its entry to the dated log and remove the incorrectly named file.
+- Keep `prompts/totals.md` top-level and per-day tables synchronized, and do not claim prompt recording succeeded unless the exact text/timestamp is verified.
+- Do not record conversational-only clarification/acknowledgement unless a later actionable prompt refers to it; then retain the relevant clarification and follow-up with original timestamps.
+- The main orchestrating agent reconciles subagent/delegated prompt logging and must try to record it if delegated agents cannot access the repository/telemetry.
 
 ## Privacy write gate
 
