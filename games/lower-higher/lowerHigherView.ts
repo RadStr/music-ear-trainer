@@ -128,26 +128,51 @@ export function createLowerHigherView(): LowerHigherView {
       display: none;
     }
     .lower-higher-controls {
-      align-items: end;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
+      align-items: start;
+      display: grid;
+      gap: 1rem;
       margin: 1.5rem 0 0.5rem;
+      max-width: 34rem;
     }
     .lower-higher-controls fieldset,
-    .octave-range-options {
+    .lower-higher-controls .octave-range-options {
+      background: #f8f9fc;
       border: 1px solid #e5e6ee;
       border-radius: 0.75rem;
-      flex: 1 1 100%;
       margin: 0;
       min-width: 13rem;
-      padding: 0.75rem 1rem;
+      padding: 1rem;
+      width: 100%;
     }
-    .octave-range-options label {
+    .lower-higher-controls .octave-range-options legend {
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      padding: 0 0.25rem;
+    }
+    .lower-higher-controls .octave-range-options label {
       align-items: center;
       display: inline-flex;
-      gap: 0.35rem;
-      margin-right: 0.75rem;
+      gap: 0.4rem;
+      margin: 0.25rem 0.75rem 0.25rem 0;
+    }
+    .lower-higher-controls > label {
+      background: #f8f9fc;
+      border: 1px solid #e5e6ee;
+      border-radius: 0.75rem;
+      display: grid;
+      font-weight: 600;
+      gap: 0.5rem;
+      padding: 0.85rem 1rem;
+      width: 100%;
+    }
+    .lower-higher-controls > label input {
+      max-width: 12rem;
+    }
+    .lower-higher-controls > button {
+      justify-self: start;
+    }
+    .lower-higher-controls > output {
+      width: 100%;
     }
     .lower-higher-panel {
       margin-top: 1.5rem;

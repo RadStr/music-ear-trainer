@@ -167,25 +167,51 @@ export function createPitchIdentificationView(
       display: none;
     }
     .pitch-game-controls {
-      align-items: end;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
+      align-items: start;
+      display: grid;
+      gap: 1rem;
       margin: 1.5rem 0 0.5rem;
+      max-width: 34rem;
     }
     .pitch-game-settings fieldset,
     .pitch-game-answer-options {
+      background: #f8f9fc;
       border: 1px solid #e5e6ee;
       border-radius: 0.75rem;
       margin: 0;
       min-width: 13rem;
-      padding: 0.75rem 1rem;
+      padding: 1rem;
+      width: 100%;
+    }
+    .pitch-game-controls fieldset legend {
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      padding: 0 0.25rem;
     }
     .pitch-game-pattern-options,
     .pitch-game-answer-options {
       display: flex;
       flex-wrap: wrap;
       gap: 0.75rem;
+    }
+    .pitch-game-controls > label {
+      background: #f8f9fc;
+      border: 1px solid #e5e6ee;
+      border-radius: 0.75rem;
+      display: grid;
+      font-weight: 600;
+      gap: 0.5rem;
+      padding: 0.85rem 1rem;
+      width: 100%;
+    }
+    .pitch-game-controls > label input {
+      max-width: 12rem;
+    }
+    .pitch-game-controls > button {
+      justify-self: start;
+    }
+    .pitch-game-controls > output {
+      width: 100%;
     }
     .pitch-game-mode label,
     .pitch-game-pattern-options label,

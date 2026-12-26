@@ -142,11 +142,35 @@ export function createNoteSequenceView(): NoteSequenceView {
       gap: 0.5rem;
     }
     .note-sequence-controls {
-      align-items: end;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
+      align-items: start;
+      display: grid;
+      gap: 1rem;
       margin: 1.5rem 0 0.5rem;
+      max-width: 34rem;
+    }
+    .note-sequence-controls > label {
+      background: #f8f9fc;
+      border: 1px solid #e5e6ee;
+      border-radius: 0.75rem;
+      display: grid;
+      font-weight: 600;
+      gap: 0.5rem;
+      padding: 0.85rem 1rem;
+      width: 100%;
+    }
+    .note-sequence-controls > label input:not([type="checkbox"]) {
+      max-width: 12rem;
+    }
+    .note-sequence-controls > label input[type="checkbox"] {
+      margin: 0;
+    }
+    .note-sequence-controls > label:has(input[type="checkbox"]) {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .note-sequence-controls > button {
+      justify-self: start;
     }
     .note-sequence-controls[hidden],
     .note-sequence-navigation button[hidden],

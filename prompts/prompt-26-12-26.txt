@@ -61,3 +61,7 @@ Two things:
 26-12-26:21-20-00 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
 And the second thing: improve the settings layout. For now just put each setting  on a separate line instead of putting all the settings on a single line.
 Also maybe style it a bit better, that will also improve it.
+
+26-12-26:21-25-30 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
+1) Remove the choose all octaves in the octave guessing game
+2) Do the same layout as in the octave guessing game also for other games. That is each setting should be on a separate line.

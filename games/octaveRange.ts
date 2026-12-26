@@ -87,6 +87,7 @@ export function createOctaveFieldset(
   idPrefix: string,
   legendText: string,
   defaultSelectedOctaves: readonly number[] = everyGameOctave(),
+  includeAllOctaves: boolean = true,
 ): OctaveFieldsetView {
   const fieldset: HTMLFieldSetElement = document.createElement("fieldset");
   fieldset.className = "octave-range-options";
@@ -119,7 +120,7 @@ export function createOctaveFieldset(
   allInput.checked = octaveInputs.every(
     (input: HTMLInputElement): boolean => input.checked,
   );
-  if (allInput.checked) {
+  if (includeAllOctaves && allInput.checked) {
     for (const input of octaveInputs) {
       input.disabled = true;
     }
@@ -129,21 +130,24 @@ export function createOctaveFieldset(
     allInput.checked = all;
     for (const input of octaveInputs) {
       input.checked = all;
-      input.disabled = all;
+      input.disabled = includeAllOctaves && all;
     }
   };
-  allInput.addEventListener("change", (): void => {
-    setAllOctaves(allInput.checked);
-  });
-  for (const input of octaveInputs) {
-    input.addEventListener("change", (): void => {
-      allInput.checked = octaveInputs.every(
-        (candidate: HTMLInputElement): boolean => candidate.checked,
-      );
+  if (includeAllOctaves) {
+    fieldset.append(allLabel);
+    allInput.addEventListener("change", (): void => {
+      setAllOctaves(allInput.checked);
     });
   }
-
-  fieldset.append(allLabel);
+  for (const input of octaveInputs) {
+    input.addEventListener("change", (): void => {
+      if (includeAllOctaves) {
+        allInput.checked = octaveInputs.every(
+          (candidate: HTMLInputElement): boolean => candidate.checked,
+        );
+      }
+    });
+  }
   const selectedOctaves = (): number[] =>
     octaveInputs
       .filter((input: HTMLInputElement): boolean => input.checked)
