@@ -88,3 +88,9 @@ How could that malforming happen????
 
 26-12-26:22-08-41 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
 Ok extend agents.md to make it sure that it does not happen again
+
+26-12-26:22-11-35 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
+Just to make sure, the last commit copied the rule once for each file, is it necessary? Shouldnt it be enough to be present only once? I am asking though, so I may be wrong.
+
+26-12-26:22-12-36 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
+Ok do that. The link + single sentence
