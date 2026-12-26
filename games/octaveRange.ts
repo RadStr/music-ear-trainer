@@ -116,10 +116,22 @@ export function createOctaveFieldset(
     octaveInputs.push(input);
     fieldset.append(label);
   }
+  let selectionBeforeAll: readonly boolean[] | undefined;
   const setAllOctaves = (all: boolean): void => {
+    if (all && selectionBeforeAll === undefined) {
+      selectionBeforeAll = octaveInputs.map(
+        (input: HTMLInputElement): boolean => input.checked,
+      );
+    }
     allInput.checked = all;
     for (const input of octaveInputs) {
       input.disabled = all;
+    }
+    if (!all && selectionBeforeAll !== undefined) {
+      octaveInputs.forEach((input: HTMLInputElement, index: number): void => {
+        input.checked = selectionBeforeAll?.[index] ?? input.checked;
+      });
+      selectionBeforeAll = undefined;
     }
   };
   fieldset.append(allLabel);

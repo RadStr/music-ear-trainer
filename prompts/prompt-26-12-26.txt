@@ -73,3 +73,6 @@ Ok lets do it differently. My mian issue is that by checking the all octaves and
 
 26-12-26:21-40-49 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
 The all octaves should bes eparate setting in a sense that it is exclusive to the choosing of specific octaves. That is either I choose specific ones and if i click on the all octaves, it disables the choosing of specific ones.
+
+26-12-26:21-46-17 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
+Yeah the exclusivity is correct, but now you remove the previously selected stuff if I uncheck all octaves, so bring that back.
