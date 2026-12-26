@@ -17,3 +17,6 @@ The [AGENTS.md](AGENTS.md) is getting quite big. While there are a lot of import
 2) Some rules are maybe there mentioned more than once and also may be a bit wody and could be exmplained in less steps.
 
 So compact the file please.
+
+26-12-26:12-46-02 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+Ok but the architecture one is misssing the naming regarding games, that is also a bit important
