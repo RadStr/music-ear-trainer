@@ -8,3 +8,12 @@ Cool but you did what I told you specifically not to do earlier. You just leaked
 
 26-12-26:12-35-51 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
 Ok then extend agents.md so it does not happen anymore
+
+26-12-26:12-40-45 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+The [AGENTS.md](AGENTS.md) is getting quite big. While there are a lot of important rules and so on. I feel like that:
+
+1) Some of the information should be in separate files, so the agents can only read a small agents file and if they need some more info they go into a separate one (also I am not sure about this, correct me if I am wrong but agents should behave like this, that is they do not read the whole project but only the relevant parts, so this optimization makes sense)
+
+2) Some rules are maybe there mentioned more than once and also may be a bit wody and could be exmplained in less steps.
+
+So compact the file please.
