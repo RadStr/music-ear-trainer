@@ -37,3 +37,10 @@
 - [Prompt usage examples](prompt-usage.md): interpretive examples/reference.
 - Provider parsers and skills: `usage-pricing/`, `.agents/skills/usage-pricing-*`.
 - `README.md` should reflect important user-facing/setup/workflow changes.
+
+## Completion gates
+
+- Before finishing a repository-changing task, read and apply the linked Git and prompt-recording instructions; do not silently skip either gate.
+- Record eligible prompts and reconcile usage/pending entries before staging prompt changes.
+- Run relevant validation, inspect the app-root worktree, and stage repository changes unless the user said not to stage.
+- Never commit without explicit confirmation. Before committing, ask whether to commit using an editable, prefilled commit-message field; do not treat earlier or unrelated commit requests as confirmation for a later change.

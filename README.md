@@ -1,5 +1,7 @@
 # Learning by Ear
 
+[View the app on GitHub Pages](https://radstr.github.io/music-ear-trainer/)
+
 **Currently AI generated description, everything is work in progress. Except for contribution, that is written by me, since it contains interesting idea regarding recording of prompts.**
 
 ## Introduction

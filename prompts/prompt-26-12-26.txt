@@ -38,3 +38,18 @@ Why isnt endgame view a class that gets the data to view in constructor and just
 
 26-12-26:13-59-24 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
 I see that the currently used model is hawk-goshawk, why do you not add it to the recorded prompts?
+
+26-12-26:20-45-50 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
+Lets create hint for the octave guessing game. Each hint removes one octave from the keyboard (of course there always has to be at least one).
+
+26-12-26:21-02-25 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
+... Commit itt
+
+26-12-26:21-05-30 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
+Add the link to the github pages at the top of the readme
+
+26-12-26:21-08-50 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
+Why are you not asking me for commit? What is the exact cause.
+
+26-12-26:21-10-33 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
+Ok make sure this does not happen anymore. ALso you forgot to extend prompts with the latest one. So you are just completely ignoring the agents.md?
