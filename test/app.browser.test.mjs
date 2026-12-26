@@ -859,6 +859,7 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     assert.equal(await game.locator("#octave-game-guess-limit").isVisible(), true);
     await game.locator("#octave-game-hint-limit").fill("0");
     await game.locator("#octave-game-guess-limit").fill("3");
+    await game.locator("#octave-game-round-limit").fill("1");
 
     // Deterministic target: octave 6, pitch class 6 -> F♯6 (MIDI 95).
     await page.evaluate(() => {
@@ -944,7 +945,15 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     );
     assert.equal(
       await game.getByRole("button", { name: "Next round" }).isVisible(),
-      true,
+      false,
+    );
+    assert.match(
+      await game.locator(".octave-game-round").textContent(),
+      /Round: 1 \/ 1/,
+    );
+    assert.match(
+      await game.locator(".octave-game-score").textContent(),
+      /Score: 1/,
     );
     assert.match(
       await game.locator(".octave-game-stats").textContent(),

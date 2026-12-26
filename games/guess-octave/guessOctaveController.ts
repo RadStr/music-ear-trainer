@@ -50,6 +50,8 @@ export class GuessOctaveController {
   private gameActive: boolean = false;
   private roundOver: boolean = false;
   private guessesAllowed: number = 3;
+  private roundsAllowed: number = 10;
+  private roundNumber: number = 0;
   private playbackToken: number = 0;
   private playbackTimeout: number | undefined;
   private playbackVoice: PlayingAudio | undefined;
@@ -94,8 +96,6 @@ export class GuessOctaveController {
    * Clears every guess-octave state and restores the settings view.
    */
   resetGame(): void {
-    const endedActiveGame: boolean = this.gameActive && this.stats.summary().rounds > 0;
-    const summary: string = endedActiveGame ? this.stats.formatSummary() : "";
     this.gameActive = false;
     this.stopPlayback();
     this.targetNote = 0;
@@ -108,15 +108,16 @@ export class GuessOctaveController {
     this.view.gamePanel.hidden = true;
     this.view.form.hidden = false;
     this.view.startNewGameButton.hidden = true;
-    this.view.settingsStatus.textContent = summary;
-    if (summary) {
-      this.view.statsOutput.textContent = summary;
-    } else {
-      this.view.statsOutput.textContent = "";
-    }
+    this.view.settingsStatus.textContent = "";
+    this.view.statsOutput.textContent = "";
+    this.view.statsOutput.hidden = true;
+    this.roundNumber = 0;
+    this.view.roundOutput.textContent = "Round: 0 / 0";
+    this.view.scoreOutput.textContent = "Score: 0";
     this.stats.reset();
     this.view.hintLimitInput.setCustomValidity("");
     this.view.guessLimitInput.setCustomValidity("");
+    this.view.roundLimitInput.setCustomValidity("");
     this.view.replayButton.hidden = false;
     this.view.replayButton.disabled = true;
     this.view.hintButton.disabled = true;
@@ -159,12 +160,24 @@ export class GuessOctaveController {
       return;
     }
     this.view.guessLimitInput.setCustomValidity("");
+    const roundsAllowed: number = this.view.roundLimitInput.valueAsNumber;
+    if (!Number.isInteger(roundsAllowed) || roundsAllowed < 1 || roundsAllowed > 50) {
+      this.view.roundLimitInput.setCustomValidity(
+        localize("Enter a whole number from 1 to 50."),
+      );
+      this.view.roundLimitInput.reportValidity();
+      return;
+    }
+    this.view.roundLimitInput.setCustomValidity("");
 
     this.hints.reset(hintsAllowed);
     this.stats.reset();
     this.view.statsOutput.textContent = "";
+    this.view.statsOutput.hidden = true;
     this.view.settingsStatus.textContent = "";
     this.guessesAllowed = guessesAllowed;
+    this.roundsAllowed = roundsAllowed;
+    this.roundNumber = 0;
     this.gameActive = true;
     this.view.form.hidden = true;
     this.view.startNewGameButton.hidden = false;
@@ -182,6 +195,15 @@ export class GuessOctaveController {
     if (!this.gameActive) {
       return;
     }
+    if (this.roundNumber >= this.roundsAllowed) {
+      this.endGame();
+      return;
+    }
+    this.roundNumber += 1;
+    this.view.roundOutput.textContent =
+      `Round: ${this.roundNumber} / ${this.roundsAllowed}`;
+    this.view.scoreOutput.textContent = `Score: ${this.stats.summary().points}`;
+    this.view.statsOutput.hidden = true;
     this.stopPlayback();
     const octaves: number[] = this.view.octaveFieldset.selectedOctaves();
     if (octaves.length === 0) {
@@ -370,8 +392,26 @@ export class GuessOctaveController {
       this.view.status.textContent =
         `No guesses left. The note was ${noteText}. Start a new round.`;
     }
+    this.view.scoreOutput.textContent = `Score: ${this.stats.summary().points}`;
+    if (this.roundNumber >= this.roundsAllowed) {
+      this.endGame();
+    } else {
+      this.view.nextRoundButton.hidden = false;
+    }
+  }
+
+  private endGame(): void {
+    this.gameActive = false;
+    this.roundOver = true;
+    this.stopPlayback();
+    this.setKeyboardDisabled(true);
+    this.view.replayButton.hidden = true;
+    this.view.nextRoundButton.hidden = true;
+    this.view.hintButton.disabled = true;
     this.view.statsOutput.textContent = this.stats.formatSummary();
-    this.view.nextRoundButton.hidden = false;
+    this.view.statsOutput.hidden = false;
+    this.view.status.textContent =
+      `${this.view.status.textContent} Game complete.`.trim();
   }
 
   /**

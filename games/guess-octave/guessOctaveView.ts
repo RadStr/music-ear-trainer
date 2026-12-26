@@ -16,6 +16,7 @@ export interface GuessOctaveView {
   readonly octaveFieldset: OctaveFieldsetView;
   readonly hintLimitInput: HTMLInputElement;
   readonly guessLimitInput: HTMLInputElement;
+  readonly roundLimitInput: HTMLInputElement;
   readonly settingsStatus: HTMLOutputElement;
   readonly startButton: HTMLButtonElement;
   readonly gamePanel: HTMLElement;
@@ -27,6 +28,8 @@ export interface GuessOctaveView {
   readonly attemptsOutput: HTMLOutputElement;
   readonly hintsOutput: HTMLOutputElement;
   readonly statsOutput: HTMLOutputElement;
+  readonly roundOutput: HTMLOutputElement;
+  readonly scoreOutput: HTMLOutputElement;
   readonly status: HTMLOutputElement;
   readonly details: HTMLDivElement;
 }
@@ -179,6 +182,9 @@ export function createGuessOctaveView(): GuessOctaveView {
       display: block;
       margin-top: 0.75rem;
     }
+    .octave-game-stats[hidden] {
+      display: none;
+    }
     .octave-game-status {
       font-weight: 600;
       margin-top: 1rem;
@@ -226,6 +232,13 @@ export function createGuessOctaveView(): GuessOctaveView {
     10,
     3,
   );
+  const roundLimit: NumberControlView = createNumberControl(
+    "octave-game-round-limit",
+    "Rounds per game (1–50)",
+    1,
+    50,
+    10,
+  );
 
   const startButton: HTMLButtonElement = createPrimarySubmitButton("Start new game");
   const settingsStatus: HTMLOutputElement = createLiveStatus("octave-game-status");
@@ -233,6 +246,7 @@ export function createGuessOctaveView(): GuessOctaveView {
     octaveFieldset.fieldset,
     hintLimit.label,
     guessLimit.label,
+    roundLimit.label,
     startButton,
     settingsStatus,
   );
@@ -251,9 +265,18 @@ export function createGuessOctaveView(): GuessOctaveView {
   const hintsOutput: HTMLOutputElement = document.createElement("output");
   hintsOutput.textContent = "Hints used: 0 / 3";
   hintsOutput.setAttribute("aria-live", "polite");
+  const roundOutput: HTMLOutputElement = document.createElement("output");
+  roundOutput.className = "octave-game-round";
+  roundOutput.textContent = "Round: 0 / 0";
+  roundOutput.setAttribute("aria-live", "polite");
+  const scoreOutput: HTMLOutputElement = document.createElement("output");
+  scoreOutput.className = "octave-game-score";
+  scoreOutput.textContent = "Score: 0";
+  scoreOutput.setAttribute("aria-live", "polite");
   const statsOutput: HTMLOutputElement = document.createElement("output");
   statsOutput.className = "octave-game-stats";
   statsOutput.setAttribute("aria-live", "polite");
+  statsOutput.hidden = true;
   const guessHeading: HTMLHeadingElement = document.createElement("h2");
   guessHeading.textContent = "Your guesses";
   const guessList: HTMLOListElement = document.createElement("ol");
@@ -269,11 +292,13 @@ export function createGuessOctaveView(): GuessOctaveView {
     keyboardContainer,
     attemptsOutput,
     hintsOutput,
-    statsOutput,
+    roundOutput,
+    scoreOutput,
     guessHeading,
     guessList,
     status,
     details,
+    statsOutput,
   );
   element.append(settingsPanel, gamePanel);
 
@@ -285,6 +310,7 @@ export function createGuessOctaveView(): GuessOctaveView {
     octaveFieldset,
     hintLimitInput: hintLimit.input,
     guessLimitInput: guessLimit.input,
+    roundLimitInput: roundLimit.input,
     settingsStatus,
     startButton,
     gamePanel,
@@ -296,6 +322,8 @@ export function createGuessOctaveView(): GuessOctaveView {
     attemptsOutput,
     hintsOutput,
     statsOutput,
+    roundOutput,
+    scoreOutput,
     status,
     details,
   };
