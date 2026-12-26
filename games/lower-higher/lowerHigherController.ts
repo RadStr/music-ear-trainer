@@ -9,6 +9,7 @@ import {
   octaveFirstMidi,
 } from "../octaveRange";
 import type { ComparisonAnswer, LowerHigherView } from "./lowerHigherView";
+import { DefaultGameStats, type GameStats } from "../gameStats";
 import { localize } from "../../localization";
 
 const NOTE_DURATION_SECONDS: number = 0.7;
@@ -25,6 +26,7 @@ const GAME_ENVELOPE: Envelope = {
 export class LowerHigherController {
   private readonly view: LowerHigherView;
   private readonly playNote: (midiNote: number, envelope: Envelope) => PlayingAudio;
+  private readonly stats: GameStats;
   private readonly winEffects: readonly Effect[] = [
     new ConfettiEffect(),
     new ExplodingTextEffect(),
@@ -47,9 +49,11 @@ export class LowerHigherController {
   constructor(
     view: LowerHigherView,
     playNote: (midiNote: number, envelope: Envelope) => PlayingAudio,
+    statsImplementation?: GameStats,
   ) {
     this.view = view;
     this.playNote = playNote;
+    this.stats = statsImplementation ?? new DefaultGameStats();
 
     this.view.form.addEventListener("submit", (event: SubmitEvent): void => {
       event.preventDefault();
@@ -72,6 +76,7 @@ export class LowerHigherController {
    * Clears every lower/higher state and restores the settings view.
    */
   resetGame(): void {
+    this.stats.reset();
     this.gameActive = false;
     this.stopPlayback();
     this.firstNote = 0;

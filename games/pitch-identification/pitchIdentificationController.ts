@@ -7,6 +7,7 @@ import { evaluateGuess, setGuessFeedback } from "../guessFeedback";
 import { NOTE_PITCH_CLASSES, type PitchPattern } from "../pitchGameData";
 import type { PitchGameKind, PitchIdentificationView } from "./pitchIdentificationView";
 import { DefaultHints, type Hints } from "../hints";
+import { DefaultGameStats, type GameStats } from "../gameStats";
 import { localize } from "../../localization";
 
 const FIRST_GAME_NOTE: number = 60;
@@ -26,6 +27,7 @@ type GameMode = "random-notes" | "identify-pattern" | "identify-notes";
 export class PitchIdentificationController {
   private readonly view: PitchIdentificationView;
   private readonly hints: Hints;
+  private readonly stats: GameStats;
   private readonly kind: PitchGameKind;
   private readonly patterns: readonly PitchPattern[];
   private readonly playNote: (midiNote: number, envelope: Envelope) => PlayingAudio;
@@ -59,6 +61,7 @@ export class PitchIdentificationController {
     patterns: readonly PitchPattern[],
     playNote: (midiNote: number, envelope: Envelope) => PlayingAudio,
     hintsImplementation?: Hints,
+    statsImplementation?: GameStats,
   ) {
     this.view = view;
     this.kind = kind;
@@ -68,6 +71,7 @@ export class PitchIdentificationController {
       { hintsAllowed: 3, hintsUsed: 0 },
       () => this.updateHintsOutput(),
     );
+    this.stats = statsImplementation ?? new DefaultGameStats();
 
     this.view.form.addEventListener("submit", (event: SubmitEvent): void => {
       event.preventDefault();
@@ -137,6 +141,7 @@ export class PitchIdentificationController {
    * Clears every pitch-game state and restores the initial settings view.
    */
   resetGame(): void {
+    this.stats.reset();
     this.gameActive = false;
     this.stopPlayback();
     this.releaseKeyboardVoices();

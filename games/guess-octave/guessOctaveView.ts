@@ -26,6 +26,7 @@ export interface GuessOctaveView {
   readonly guessList: HTMLOListElement;
   readonly attemptsOutput: HTMLOutputElement;
   readonly hintsOutput: HTMLOutputElement;
+  readonly statsOutput: HTMLOutputElement;
   readonly status: HTMLOutputElement;
   readonly details: HTMLDivElement;
 }
@@ -168,6 +169,16 @@ export function createGuessOctaveView(): GuessOctaveView {
       background: #d93025;
       border-color: #a50e0e;
     }
+    .octave-game-keyboard .piano-key.octave-target-key {
+      box-shadow: inset 0 0 0 4px #ffd166, inset 0 0 0 7px #654000;
+    }
+    .octave-game-keyboard .piano-key.guess-feedback--correct.octave-target-key {
+      box-shadow: inset 0 0 0 4px #ffd166, inset 0 0 0 7px #654000;
+    }
+    .octave-game-stats {
+      display: block;
+      margin-top: 0.75rem;
+    }
     .octave-game-status {
       font-weight: 600;
       margin-top: 1rem;
@@ -240,6 +251,9 @@ export function createGuessOctaveView(): GuessOctaveView {
   const hintsOutput: HTMLOutputElement = document.createElement("output");
   hintsOutput.textContent = "Hints used: 0 / 3";
   hintsOutput.setAttribute("aria-live", "polite");
+  const statsOutput: HTMLOutputElement = document.createElement("output");
+  statsOutput.className = "octave-game-stats";
+  statsOutput.setAttribute("aria-live", "polite");
   const guessHeading: HTMLHeadingElement = document.createElement("h2");
   guessHeading.textContent = "Your guesses";
   const guessList: HTMLOListElement = document.createElement("ol");
@@ -255,6 +269,7 @@ export function createGuessOctaveView(): GuessOctaveView {
     keyboardContainer,
     attemptsOutput,
     hintsOutput,
+    statsOutput,
     guessHeading,
     guessList,
     status,
@@ -280,6 +295,7 @@ export function createGuessOctaveView(): GuessOctaveView {
     guessList,
     attemptsOutput,
     hintsOutput,
+    statsOutput,
     status,
     details,
   };

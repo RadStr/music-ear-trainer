@@ -7,6 +7,11 @@ import { setGuessFeedback } from "../guessFeedback";
 import { midiOctave, octaveFirstMidi, octavePitchMidi } from "../octaveRange";
 import type { GuessOctaveView } from "./guessOctaveView";
 import { DefaultHints, type Hints } from "../hints";
+import {
+  OctaveGameStats,
+  type GameStats,
+  type RoundStats,
+} from "../gameStats";
 import { localize } from "../../localization";
 
 const TARGET_DURATION_SECONDS: number = 1.2;
@@ -21,6 +26,7 @@ const GAME_ENVELOPE: Envelope = {
 interface OctaveGuess {
   readonly octave: number;
   readonly playedNote: number;
+  readonly pressedNote: number;
   readonly isCorrect: boolean;
 }
 
@@ -32,6 +38,7 @@ export class GuessOctaveController {
   private readonly view: GuessOctaveView;
   private readonly playNote: (midiNote: number, envelope: Envelope) => PlayingAudio;
   private readonly hints: Hints;
+  private readonly stats: GameStats;
   private readonly winEffects: readonly Effect[] = [
     new ConfettiEffect(),
     new ExplodingTextEffect(),
@@ -56,6 +63,7 @@ export class GuessOctaveController {
     view: GuessOctaveView,
     playNote: (midiNote: number, envelope: Envelope) => PlayingAudio,
     hintsImplementation?: Hints,
+    statsImplementation?: GameStats,
   ) {
     this.view = view;
     this.playNote = playNote;
@@ -63,6 +71,7 @@ export class GuessOctaveController {
       { hintsAllowed: 3, hintsUsed: 0 },
       () => this.updateHintsOutput(),
     );
+    this.stats = statsImplementation ?? new OctaveGameStats();
 
     this.view.form.addEventListener("submit", (event: SubmitEvent): void => {
       event.preventDefault();
@@ -85,6 +94,8 @@ export class GuessOctaveController {
    * Clears every guess-octave state and restores the settings view.
    */
   resetGame(): void {
+    const endedActiveGame: boolean = this.gameActive && this.stats.summary().rounds > 0;
+    const summary: string = endedActiveGame ? this.stats.formatSummary() : "";
     this.gameActive = false;
     this.stopPlayback();
     this.targetNote = 0;
@@ -97,7 +108,13 @@ export class GuessOctaveController {
     this.view.gamePanel.hidden = true;
     this.view.form.hidden = false;
     this.view.startNewGameButton.hidden = true;
-    this.view.settingsStatus.textContent = "";
+    this.view.settingsStatus.textContent = summary;
+    if (summary) {
+      this.view.statsOutput.textContent = summary;
+    } else {
+      this.view.statsOutput.textContent = "";
+    }
+    this.stats.reset();
     this.view.hintLimitInput.setCustomValidity("");
     this.view.guessLimitInput.setCustomValidity("");
     this.view.replayButton.hidden = false;
@@ -144,6 +161,9 @@ export class GuessOctaveController {
     this.view.guessLimitInput.setCustomValidity("");
 
     this.hints.reset(hintsAllowed);
+    this.stats.reset();
+    this.view.statsOutput.textContent = "";
+    this.view.settingsStatus.textContent = "";
     this.guessesAllowed = guessesAllowed;
     this.gameActive = true;
     this.view.form.hidden = true;
@@ -284,7 +304,12 @@ export class GuessOctaveController {
       this.showPlaybackError(error);
       return;
     }
-    this.guesses.push({ octave: guessedOctave, playedNote, isCorrect });
+    this.guesses.push({
+      octave: guessedOctave,
+      playedNote,
+      pressedNote,
+      isCorrect,
+    });
     this.renderGuesses();
     this.updateAttemptsOutput();
     if (isCorrect) {
@@ -312,14 +337,40 @@ export class GuessOctaveController {
     const noteText: string = midiNoteName(this.targetNote);
     this.view.details.replaceChildren(this.createAnswerDetails(noteText));
     if (isCorrect) {
+      const octaveCorrectGuessCount: number = this.guesses.filter(
+        (guess: OctaveGuess): boolean => guess.isCorrect,
+      ).length;
+      const correctKey: boolean =
+        this.guesses.some(
+          (guess: OctaveGuess): boolean =>
+            guess.isCorrect &&
+            midiOctave(guess.pressedNote) === this.targetOctave &&
+            guess.pressedNote % PITCH_CLASS_COUNT === this.targetPitchClass,
+        );
+      const points: number = octaveCorrectGuessCount > 0 ? 1 + (correctKey ? 1 : 0) : 0;
+      const round: RoundStats = {
+        wrongGuesses: this.guesses.filter(
+          (guess: OctaveGuess): boolean => !guess.isCorrect,
+        ).length,
+        correctGuesses: octaveCorrectGuessCount,
+        points,
+      };
+      this.stats.recordRound(round);
       for (const effect of this.winEffects) {
         effect.trigger(localize("Correct!"));
       }
       this.view.status.textContent = `Correct! The note was ${noteText}.`;
     } else {
+      const round: RoundStats = {
+        wrongGuesses: this.guesses.length,
+        correctGuesses: 0,
+        points: 0,
+      };
+      this.stats.recordRound(round);
       this.view.status.textContent =
         `No guesses left. The note was ${noteText}. Start a new round.`;
     }
+    this.view.statsOutput.textContent = this.stats.formatSummary();
     this.view.nextRoundButton.hidden = false;
   }
 
@@ -336,10 +387,25 @@ export class GuessOctaveController {
     if (!key) {
       return;
     }
-    key.classList.remove("guess-feedback--correct", "guess-feedback--incorrect");
+    key.classList.remove(
+      "guess-feedback--correct",
+      "guess-feedback--incorrect",
+      "octave-target-key",
+    );
     key.classList.add(
       isCorrect ? "guess-feedback--correct" : "guess-feedback--incorrect",
     );
+    if (isCorrect) {
+      const targetNote: number = octavePitchMidi(
+        this.targetOctave,
+        this.targetPitchClass,
+      );
+      const targetKey: HTMLButtonElement | null =
+        this.view.keyboardContainer.querySelector<HTMLButtonElement>(
+          `[aria-label="${midiNoteName(targetNote)}"]`,
+        );
+      targetKey?.classList.add("octave-target-key");
+    }
   }
 
   private createAnswerDetails(noteText: string): HTMLParagraphElement {

@@ -6,6 +6,7 @@ import { midiNoteName, renderKeyboard } from "../../keyboard";
 import { evaluateGuess, setGuessFeedback } from "../guessFeedback";
 import type { NoteSequenceView } from "./noteSequenceView";
 import { DefaultHints, type Hints } from "../hints";
+import { DefaultGameStats, type GameStats } from "../gameStats";
 import { localize } from "../../localization";
 
 const FIRST_GAME_NOTE: number = 60;
@@ -24,6 +25,7 @@ const GAME_ENVELOPE: Envelope = {
 export class NoteSequenceController {
   private readonly view: NoteSequenceView;
   private readonly hints: Hints;
+  private readonly stats: GameStats;
   private readonly playNote: (midiNote: number, envelope: Envelope) => PlayingAudio;
   private readonly winEffects: readonly Effect[] = [
     new ConfettiEffect(),
@@ -51,6 +53,7 @@ export class NoteSequenceController {
     view: NoteSequenceView,
     playNote: (midiNote: number, envelope: Envelope) => PlayingAudio,
     hintsImplementation?: Hints,
+    statsImplementation?: GameStats,
   ) {
     this.view = view;
     this.playNote = playNote;
@@ -58,6 +61,7 @@ export class NoteSequenceController {
       { hintsAllowed: 3, hintsUsed: 0 },
       () => this.updateHintsOutput(),
     );
+    this.stats = statsImplementation ?? new DefaultGameStats();
 
     this.view.form.addEventListener("submit", (event: SubmitEvent): void => {
       event.preventDefault();
@@ -111,6 +115,7 @@ export class NoteSequenceController {
    * Clears every sequence-game state and restores the selection-ready view.
    */
   resetGame(): void {
+    this.stats.reset();
     this.gameActive = false;
     this.stopPlayback();
     this.releaseKeyboardVoices();

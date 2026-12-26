@@ -912,6 +912,16 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
       "the correct-octave key should turn green",
     );
     assert.deepEqual(
+      await gameKeyboard
+        .getByRole("button", { name: "F♯6", exact: true })
+        .evaluate((button) => ({
+          target: button.classList.contains("octave-target-key"),
+          guessed: button.classList.contains("guess-feedback--correct"),
+        })),
+      { target: true, guessed: false },
+      "the corresponding target key should be marked separately from the guessed key",
+    );
+    assert.deepEqual(
       await game.locator(".octave-game-guess button").evaluateAll((buttons) =>
         buttons.map((button) => ({
           text: button.textContent,
@@ -935,6 +945,10 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     assert.equal(
       await game.getByRole("button", { name: "Next round" }).isVisible(),
       true,
+    );
+    assert.match(
+      await game.locator(".octave-game-stats").textContent(),
+      /Wrong guesses: 1; Correct guesses: 1; Points: 1; Total guesses: 2; Average score per round: 1\.00; Maximum score: 1; Rounds: 1/,
     );
 
     await game.getByRole("button", { name: "Back to keyboard" }).click();
