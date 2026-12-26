@@ -1,4 +1,4 @@
-25-12-26:21-57-30 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+25-12-26:21-57-30 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
 Add to agents.md that initializations that are related should be put into a method. For example:
 function createKeyboardToolbar(
   settingsButton: HTMLButtonElement,
@@ -12,10 +12,10 @@ function createKeyboardToolbar(
 
 After you add it, fix it for everything.
 
-25-12-26:22-06-41 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+25-12-26:22-06-41 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
 AS for the last prompt, you missed a lot and I mean a lot of such occurencies of the grouped initializations. Scan the view files again and fix it.
 
-25-12-26:22-13-24 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+25-12-26:22-13-24 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
 The user has the following text selected in their IDE. This may or may not be related to their request.
 [lowerHigherView.ts](games/lowerHigherView.ts#L203-L215)
 The following text was selected:
@@ -32,13 +32,13 @@ Note: This selection was truncated. Use the ide-get_selection or view tool if fu
 
 [lowerHigherView.ts](games/lowerHigherView.ts#L203-L215) What about these? [lowerHigherView.ts](games/lowerHigherView.ts#L217-L224) [lowerHigherView.ts](games/lowerHigherView.ts#L235-L243) [noteSequenceView.ts](games/noteSequenceView.ts#L247-L288) Note that some of them should be split a bit more. [guessOctaveView.ts](games/guessOctaveView.ts#L211-L223) [guessOctaveView.ts](games/guessOctaveView.ts#L197-L209) Also check further, since I may have missed some
 
-25-12-26:22-20-36 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+25-12-26:22-20-36 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
 For some reason you are no longer updating the used prompts? Why? Change the agents.md so this will never happen. That is no matter the agent it will always try to add the used prompts. And add the missing prompts.
 
-25-12-26:22-29-36 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+25-12-26:22-29-36 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
 Also it is really weird that you do not know currently used model for github copilot? You used to know that, did anything change? Why are you no longer showing it.
 
-25-12-26:22-38-46 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+25-12-26:22-38-46 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
 Lets do two things regarding hints/controllers.
 1] A lot of the controllers share fields (like hint fields for example). Try to create interfaces that extract such info and make the classes implement them. Or you can you types if it is better than interfaces.
 2) Each game within the games directory should be a separate directory with the name of the game. It will contain the view, controller and file that handles hints. That for example note sequence wil lhave directory note-sequence and inside it the noteSequenceController file and so on.
