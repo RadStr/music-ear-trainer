@@ -9,6 +9,7 @@ import type { PitchGameKind, PitchIdentificationView } from "./pitchIdentificati
 import { DefaultHints, type Hints } from "../hints";
 import { DefaultGameStats, type GameStats } from "../gameStats";
 import { localize } from "../../localization";
+import { RoundLimit } from "../roundLimit";
 
 const FIRST_GAME_NOTE: number = 60;
 const GAME_KEY_COUNT: number = 25;
@@ -31,6 +32,7 @@ export class PitchIdentificationController {
   private readonly kind: PitchGameKind;
   private readonly patterns: readonly PitchPattern[];
   private readonly playNote: (midiNote: number, envelope: Envelope) => PlayingAudio;
+  private readonly roundLimit: RoundLimit = new RoundLimit();
   private readonly winEffects: readonly Effect[] = [
     new ConfettiEffect(),
     new ExplodingTextEffect(),
@@ -118,7 +120,7 @@ export class PitchIdentificationController {
     this.view.playGuessButton.addEventListener("click", (): void => this.playGuessNotes());
     this.view.finishButton.addEventListener("click", (): void => this.finishGuess());
     this.view.resetButton.addEventListener("click", (): void => this.resetGuess());
-    this.view.nextRoundButton.addEventListener("click", (): void => this.startGame());
+    this.view.nextRoundButton.addEventListener("click", (): void => this.startGame(false));
     this.view.backButton.addEventListener("click", (): void => {
       this.resetGame();
     });
@@ -200,7 +202,7 @@ export class PitchIdentificationController {
   /**
    * Validates settings and starts a clean pitch-identification round.
    */
-  private startGame(): void {
+  private startGame(resetRounds: boolean = true): void {
     this.targetNotes = [];
     this.targetPattern = undefined;
     this.guess = [];
@@ -244,6 +246,16 @@ export class PitchIdentificationController {
       return;
     }
     this.view.hintLimitInput.setCustomValidity("");
+    if (resetRounds) {
+      if (!this.roundLimit.reset(this.view.roundLimitInput)) {
+        return;
+      }
+      if (!this.roundLimit.startRound()) {
+        return;
+      }
+    } else if (!this.roundLimit.startRound()) {
+      return;
+    }
 
     const selectedMode: string | undefined = this.view.modeInputs.find(
       (input: HTMLInputElement): boolean => input.checked,
@@ -476,7 +488,7 @@ export class PitchIdentificationController {
       this.view.playGuessButton.hidden = true;
       this.view.resetButton.hidden = true;
       this.view.finishButton.hidden = true;
-      this.view.nextRoundButton.hidden = false;
+      this.view.nextRoundButton.hidden = this.roundLimit.complete;
       this.renderAnswerDetails();
       this.view.status.textContent = isCorrect
         ? "Correct! Well done."

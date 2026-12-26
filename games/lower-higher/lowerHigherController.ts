@@ -11,6 +11,7 @@ import {
 import type { ComparisonAnswer, LowerHigherView } from "./lowerHigherView";
 import { DefaultGameStats, type GameStats } from "../gameStats";
 import { localize } from "../../localization";
+import { RoundLimit } from "../roundLimit";
 
 const NOTE_DURATION_SECONDS: number = 0.7;
 const NOTE_GAP_MILLISECONDS: number = 350;
@@ -40,6 +41,7 @@ export class LowerHigherController {
   private playbackToken: number = 0;
   private playbackTimeout: number | undefined;
   private playbackVoice: PlayingAudio | undefined;
+  private readonly roundLimit: RoundLimit = new RoundLimit();
 
   /**
    * Creates the lower/higher controller and wires its game controls.
@@ -84,6 +86,7 @@ export class LowerHigherController {
     this.answered = false;
     this.failedGuesses = 0;
     this.failureLimit = this.view.failureLimitInput.valueAsNumber || 3;
+    this.roundLimit.reset(this.view.roundLimitInput);
     this.view.gamePanel.hidden = true;
     this.view.form.hidden = false;
     this.view.startNewGameButton.hidden = true;
@@ -123,6 +126,9 @@ export class LowerHigherController {
     this.view.failureLimitInput.setCustomValidity("");
 
     this.failureLimit = failureLimit;
+    if (!this.roundLimit.reset(this.view.roundLimitInput)) {
+      return;
+    }
     this.failedGuesses = 0;
     this.gameActive = true;
     this.view.form.hidden = true;
@@ -137,6 +143,9 @@ export class LowerHigherController {
    */
   private startRound(): void {
     if (!this.gameActive) {
+      return;
+    }
+    if (!this.roundLimit.startRound()) {
       return;
     }
     this.stopPlayback();
@@ -268,7 +277,7 @@ export class LowerHigherController {
         ? "Correct! Well done."
         : "No guesses left. Start a new game when ready.";
     } else {
-      this.view.nextRoundButton.hidden = false;
+      this.view.nextRoundButton.hidden = this.roundLimit.complete;
       this.view.status.textContent = isCorrect
         ? "Correct! Well done."
         : `Not quite. The first note is ${this.comparisonText(correct)} the second.`;

@@ -8,6 +8,7 @@ import type { NoteSequenceView } from "./noteSequenceView";
 import { DefaultHints, type Hints } from "../hints";
 import { DefaultGameStats, type GameStats } from "../gameStats";
 import { localize } from "../../localization";
+import { RoundLimit } from "../roundLimit";
 
 const FIRST_GAME_NOTE: number = 60;
 const GAME_KEY_COUNT: number = 25;
@@ -27,6 +28,7 @@ export class NoteSequenceController {
   private readonly hints: Hints;
   private readonly stats: GameStats;
   private readonly playNote: (midiNote: number, envelope: Envelope) => PlayingAudio;
+  private readonly roundLimit: RoundLimit = new RoundLimit();
   private readonly winEffects: readonly Effect[] = [
     new ConfettiEffect(),
     new ExplodingTextEffect(),
@@ -86,7 +88,7 @@ export class NoteSequenceController {
       this.resetGuess();
     });
     this.view.nextRoundButton.addEventListener("click", (_event: MouseEvent): void => {
-      this.startGame();
+      this.startGame(false);
     });
 
     renderKeyboard(
@@ -152,7 +154,7 @@ export class NoteSequenceController {
   /**
    * Validates settings, starts a clean round, and plays the generated sequence.
    */
-  private startGame(): void {
+  private startGame(resetRounds: boolean = true): void {
     const noteCount: number = this.view.noteCountInput.valueAsNumber;
     if (!Number.isInteger(noteCount) || noteCount < 1 || noteCount > 20) {
       this.showSettingsForValidation();
@@ -185,6 +187,16 @@ export class NoteSequenceController {
       return;
     }
     this.view.hintLimitInput.setCustomValidity("");
+    if (resetRounds) {
+      if (!this.roundLimit.reset(this.view.roundLimitInput)) {
+        return;
+      }
+      if (!this.roundLimit.startRound()) {
+        return;
+      }
+    } else if (!this.roundLimit.startRound()) {
+      return;
+    }
 
     this.stopPlayback();
     this.releaseKeyboardVoices();
@@ -355,7 +367,7 @@ export class NoteSequenceController {
       this.view.playMySequenceButton.hidden = true;
       this.view.resetButton.hidden = true;
       this.view.finishButton.hidden = true;
-      this.view.nextRoundButton.hidden = false;
+      this.view.nextRoundButton.hidden = this.roundLimit.complete;
     }
 
     this.setKeyboardDisabled(true);

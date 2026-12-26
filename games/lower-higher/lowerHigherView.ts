@@ -7,6 +7,7 @@ import {
   type NumberControlView,
   type OctaveFieldsetView,
 } from "../octaveRange";
+import { createRoundLimitControl } from "../roundLimit";
 
 export type ComparisonAnswer = "lower" | "same" | "higher";
 
@@ -17,6 +18,7 @@ export interface LowerHigherView {
   readonly form: HTMLFormElement;
   readonly octaveFieldset: OctaveFieldsetView;
   readonly failureLimitInput: HTMLInputElement;
+  readonly roundLimitInput: HTMLInputElement;
   readonly settingsStatus: HTMLOutputElement;
   readonly startButton: HTMLButtonElement;
   readonly gamePanel: HTMLElement;
@@ -239,10 +241,18 @@ export function createLowerHigherView(): LowerHigherView {
     10,
     3,
   );
+  const roundLimit: NumberControlView =
+    createRoundLimitControl("lower-higher-round-limit");
 
   const startButton: HTMLButtonElement = createPrimarySubmitButton("Start new game");
   const settingsStatus: HTMLOutputElement = createLiveStatus("lower-higher-status");
-  form.append(octaveFieldset.fieldset, failureLimit.label, startButton, settingsStatus);
+  form.append(
+    octaveFieldset.fieldset,
+    failureLimit.label,
+    roundLimit.label,
+    startButton,
+    settingsStatus,
+  );
 
   const gamePanel: HTMLElement = document.createElement("section");
   gamePanel.className = "lower-higher-panel";
@@ -279,6 +289,7 @@ export function createLowerHigherView(): LowerHigherView {
     form,
     octaveFieldset,
     failureLimitInput: failureLimit.input,
+    roundLimitInput: roundLimit.input,
     settingsStatus,
     startButton,
     gamePanel,

@@ -6,6 +6,7 @@ import {
   createPrimarySubmitButton,
   type NumberControlView,
 } from "../octaveRange";
+import { createRoundLimitControl } from "../roundLimit";
 
 export type PitchGameKind = "chords" | "scales";
 
@@ -20,6 +21,7 @@ export interface PitchIdentificationView {
   readonly modeInputs: readonly HTMLInputElement[];
   readonly failureLimitInput: HTMLInputElement;
   readonly hintLimitInput: HTMLInputElement;
+  readonly roundLimitInput: HTMLInputElement;
   readonly patternOptions: HTMLFieldSetElement;
   readonly settingsStatus: HTMLOutputElement;
   readonly startButton: HTMLButtonElement;
@@ -357,6 +359,8 @@ export function createPitchIdentificationView(
     10,
     3,
   );
+  const roundLimit: NumberControlView =
+    createRoundLimitControl(`${kind}-round-limit`);
 
   const patternOptions: HTMLFieldSetElement = document.createElement("fieldset");
   patternOptions.className = "pitch-game-pattern-options";
@@ -392,6 +396,7 @@ export function createPitchIdentificationView(
   form.append(
     failureLimit.label,
     hintLimit.label,
+    roundLimit.label,
     patternOptions,
     backToModesButton,
     startButton,
@@ -492,6 +497,7 @@ export function createPitchIdentificationView(
     modeInputs,
     failureLimitInput: failureLimit.input,
     hintLimitInput: hintLimit.input,
+    roundLimitInput: roundLimit.input,
     patternOptions,
     settingsStatus,
     startButton,

@@ -76,3 +76,6 @@ The all octaves should bes eparate setting in a sense that it is exclusive to th
 
 26-12-26:21-46-17 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
 Yeah the exclusivity is correct, but now you remove the previously selected stuff if I uncheck all octaves, so bring that back.
+
+26-12-26:21-54-28 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
+Add the setting for number of rounds to each game. Also since this is for every game. it should ideally be implemented only once

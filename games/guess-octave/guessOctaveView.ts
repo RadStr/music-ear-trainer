@@ -7,6 +7,7 @@ import {
   type NumberControlView,
   type OctaveFieldsetView,
 } from "../octaveRange";
+import { createRoundLimitControl } from "../roundLimit";
 
 export interface GuessOctaveView {
   readonly element: HTMLElement;
@@ -265,13 +266,8 @@ export function createGuessOctaveView(): GuessOctaveView {
     10,
     1,
   );
-  const roundLimit: NumberControlView = createNumberControl(
-    "octave-game-round-limit",
-    "Rounds per game (1–50)",
-    1,
-    50,
-    5,
-  );
+  const roundLimit: NumberControlView =
+    createRoundLimitControl("octave-game-round-limit", 5);
 
   const startButton: HTMLButtonElement = createPrimarySubmitButton("Start new game");
   const settingsStatus: HTMLOutputElement = createLiveStatus("octave-game-status");

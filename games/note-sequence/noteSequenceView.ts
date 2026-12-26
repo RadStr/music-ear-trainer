@@ -5,6 +5,7 @@ import {
   createPrimarySubmitButton,
   type NumberControlView,
 } from "../octaveRange";
+import { createRoundLimitControl } from "../roundLimit";
 
 export interface NoteSequenceView {
   readonly element: HTMLElement;
@@ -14,6 +15,7 @@ export interface NoteSequenceView {
   readonly noteCountInput: HTMLInputElement;
   readonly failureLimitInput: HTMLInputElement;
   readonly hintLimitInput: HTMLInputElement;
+  readonly roundLimitInput: HTMLInputElement;
   readonly randomizeLengthsInput: HTMLInputElement;
   readonly startButton: HTMLButtonElement;
   readonly gamePanel: HTMLElement;
@@ -268,13 +270,22 @@ export function createNoteSequenceView(): NoteSequenceView {
     createNumberControl("sequence-failure-limit", "Allowed failed guesses (1–10)", 1, 10, 3);
   const hintLimit: NumberControlView =
     createNumberControl("sequence-hint-limit", "Allowed hints per round (0–10)", 0, 10, 3);
+  const roundLimit: NumberControlView =
+    createRoundLimitControl("sequence-round-limit");
 
   const randomNoteLengths: {
     readonly label: HTMLLabelElement;
     readonly input: HTMLInputElement;
   } = createRandomNoteLengthsControl();
   const startButton: HTMLButtonElement = createPrimarySubmitButton("Start new game");
-  form.append(noteCount.label, failureLimit.label, hintLimit.label, randomNoteLengths.label, startButton);
+  form.append(
+    noteCount.label,
+    failureLimit.label,
+    hintLimit.label,
+    roundLimit.label,
+    randomNoteLengths.label,
+    startButton,
+  );
 
   const actions: NoteSequenceActionsView = createNoteSequenceActions();
 
@@ -319,6 +330,7 @@ export function createNoteSequenceView(): NoteSequenceView {
     noteCountInput: noteCount.input,
     failureLimitInput: failureLimit.input,
     hintLimitInput: hintLimit.input,
+    roundLimitInput: roundLimit.input,
     randomizeLengthsInput: randomNoteLengths.input,
     startButton,
     gamePanel,
