@@ -7,12 +7,10 @@ import {
   type NumberControlView,
   type OctaveFieldsetView,
 } from "../octaveRange";
-import { createEndGameView, type EndGameView } from "../endGameView";
 
 export interface GuessOctaveView {
   readonly element: HTMLElement;
   readonly settingsPanel: HTMLElement;
-  readonly endGameView: EndGameView;
   readonly backButton: HTMLButtonElement;
   readonly startNewGameButton: HTMLButtonElement;
   readonly form: HTMLFormElement;
@@ -303,13 +301,11 @@ export function createGuessOctaveView(): GuessOctaveView {
     details,
     statsOutput,
   );
-  const endGameView: EndGameView = createEndGameView();
-  element.append(settingsPanel, gamePanel, endGameView.element);
+  element.append(settingsPanel, gamePanel);
 
   return {
     element,
     settingsPanel,
-    endGameView,
     backButton: navigation.backButton,
     startNewGameButton: navigation.startNewGameButton,
     form,

@@ -139,4 +139,9 @@ chordGameView.backButton.addEventListener("click", returnToKeyboard);
 scaleGameView.backButton.addEventListener("click", returnToKeyboard);
 lowerHigherView.backButton.addEventListener("click", returnToKeyboard);
 guessOctaveView.backButton.addEventListener("click", returnToKeyboard);
-guessOctaveView.endGameView.backButton.addEventListener("click", returnToKeyboard);
+guessOctaveView.element.addEventListener("click", (event: MouseEvent): void => {
+  if (event.target instanceof HTMLElement &&
+      event.target.closest(".end-game-back-button")) {
+    returnToKeyboard();
+  }
+});

@@ -1,62 +1,38 @@
 import type { GameStatsSummary } from "./gameStats";
 
-export interface EndGameView {
+export class EndGameView {
   readonly element: HTMLElement;
   readonly backButton: HTMLButtonElement;
-  show(summary: GameStatsSummary): void;
-  hide(): void;
-}
 
-interface EndGameViewElements {
-  readonly element: HTMLElement;
-  readonly statsList: HTMLDListElement;
-  readonly backButton: HTMLButtonElement;
-}
+  constructor(summary: GameStatsSummary) {
+    ensureEndGameStyles();
 
-function createEndGameViewElements(): EndGameViewElements {
-  const element: HTMLElement = document.createElement("section");
-  element.className = "end-game-view";
-  element.hidden = true;
+    this.element = document.createElement("section");
+    this.element.className = "end-game-view";
 
-  const card: HTMLElement = document.createElement("div");
-  card.className = "end-game-card";
-  const heading: HTMLHeadingElement = document.createElement("h1");
-  heading.textContent = "Game complete";
-  const statsList: HTMLDListElement = document.createElement("dl");
-  statsList.className = "end-game-stats";
-  const backButton: HTMLButtonElement = document.createElement("button");
-  backButton.type = "button";
-  backButton.className = "btn btn-outline-secondary";
-  backButton.textContent = "Back to keyboard";
-  card.append(heading, statsList, backButton);
-  element.append(card);
-  return { element, statsList, backButton };
-}
+    const card: HTMLElement = document.createElement("div");
+    card.className = "end-game-card";
+    const heading: HTMLHeadingElement = document.createElement("h1");
+    heading.textContent = "Game complete";
+    const statsList: HTMLDListElement = document.createElement("dl");
+    statsList.className = "end-game-stats";
+    statsList.append(
+      createStat("Wrong guesses", summary.wrongGuesses),
+      createStat("Correct guesses", summary.correctGuesses),
+      createStat("Points", summary.points),
+      createStat("Total guesses", summary.totalGuesses),
+      createStat("Average score per round", summary.averageScorePerRound.toFixed(2)),
+      createStat("Maximum score", summary.maximumScore),
+      createStat("Rounds", summary.rounds),
+    );
 
-export function createEndGameView(): EndGameView {
-  ensureEndGameStyles();
-  const elements: EndGameViewElements = createEndGameViewElements();
-
-  return {
-    element: elements.element,
-    backButton: elements.backButton,
-    show(summary: GameStatsSummary): void {
-      elements.statsList.replaceChildren(
-        createStat("Wrong guesses", summary.wrongGuesses),
-        createStat("Correct guesses", summary.correctGuesses),
-        createStat("Points", summary.points),
-        createStat("Total guesses", summary.totalGuesses),
-        createStat("Average score per round", summary.averageScorePerRound.toFixed(2)),
-        createStat("Maximum score", summary.maximumScore),
-        createStat("Rounds", summary.rounds),
-      );
-      elements.element.hidden = false;
-    },
-    hide(): void {
-      elements.element.hidden = true;
-      elements.statsList.replaceChildren();
-    },
-  };
+    this.backButton = document.createElement("button");
+    this.backButton.type = "button";
+    this.backButton.className = "btn btn-outline-secondary end-game-back-button";
+    this.backButton.textContent = "Back to keyboard";
+    card.append(heading, statsList, this.backButton);
+    this.element.append(card);
+  }
 }
 
 function createStat(label: string, value: string | number): HTMLElement {

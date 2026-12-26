@@ -7,6 +7,7 @@ import { setGuessFeedback } from "../guessFeedback";
 import { midiOctave, octaveFirstMidi, octavePitchMidi } from "../octaveRange";
 import type { GuessOctaveView } from "./guessOctaveView";
 import { DefaultHints, type Hints } from "../hints";
+import { EndGameView } from "../endGameView";
 import {
   OctaveGameStats,
   type GameStats,
@@ -52,6 +53,7 @@ export class GuessOctaveController {
   private guessesAllowed: number = 3;
   private roundsAllowed: number = 10;
   private roundNumber: number = 0;
+  private endGameView: EndGameView | undefined;
   private playbackToken: number = 0;
   private playbackTimeout: number | undefined;
   private playbackVoice: PlayingAudio | undefined;
@@ -97,7 +99,8 @@ export class GuessOctaveController {
    */
   resetGame(): void {
     this.gameActive = false;
-    this.view.endGameView.hide();
+    this.endGameView?.element.remove();
+    this.endGameView = undefined;
     this.view.settingsPanel.hidden = false;
     this.view.gamePanel.hidden = true;
     this.stopPlayback();
@@ -414,7 +417,8 @@ export class GuessOctaveController {
     this.view.statsOutput.hidden = true;
     this.view.settingsPanel.hidden = true;
     this.view.gamePanel.hidden = true;
-    this.view.endGameView.show(this.stats.summary());
+    this.endGameView = new EndGameView(this.stats.summary());
+    this.view.element.append(this.endGameView.element);
   }
 
   /**
