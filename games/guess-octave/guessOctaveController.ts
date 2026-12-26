@@ -57,6 +57,7 @@ export class GuessOctaveController {
   private playbackToken: number = 0;
   private playbackTimeout: number | undefined;
   private playbackVoice: PlayingAudio | undefined;
+  private readonly removedHintOctaves: Set<number> = new Set<number>();
 
   /**
    * Creates the guess-octave controller and wires its game controls.
@@ -109,6 +110,7 @@ export class GuessOctaveController {
     this.targetOctave = 4;
     this.guesses = [];
     this.roundOver = false;
+    this.removedHintOctaves.clear();
     this.guessesAllowed = this.view.guessLimitInput.valueAsNumber || 3;
     this.hints.reset(this.view.hintLimitInput.valueAsNumber || 0);
     this.view.gamePanel.hidden = true;
@@ -131,6 +133,7 @@ export class GuessOctaveController {
     this.view.status.textContent = "";
     this.view.details.replaceChildren();
     this.view.guessList.replaceChildren();
+    this.restoreHintKeys();
     this.setKeyboardDisabled(true);
     this.updateAttemptsOutput();
     this.hints.updateView();
@@ -229,6 +232,7 @@ export class GuessOctaveController {
     this.targetNote = octavePitchMidi(this.targetOctave, this.targetPitchClass);
     this.guesses = [];
     this.roundOver = false;
+    this.removedHintOctaves.clear();
     this.view.status.textContent = "";
     this.view.details.replaceChildren();
     this.view.guessList.replaceChildren();
@@ -479,11 +483,52 @@ export class GuessOctaveController {
   }
 
   private useHint(): void {
-    if (!this.gameActive || this.roundOver || !this.hints.use()) {
+    if (!this.gameActive || this.roundOver) {
       return;
     }
+    const availableOctaves: number[] =
+      this.view.octaveFieldset.selectedOctaves().filter(
+        (octave: number): boolean => !this.removedHintOctaves.has(octave),
+      );
+    const removableOctaves: number[] = availableOctaves.filter(
+      (octave: number): boolean => octave !== this.targetOctave,
+    );
+    if (removableOctaves.length === 0 || !this.hints.use()) {
+      return;
+    }
+    const removedOctave: number | undefined =
+      removableOctaves[Math.floor(Math.random() * removableOctaves.length)];
+    if (removedOctave === undefined) {
+      return;
+    }
+    this.removedHintOctaves.add(removedOctave);
+    this.applyHintRemoval();
+    this.view.status.textContent =
+      `Hint: octave ${removedOctave} removed.`;
     this.hints.updateView();
-    window.alert(localize("TODO: to be implemented"));
+  }
+
+  private applyHintRemoval(): void {
+    for (const octave of this.removedHintOctaves) {
+      for (let pitchClass = 0; pitchClass < PITCH_CLASS_COUNT; pitchClass += 1) {
+        const key: HTMLButtonElement | null =
+          this.view.keyboardContainer.querySelector<HTMLButtonElement>(
+            `[aria-label="${midiNoteName(octavePitchMidi(octave, pitchClass))}"]`,
+          );
+        if (key) {
+          key.hidden = true;
+          key.disabled = true;
+        }
+      }
+    }
+  }
+
+  private restoreHintKeys(): void {
+    this.view.keyboardContainer
+      .querySelectorAll<HTMLButtonElement>(".piano-key")
+      .forEach((key: HTMLButtonElement): void => {
+        key.hidden = false;
+      });
   }
 
   private setKeyboardDisabled(disabled: boolean): void {
@@ -502,10 +547,19 @@ export class GuessOctaveController {
   private updateHintsOutput(): void {
     this.view.hintsOutput.textContent =
       `Hints used: ${this.hints.hintsUsed} / ${this.hints.hintsAllowed}`;
+    const availableOctaves: number[] =
+      this.view.octaveFieldset.selectedOctaves().filter(
+        (octave: number): boolean => !this.removedHintOctaves.has(octave),
+      );
+    const hasRemovableOctave: boolean = availableOctaves.some(
+      (octave: number): boolean => octave !== this.targetOctave,
+    );
     this.view.hintButton.disabled =
-      !this.hints.hintsAllowed || this.hints.hintsUsed >= this.hints.hintsAllowed;
-    this.view.hintButton.disabled =
-      !this.gameActive || this.roundOver || this.view.hintButton.disabled;
+      !this.gameActive ||
+      this.roundOver ||
+      !this.hints.hintsAllowed ||
+      this.hints.hintsUsed >= this.hints.hintsAllowed ||
+      !hasRemovableOctave;
   }
 
   private showPlaybackError(error: unknown): void {

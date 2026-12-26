@@ -984,6 +984,32 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     assert.equal(await game.locator(".octave-game-panel").isVisible(), false);
   });
 
+  test("guess octave hint removes a wrong octave and keeps the target octave", async () => {
+    await openGame(page, "Guess octave game");
+    const game = page.locator(".octave-game-view");
+    await game.locator("#octave-game-hint-limit").fill("1");
+
+    await page.evaluate(() => {
+      const values = [0.999999, 0.5, 0.999999];
+      let index = 0;
+      Math.random = () => values[index++ % values.length];
+    });
+    await game.getByRole("button", { name: "Start new game" }).click();
+    await game.getByRole("button", { name: "Hint" }).click();
+
+    const gameKeyboard = game.locator(".octave-game-keyboard");
+    assert.equal(
+      await gameKeyboard.getByRole("button", { name: "C5", exact: true }).isHidden(),
+      true,
+      "the hint should remove one wrong octave",
+    );
+    assert.equal(
+      await gameKeyboard.getByRole("button", { name: "C6", exact: true }).isVisible(),
+      true,
+      "the target octave should remain available",
+    );
+  });
+
   test("live visualizations update played keys and audio wave canvases while holding a note", async () => {
     const keyboard = page.locator("main > section").first();
     await keyboard.getByRole("button", { name: "C4", exact: true }).hover();
