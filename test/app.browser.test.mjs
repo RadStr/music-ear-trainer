@@ -857,6 +857,15 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     const game = page.locator(".octave-game-view");
     assert.equal(await game.locator(".octave-game-panel").isVisible(), false);
     assert.equal(await game.locator("#octave-game-guess-limit").isVisible(), true);
+    assert.equal(await game.locator("#octave-game-round-limit").inputValue(), "5");
+    assert.equal(await game.locator("#octave-game-hint-limit").inputValue(), "1");
+    assert.equal(await game.locator("#octave-game-guess-limit").inputValue(), "1");
+    assert.equal(await game.locator("#octave-game-octave-2").isChecked(), true);
+    assert.equal(await game.locator("#octave-game-octave-3").isChecked(), true);
+    assert.equal(await game.locator("#octave-game-octave-4").isChecked(), true);
+    assert.equal(await game.locator("#octave-game-octave-5").isChecked(), false);
+    assert.equal(await game.locator("#octave-game-octave-6").isChecked(), false);
+    await game.locator("#octave-game-all-octaves").check();
     await game.locator("#octave-game-hint-limit").fill("0");
     await game.locator("#octave-game-guess-limit").fill("3");
     await game.locator("#octave-game-round-limit").fill("2");
@@ -987,6 +996,7 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
   test("guess octave hint removes a wrong octave and keeps the target octave", async () => {
     await openGame(page, "Guess octave game");
     const game = page.locator(".octave-game-view");
+    await game.locator("#octave-game-all-octaves").check();
     await game.locator("#octave-game-hint-limit").fill("1");
 
     await page.evaluate(() => {

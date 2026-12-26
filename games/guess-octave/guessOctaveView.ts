@@ -217,6 +217,7 @@ export function createGuessOctaveView(): GuessOctaveView {
   const octaveFieldset: OctaveFieldsetView = createOctaveFieldset(
     "octave-game",
     "Octave range for the notes",
+    [2, 3, 4],
   );
 
   const hintLimit: NumberControlView = createNumberControl(
@@ -224,21 +225,21 @@ export function createGuessOctaveView(): GuessOctaveView {
     "Allowed hints per round (0–10)",
     0,
     10,
-    3,
+    1,
   );
   const guessLimit: NumberControlView = createNumberControl(
     "octave-game-guess-limit",
     "Allowed guesses (1–10)",
     1,
     10,
-    3,
+    1,
   );
   const roundLimit: NumberControlView = createNumberControl(
     "octave-game-round-limit",
     "Rounds per game (1–50)",
     1,
     50,
-    10,
+    5,
   );
 
   const startButton: HTMLButtonElement = createPrimarySubmitButton("Start new game");

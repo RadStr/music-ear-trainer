@@ -86,6 +86,7 @@ export function createNumberControl(
 export function createOctaveFieldset(
   idPrefix: string,
   legendText: string,
+  defaultSelectedOctaves: readonly number[] = everyGameOctave(),
 ): OctaveFieldsetView {
   const fieldset: HTMLFieldSetElement = document.createElement("fieldset");
   fieldset.className = "octave-range-options";
@@ -98,9 +99,10 @@ export function createOctaveFieldset(
   allInput.type = "checkbox";
   allInput.id = `${idPrefix}-all-octaves`;
   allInput.className = "form-check-input";
-  allInput.checked = true;
   allLabel.append(allInput, document.createTextNode("All octaves"));
 
+  const defaultSelection: ReadonlySet<number> =
+    new Set<number>(defaultSelectedOctaves);
   const octaveInputs: HTMLInputElement[] = [];
   for (let octave = LOWEST_GAME_OCTAVE; octave <= HIGHEST_GAME_OCTAVE; octave += 1) {
     const label: HTMLLabelElement = document.createElement("label");
@@ -109,10 +111,18 @@ export function createOctaveFieldset(
     input.id = `${idPrefix}-octave-${octave}`;
     input.className = "form-check-input octave-option";
     input.value = String(octave);
-    input.checked = true;
+    input.checked = defaultSelection.has(octave);
     label.append(input, document.createTextNode(`Octave ${octave}`));
     octaveInputs.push(input);
     fieldset.append(label);
+  }
+  allInput.checked = octaveInputs.every(
+    (input: HTMLInputElement): boolean => input.checked,
+  );
+  if (allInput.checked) {
+    for (const input of octaveInputs) {
+      input.disabled = true;
+    }
   }
 
   const setAllOctaves = (all: boolean): void => {

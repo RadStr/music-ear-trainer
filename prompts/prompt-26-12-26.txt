@@ -53,3 +53,7 @@ Why are you not asking me for commit? What is the exact cause.
 
 26-12-26:21-10-33 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
 Ok make sure this does not happen anymore. ALso you forgot to extend prompts with the latest one. So you are just completely ignoring the agents.md?
+
+26-12-26:21-14-59 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
+Two things:
+1) Change the default number of rounds in octave game to 5. Check only octaves 2,3,4 and have 1 hint and 1 guess
