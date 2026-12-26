@@ -1032,6 +1032,24 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     );
   });
 
+  test("guess octave hides octaves not chosen in settings", async () => {
+    await openGame(page, "Guess octave game");
+    const game = page.locator(".octave-game-view");
+    await game.locator("#octave-game-octave-3").uncheck();
+    await game.getByRole("button", { name: "Start new game" }).click();
+
+    const gameKeyboard = game.locator(".octave-game-keyboard");
+    assert.equal(
+      await gameKeyboard.getByRole("button", { name: "C3", exact: true }).isHidden(),
+      true,
+      "an octave not chosen in settings should be hidden",
+    );
+    assert.equal(
+      await gameKeyboard.getByRole("button", { name: "C4", exact: true }).isVisible(),
+      true,
+    );
+  });
+
   test("live visualizations update played keys and audio wave canvases while holding a note", async () => {
     const keyboard = page.locator("main > section").first();
     await keyboard.getByRole("button", { name: "C4", exact: true }).hover();

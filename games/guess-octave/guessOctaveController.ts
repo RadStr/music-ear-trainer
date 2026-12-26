@@ -4,7 +4,13 @@ import { ExplodingTextEffect } from "../../effects/ExplodingTextEffect";
 import type { Effect } from "../../effects/Effect";
 import { midiNoteName, renderKeyboard } from "../../keyboard";
 import { setGuessFeedback } from "../guessFeedback";
-import { midiOctave, octaveFirstMidi, octavePitchMidi } from "../octaveRange";
+import {
+  HIGHEST_GAME_OCTAVE,
+  LOWEST_GAME_OCTAVE,
+  midiOctave,
+  octaveFirstMidi,
+  octavePitchMidi,
+} from "../octaveRange";
 import type { GuessOctaveView } from "./guessOctaveView";
 import { DefaultHints, type Hints } from "../hints";
 import { EndGameView } from "../endGameView";
@@ -58,6 +64,7 @@ export class GuessOctaveController {
   private playbackTimeout: number | undefined;
   private playbackVoice: PlayingAudio | undefined;
   private readonly removedHintOctaves: Set<number> = new Set<number>();
+  private readonly unselectedSettingOctaves: Set<number> = new Set<number>();
 
   /**
    * Creates the guess-octave controller and wires its game controls.
@@ -134,6 +141,7 @@ export class GuessOctaveController {
     this.view.details.replaceChildren();
     this.view.guessList.replaceChildren();
     this.restoreHintKeys();
+    this.applyUnselectedSettingOctaves();
     this.setKeyboardDisabled(true);
     this.updateAttemptsOutput();
     this.hints.updateView();
@@ -242,6 +250,7 @@ export class GuessOctaveController {
     this.view.hintButton.disabled = false;
     this.renderGameKeyboard(octaves, lowest, highest);
     this.setKeyboardDisabled(false);
+    this.applyUnselectedSettingOctaves(octaves);
     this.updateAttemptsOutput();
     this.hints.updateView();
     this.playTarget();
@@ -523,11 +532,36 @@ export class GuessOctaveController {
     }
   }
 
+  private applyUnselectedSettingOctaves(selectedOctaves?: readonly number[]): void {
+    if (selectedOctaves !== undefined) {
+      const selected: Set<number> = new Set<number>(selectedOctaves);
+      this.unselectedSettingOctaves.clear();
+      for (let octave = LOWEST_GAME_OCTAVE; octave <= HIGHEST_GAME_OCTAVE; octave += 1) {
+        if (!selected.has(octave)) {
+          this.unselectedSettingOctaves.add(octave);
+        }
+      }
+    }
+    for (const octave of this.unselectedSettingOctaves) {
+      for (let pitchClass = 0; pitchClass < PITCH_CLASS_COUNT; pitchClass += 1) {
+        const key: HTMLButtonElement | null =
+          this.view.keyboardContainer.querySelector<HTMLButtonElement>(
+            `[aria-label="${midiNoteName(octavePitchMidi(octave, pitchClass))}"]`,
+          );
+        if (key) {
+          key.hidden = true;
+          key.disabled = true;
+        }
+      }
+    }
+  }
+
   private restoreHintKeys(): void {
     this.view.keyboardContainer
       .querySelectorAll<HTMLButtonElement>(".piano-key")
       .forEach((key: HTMLButtonElement): void => {
         key.hidden = false;
+        key.disabled = false;
       });
   }
 

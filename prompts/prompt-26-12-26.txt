@@ -79,3 +79,6 @@ Yeah the exclusivity is correct, but now you remove the previously selected stuf
 
 26-12-26:21-54-28 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
 Add the setting for number of rounds to each game. Also since this is for every game. it should ideally be implemented only once
+
+26-12-26:22-03-01 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
+For the octave guessing game, can you please also hide the not chosen octaves the same way you do it if hints are applied
