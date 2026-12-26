@@ -29,3 +29,6 @@ For the guess octave minigame. When the correct octave is guessed. Make the gues
 
 26-12-26:13-52-16 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
 I think that there is miscommunication. Each game wil lhave n rounds (the number of rounds is also chosen at the start of the game in settings). No stats are shown during game (Except for the number of guesses in current round. Current round and the score that the user get per game).
+
+26-12-26:13-59-24 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
+I see that the currently used model is hawk-goshawk, why do you not add it to the recorded prompts?

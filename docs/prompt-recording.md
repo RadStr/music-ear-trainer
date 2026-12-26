@@ -9,6 +9,8 @@
 - Check all prompt logs for duplicates and pending usage before finishing. Update `prompts/totals.md` whenever a prompt or estimate is added/backfilled.
 - Usage/cost calculation is governed by [prompt-usage.md](../prompt-usage.md) and the provider usage-pricing skills.
 - For Copilot, discover the exact runtime model and usage from accessible session metadata/local `assistant_usage_events`; do not infer it from repository lists or earlier logs.
+- When the runtime/session metadata explicitly exposes the exact model (for example `hawk-goshawk`), record that exact identifier even if it has no repository/API-pricing mapping. Do not substitute a public model name or alias and do not claim an API estimate when no verified mapping/rate exists.
+- Do not retroactively assign a newly observed model to earlier turns unless there is evidence those turns used it; earlier unverifiable turns remain `unavailable`.
 - Use `[tokens: pending]`/`[API estimate: pending]` only while a turn may finish; backfill all fixable pending entries across providers on later prompts or before staging.
 - Retain the earliest timestamp when duplicate/resubmitted unchanged requests occur; remove later duplicates and keep materially different task follow-ups as separate entries.
 - If a timestamp-named prompt file was accidentally created, move its entry to the dated log and remove the incorrectly named file.

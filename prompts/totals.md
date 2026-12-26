@@ -4,6 +4,7 @@
 | --- | ---: | --- |
 | `gpt-6-luna` | $1.94 USD (+ 1 pending) | GitHub Copilot |
 | `mai-code-2-flash` | $0.07 USD | GitHub Copilot |
+| `hawk-goshawk` | unavailable | GitHub Copilot |
 | `gemini-4-hydrogen-high` | $1.09 USD | Google Antigravity |
 | `gemini-4-hydrogen-medium` | $5.78 USD (+ 2 pending) | Google Antigravity |
 | `Auto` | unavailable (plan-equivalent $0.92 at $0.02/credit) (+ 1 pending) | Kiro |
@@ -113,4 +114,5 @@
 
 | Model | API pricing | Provider |
 | --- | ---: | --- |
+| `hawk-goshawk` | unavailable | GitHub Copilot |
 | `unavailable` | unavailable | GitHub Copilot |
