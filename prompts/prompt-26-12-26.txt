@@ -70,3 +70,6 @@ Also maybe style it a bit better, that will also improve it.
 Ok lets do it differently. My mian issue is that by checking the all octaves and then unchecking it i remove my previously checked stuff. So:
 1) Put the checkbox to the octave guessing
 2) Make it a separate thing so it dopes not remove the checked ones. Do this for all the games that have it.
+
+26-12-26:21-40-49 [GitHub Copilot; model: hawk-goshawk] [tokens: unavailable] [API estimate: unavailable]
+The all octaves should bes eparate setting in a sense that it is exclusive to the choosing of specific octaves. That is either I choose specific ones and if i click on the all octaves, it disables the choosing of specific ones.

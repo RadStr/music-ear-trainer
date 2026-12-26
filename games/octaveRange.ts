@@ -116,42 +116,23 @@ export function createOctaveFieldset(
     octaveInputs.push(input);
     fieldset.append(label);
   }
-  allInput.checked = false;
-  let selectionBeforeAll: number[] = [];
-
   const setAllOctaves = (all: boolean): void => {
     allInput.checked = all;
-    if (all) {
-      selectionBeforeAll = octaveInputs
-        .filter((input: HTMLInputElement): boolean => input.checked)
-        .map((input: HTMLInputElement): number => Number(input.value));
-      for (const input of octaveInputs) {
-        input.checked = true;
-      }
-    } else {
-      const restoredSelection = new Set<number>(selectionBeforeAll);
-      for (const input of octaveInputs) {
-        input.checked = restoredSelection.has(Number(input.value));
-      }
+    for (const input of octaveInputs) {
+      input.disabled = all;
     }
   };
   fieldset.append(allLabel);
   allInput.addEventListener("change", (): void => {
     setAllOctaves(allInput.checked);
   });
-  for (const input of octaveInputs) {
-    input.addEventListener("change", (): void => {
-      if (allInput.checked) {
-        allInput.checked = false;
-        selectionBeforeAll = [];
-      }
-    });
-  }
   const selectedOctaves = (): number[] =>
-    octaveInputs
-      .filter((input: HTMLInputElement): boolean => input.checked)
-      .map((input: HTMLInputElement): number => Number(input.value))
-      .filter((octave: number): boolean => Number.isInteger(octave));
+    allInput.checked
+      ? everyGameOctave()
+      : octaveInputs
+          .filter((input: HTMLInputElement): boolean => input.checked)
+          .map((input: HTMLInputElement): number => Number(input.value))
+          .filter((octave: number): boolean => Number.isInteger(octave));
 
   return { fieldset, octaveInputs, selectedOctaves, setAllOctaves };
 }
