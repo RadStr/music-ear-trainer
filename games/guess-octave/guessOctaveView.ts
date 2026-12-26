@@ -249,7 +249,6 @@ export function createGuessOctaveView(): GuessOctaveView {
     "octave-game",
     "Octave range for the notes",
     [2, 3, 4],
-    false,
   );
 
   const hintLimit: NumberControlView = createNumberControl(

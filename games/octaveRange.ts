@@ -87,7 +87,6 @@ export function createOctaveFieldset(
   idPrefix: string,
   legendText: string,
   defaultSelectedOctaves: readonly number[] = everyGameOctave(),
-  includeAllOctaves: boolean = true,
 ): OctaveFieldsetView {
   const fieldset: HTMLFieldSetElement = document.createElement("fieldset");
   fieldset.className = "octave-range-options";
@@ -117,34 +116,34 @@ export function createOctaveFieldset(
     octaveInputs.push(input);
     fieldset.append(label);
   }
-  allInput.checked = octaveInputs.every(
-    (input: HTMLInputElement): boolean => input.checked,
-  );
-  if (includeAllOctaves && allInput.checked) {
-    for (const input of octaveInputs) {
-      input.disabled = true;
-    }
-  }
+  allInput.checked = false;
+  let selectionBeforeAll: number[] = [];
 
   const setAllOctaves = (all: boolean): void => {
     allInput.checked = all;
-    for (const input of octaveInputs) {
-      input.checked = all;
-      input.disabled = includeAllOctaves && all;
+    if (all) {
+      selectionBeforeAll = octaveInputs
+        .filter((input: HTMLInputElement): boolean => input.checked)
+        .map((input: HTMLInputElement): number => Number(input.value));
+      for (const input of octaveInputs) {
+        input.checked = true;
+      }
+    } else {
+      const restoredSelection = new Set<number>(selectionBeforeAll);
+      for (const input of octaveInputs) {
+        input.checked = restoredSelection.has(Number(input.value));
+      }
     }
   };
-  if (includeAllOctaves) {
-    fieldset.append(allLabel);
-    allInput.addEventListener("change", (): void => {
-      setAllOctaves(allInput.checked);
-    });
-  }
+  fieldset.append(allLabel);
+  allInput.addEventListener("change", (): void => {
+    setAllOctaves(allInput.checked);
+  });
   for (const input of octaveInputs) {
     input.addEventListener("change", (): void => {
-      if (includeAllOctaves) {
-        allInput.checked = octaveInputs.every(
-          (candidate: HTMLInputElement): boolean => candidate.checked,
-        );
+      if (allInput.checked) {
+        allInput.checked = false;
+        selectionBeforeAll = [];
       }
     });
   }

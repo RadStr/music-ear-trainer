@@ -865,7 +865,15 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     assert.equal(await game.locator("#octave-game-octave-4").isChecked(), true);
     assert.equal(await game.locator("#octave-game-octave-5").isChecked(), false);
     assert.equal(await game.locator("#octave-game-octave-6").isChecked(), false);
-    assert.equal(await game.locator("#octave-game-all-octaves").count(), 0);
+    await game.locator("#octave-game-all-octaves").check();
+    assert.equal(await game.locator("#octave-game-octave-5").isChecked(), true);
+    assert.equal(await game.locator("#octave-game-octave-6").isChecked(), true);
+    await game.locator("#octave-game-all-octaves").uncheck();
+    assert.equal(await game.locator("#octave-game-octave-2").isChecked(), true);
+    assert.equal(await game.locator("#octave-game-octave-3").isChecked(), true);
+    assert.equal(await game.locator("#octave-game-octave-4").isChecked(), true);
+    assert.equal(await game.locator("#octave-game-octave-5").isChecked(), false);
+    assert.equal(await game.locator("#octave-game-octave-6").isChecked(), false);
     await game.locator("#octave-game-octave-5").check();
     await game.locator("#octave-game-octave-6").check();
     await game.locator("#octave-game-hint-limit").fill("0");
