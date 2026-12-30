@@ -273,10 +273,10 @@ export function createNoteSequenceView(): NoteSequenceView {
   } = createRandomNoteLengthsControl();
   const startButton: HTMLButtonElement = createPrimarySubmitButton("Start new game");
   form.append(
-    noteCount.label,
-    failureLimit.label,
-    hintLimit.label,
-    roundLimit.label,
+    noteCount.element,
+    failureLimit.element,
+    hintLimit.element,
+    roundLimit.element,
     randomNoteLengths.label,
     startButton,
   );

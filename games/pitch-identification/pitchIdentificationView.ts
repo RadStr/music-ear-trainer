@@ -390,9 +390,9 @@ export function createPitchIdentificationView(
   navigation.append(startNewGameButton);
   const settingsStatus: HTMLOutputElement = createLiveStatus("pitch-game-status");
   form.append(
-    failureLimit.label,
-    hintLimit.label,
-    roundLimit.label,
+    failureLimit.element,
+    hintLimit.element,
+    roundLimit.element,
     patternOptions,
     backToModesButton,
     startButton,

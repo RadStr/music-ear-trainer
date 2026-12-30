@@ -266,9 +266,9 @@ export function createGuessOctaveView(): GuessOctaveView {
   const settingsStatus: HTMLOutputElement = createLiveStatus("octave-game-status");
   form.append(
     octaveFieldset.fieldset,
-    hintLimit.label,
-    guessLimit.label,
-    roundLimit.label,
+    hintLimit.element,
+    guessLimit.element,
+    roundLimit.element,
     startButton,
     settingsStatus,
   );

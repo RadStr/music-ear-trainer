@@ -35,6 +35,8 @@ export const czech = {
   "Home": "Domů",
   "Go to home page": "Přejít na úvodní stránku",
   "Number of keys (1–88)": "Počet kláves (1–88)",
+  "Decrease {label}": "Snížit: {label}",
+  "Increase {label}": "Zvýšit: {label}",
   Sine: "Sinusový",
   Square: "Obdélníkový",
   Sawtooth: "Pilový",

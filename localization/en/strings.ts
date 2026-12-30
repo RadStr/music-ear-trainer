@@ -33,6 +33,8 @@ export const english = {
   "Home": "Home",
   "Go to home page": "Go to home page",
   "Number of keys (1–88)": "Number of keys (1–88)",
+  "Decrease {label}": "Decrease {label}",
+  "Increase {label}": "Increase {label}",
   Sine: "Sine",
   Square: "Square",
   Sawtooth: "Sawtooth",

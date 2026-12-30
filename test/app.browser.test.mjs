@@ -244,6 +244,50 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     assert.ok(Math.abs(c3Left - viewportLeft) < 1, "C3 should start at the viewport's left edge");
   });
 
+  test("number inputs have larger styled increment and decrement buttons", async () => {
+    await page.getByRole("button", { name: "Keyboard settings" }).click();
+    const keyCountInput = page.locator("#key-count");
+    assert.equal(
+      await keyCountInput.evaluate((input) => getComputedStyle(input).appearance),
+      "textfield",
+    );
+    const stepperButtons = keyCountInput.locator("xpath=..").getByRole("button");
+    assert.equal(await stepperButtons.count(), 2);
+    const dimensions = await stepperButtons.evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const bounds = button.getBoundingClientRect();
+        const style = getComputedStyle(button);
+        return {
+          width: bounds.width,
+          height: bounds.height,
+          backgroundColor: style.backgroundColor,
+          borderRadius: style.borderRadius,
+        };
+      }),
+    );
+    for (const buttonStyle of dimensions) {
+      assert.ok(buttonStyle.width >= 36);
+      assert.ok(buttonStyle.height >= 42);
+      assert.equal(buttonStyle.backgroundColor, "rgb(240, 239, 250)");
+      assert.ok(Number.parseFloat(buttonStyle.borderRadius) >= 8);
+    }
+
+    await page.getByRole("button", { name: "Decrease Number of keys (1–88)" }).click();
+    assert.equal(await keyCountInput.inputValue(), "87");
+    await page.getByRole("button", { name: "Increase Number of keys (1–88)" }).click();
+    assert.equal(await keyCountInput.inputValue(), "88");
+    await page.getByRole("button", { name: "Increase Number of keys (1–88)" }).click();
+    assert.equal(await keyCountInput.inputValue(), "88", "the maximum should be respected");
+
+    await page.getByRole("dialog", { name: "Keyboard settings" })
+      .getByRole("button", { name: "Close" })
+      .click();
+    await page.getByRole("button", { name: "Edit envelope" }).click();
+    await page.getByRole("button", { name: "Increase Attack (seconds)" }).click();
+    assert.equal(await page.locator("#envelope-attack").inputValue(), "0.05");
+    assert.equal(await page.locator("#envelope-attack-slider").inputValue(), "0.05");
+  });
+
   test("games menu opens a matrix of game buttons and closes on backdrop click", async () => {
     const gamesDialog = page.getByRole("dialog", { name: "Learning games" });
     assert.equal(await gamesDialog.isVisible(), false);

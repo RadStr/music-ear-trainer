@@ -3,3 +3,6 @@ The event listener for next round button click is the same for all games. Extrac
 
 31-12-26:00-10-17 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
 The next button and end game is fine, but the reset game view could share many more things, for example the hint stuff and so on
+
+31-12-26:00-26-42 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+Improve the styling of the increment/decrement buttons for text fields with numbers. They are too small and do not look good. Try to make them slightly bigger and with better style that more fits witth the rest of the page.

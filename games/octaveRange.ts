@@ -1,3 +1,5 @@
+import { createNumberInputControl } from "../views/number-input";
+
 export const LOWEST_GAME_OCTAVE: number = 2;
 export const HIGHEST_GAME_OCTAVE: number = 6;
 
@@ -24,7 +26,7 @@ export interface OctaveFieldsetView {
 }
 
 export interface NumberControlView {
-  readonly label: HTMLLabelElement;
+  readonly element: HTMLDivElement;
   readonly input: HTMLInputElement;
 }
 
@@ -52,7 +54,7 @@ export function createLiveStatus(className: string): HTMLOutputElement {
  * @param minimum The inclusive minimum value.
  * @param maximum The inclusive maximum value.
  * @param value The initial value.
- * @returns The assembled label and numeric input.
+ * @returns The labeled container and numeric input.
  */
 export function createNumberControl(
   id: string,
@@ -61,6 +63,8 @@ export function createNumberControl(
   maximum: number,
   value: number,
 ): NumberControlView {
+  const element: HTMLDivElement = document.createElement("div");
+  element.className = "number-control";
   const label: HTMLLabelElement = document.createElement("label");
   label.htmlFor = id;
   label.textContent = labelText;
@@ -73,8 +77,8 @@ export function createNumberControl(
   input.step = "1";
   input.value = String(value);
   input.required = true;
-  label.append(input);
-  return { label, input };
+  element.append(label, createNumberInputControl(input, labelText));
+  return { element, input };
 }
 
 /**

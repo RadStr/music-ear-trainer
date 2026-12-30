@@ -300,8 +300,8 @@ export function createLowerHigherView(): LowerHigherView {
   const settingsStatus: HTMLOutputElement = createLiveStatus("lower-higher-status");
   form.append(
     octaveFieldset.fieldset,
-    noteCount.label,
-    roundLimit.label,
+    noteCount.element,
+    roundLimit.element,
     startButton,
     settingsStatus,
   );

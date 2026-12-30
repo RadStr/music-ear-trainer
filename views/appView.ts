@@ -3,6 +3,7 @@ import { LOCALE_CHOICES, type Locale } from "../settings/language-settings";
 import { addBackdropClickListener } from "./dialog";
 import type { EnvelopeView } from "./envelopeView";
 import { localize } from "../localization";
+import { createNumberInputControl } from "./number-input";
 
 export interface AppView {
   readonly element: HTMLElement;
@@ -97,7 +98,7 @@ interface GamesMenuView {
 }
 
 interface KeyboardSizeControlView {
-  readonly element: HTMLLabelElement;
+  readonly element: HTMLDivElement;
   readonly input: HTMLInputElement;
 }
 
@@ -710,17 +711,19 @@ function createKeyCountInput(): HTMLInputElement {
   return input;
 }
 
-function createKeyCountLabel(input: HTMLInputElement): HTMLLabelElement {
-  const element: HTMLLabelElement = document.createElement("label");
-  element.htmlFor = input.id;
-  element.textContent = "Number of keys (1–88)";
-  element.append(input);
+function createKeyCountControl(input: HTMLInputElement): HTMLDivElement {
+  const element: HTMLDivElement = document.createElement("div");
+  element.className = "number-control";
+  const label: HTMLLabelElement = document.createElement("label");
+  label.htmlFor = input.id;
+  label.textContent = localize("Number of keys (1–88)");
+  element.append(label, createNumberInputControl(input, label.textContent));
   return element;
 }
 
 function createKeyboardSizeControl(): KeyboardSizeControlView {
   const input: HTMLInputElement = createKeyCountInput();
-  const element: HTMLLabelElement = createKeyCountLabel(input);
+  const element: HTMLDivElement = createKeyCountControl(input);
   return { element, input };
 }
 
@@ -912,7 +915,7 @@ function createChordGroup(chordSettings: ChordSettingsView): HTMLDivElement {
 }
 
 function createKeyboardSettingsForm(
-  keyCountElement: HTMLLabelElement,
+  keyCountElement: HTMLDivElement,
   audioSourceGroup: HTMLDivElement,
   chordGroup: HTMLDivElement,
 ): HTMLFormElement {
@@ -1554,6 +1557,24 @@ const APP_VIEW_STYLES: string = `
     .app-controls input[type="number"] {
       width: 7rem;
     }
+    .number-input-control {
+      align-items: stretch;
+      display: flex;
+      gap: 0.35rem;
+      max-width: 100%;
+    }
+    .number-input-control input[type="number"] {
+      appearance: textfield;
+      flex: 1 1 7rem;
+      min-width: 0;
+      width: 7rem;
+      -moz-appearance: textfield;
+    }
+    .number-input-control input[type="number"]::-webkit-inner-spin-button,
+    .number-input-control input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
     .keyboard-toolbar {
       align-items: center;
       display: flex;
@@ -1621,6 +1642,27 @@ const APP_VIEW_STYLES: string = `
     }
     .btn:not(:disabled):hover {
       box-shadow: 0 4px 12px #46408e1a;
+      transform: translateY(-1px);
+    }
+    .number-input-control > button.number-input-stepper-button {
+      align-items: center;
+      background: #f0effa;
+      border: 1px solid #d7d4f1;
+      border-radius: 0.6rem;
+      color: #5246b2;
+      display: inline-flex;
+      flex: 0 0 2.4rem;
+      font-size: 1.2rem;
+      font-weight: 750;
+      justify-content: center;
+      min-height: 2.75rem;
+      padding: 0;
+    }
+    .number-input-control > button.number-input-stepper-button:not(:disabled):hover {
+      background: #e5e2f8;
+      border-color: #aaa4e3;
+      box-shadow: 0 3px 8px #46408e1a;
+      color: #483da5;
       transform: translateY(-1px);
     }
     .meta-audio-panel {

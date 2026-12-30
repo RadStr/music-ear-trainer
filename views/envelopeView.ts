@@ -1,5 +1,6 @@
 import { DEFAULT_ENVELOPE, type Envelope } from "../audio/types";
 import { addBackdropClickListener } from "./dialog";
+import { createNumberInputControl } from "./number-input";
 
 interface EnvelopeControl {
   readonly numberInput: HTMLInputElement;
@@ -319,7 +320,10 @@ export function createEnvelopeView(): EnvelopeView {
     numberInput.step = "0.01";
     numberInput.value = initialValue;
     numberInput.required = true;
-    label.append(numberInput);
+    const numberInputControl: HTMLDivElement = createNumberInputControl(
+      numberInput,
+      labelText,
+    );
 
     const rangeInput: HTMLInputElement = document.createElement("input");
     rangeInput.id = `${id}-slider`;
@@ -346,7 +350,7 @@ export function createEnvelopeView(): EnvelopeView {
       changeHandler(readValues(false));
     });
 
-    control.append(label, rangeInput);
+    control.append(label, numberInputControl, rangeInput);
     controlGrid.append(control);
     return { numberInput, rangeInput };
   }
