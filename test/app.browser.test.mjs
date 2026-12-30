@@ -133,12 +133,55 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
       2,
       "visualization and language buttons should share the header",
     );
+    const header = page.locator(".app-header");
+    const identity = header.locator(".app-header-identity");
+    const gamesButton = identity.getByRole("button", { name: "Games" });
+    const controls = header.locator(".app-header-controls");
     assert.deepEqual(
-      await page.locator(".app-header").evaluate((header) =>
-        Array.from(header.children, (element) => element.className),
+      await header.evaluate((element) =>
+        Array.from(element.children, (child) => child.className),
       ),
-      ["app-brand", "btn btn-primary btn-lg", "app-volume-control", "app-header-actions"],
-      "the prominent Games control should occupy the previous volume position",
+      ["app-header-identity", "app-header-controls"],
+    );
+    assert.deepEqual(
+      await identity.evaluate((element) =>
+        Array.from(element.children, (child) => child.className),
+      ),
+      ["app-brand", "btn app-games-button"],
+      "the title and Games button should be grouped on the left",
+    );
+    assert.deepEqual(
+      await controls.evaluate((element) =>
+        Array.from(element.children, (child) => child.className),
+      ),
+      ["app-volume-control", "app-header-actions"],
+      "volume should be grouped with the settings buttons",
+    );
+    const gamesButtonStyle = await gamesButton.evaluate((button) => {
+      const style = getComputedStyle(button);
+      const bounds = button.getBoundingClientRect();
+      return {
+        width: bounds.width,
+        height: bounds.height,
+        backgroundImage: style.backgroundImage,
+        borderRadius: style.borderRadius,
+        identityGap: getComputedStyle(button.parentElement).gap,
+      };
+    });
+    assert.ok(gamesButtonStyle.width > 95 && gamesButtonStyle.height > 50);
+    assert.match(gamesButtonStyle.backgroundImage, /^linear-gradient/);
+    assert.notEqual(gamesButtonStyle.borderRadius, "0.375rem");
+    const identityGap = Number.parseFloat(gamesButtonStyle.identityGap);
+    assert.ok(identityGap > 0 && identityGap <= 16);
+    await gamesButton.hover();
+    assert.match(
+      await gamesButton.evaluate((button) => getComputedStyle(button).filter),
+      /brightness/,
+    );
+    await gamesButton.focus();
+    assert.equal(
+      await gamesButton.evaluate((button) => getComputedStyle(button).outlineStyle),
+      "solid",
     );
 
     assert.equal(await page.locator("#audio-wave-panel").isVisible(), true);

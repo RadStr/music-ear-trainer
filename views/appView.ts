@@ -588,7 +588,13 @@ function createAppHeader(
     visualizationSettings.button,
     languageControl.button,
   );
-  element.append(brand, gamesMenu.button, volumeControl.element, actions);
+  const identity: HTMLDivElement = document.createElement("div");
+  identity.className = "app-header-identity";
+  identity.append(brand, gamesMenu.button);
+  const controls: HTMLDivElement = document.createElement("div");
+  controls.className = "app-header-controls";
+  controls.append(volumeControl.element, actions);
+  element.append(identity, controls);
   return {
     element,
     volumeInput: volumeControl.input,
@@ -639,7 +645,7 @@ function createGamesMenuDialog(
 function createGamesMenu(): GamesMenuView {
   const button: HTMLButtonElement = document.createElement("button");
   button.type = "button";
-  button.className = "btn btn-primary btn-lg";
+  button.className = "btn app-games-button";
   button.textContent = "Games";
   button.setAttribute("aria-haspopup", "dialog");
   button.setAttribute("aria-controls", "games-menu-dialog");
@@ -1255,12 +1261,45 @@ const APP_VIEW_STYLES: string = `
       justify-content: space-between;
       margin-bottom: 1.5rem;
     }
+    .app-header-identity,
+    .app-header-controls {
+      align-items: center;
+      display: flex;
+      gap: 0.8rem;
+    }
+    .app-header-controls {
+      flex-wrap: wrap;
+    }
     .app-header-actions {
       align-items: center;
       display: flex;
       flex-wrap: wrap;
       gap: 0.65rem;
       justify-content: flex-end;
+    }
+    .app-games-button {
+      background: linear-gradient(135deg, #0f766e, #0e7490 58%, #4338ca);
+      border: 2px solid #a7f3d0;
+      border-radius: 1.2rem 1.8rem 0.55rem 1.8rem;
+      box-shadow: 0 3px 0 #134e4a, 0 0 0 3px #0f766e1a;
+      color: #fff;
+      font-size: 1.08rem;
+      font-weight: 750;
+      line-height: 1.2;
+      min-height: 3.25rem;
+      min-width: 6.5rem;
+      padding: 0.72rem 1.25rem;
+      transition: filter 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+    }
+    .app-games-button:hover {
+      box-shadow: 0 4px 0 #134e4a, 0 0 0 4px #0f766e26;
+      color: #fff;
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .app-games-button:focus-visible {
+      outline: 3px solid #0f766e;
+      outline-offset: 3px;
     }
     .app-brand {
       display: grid;
@@ -1661,6 +1700,10 @@ const APP_VIEW_STYLES: string = `
       }
       .app-header {
         align-items: flex-start;
+      }
+      .app-header-identity,
+      .app-header-controls {
+        flex-wrap: wrap;
       }
       .app-volume-control {
         padding: 0.4rem 0.75rem;

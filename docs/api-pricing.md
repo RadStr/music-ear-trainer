@@ -36,7 +36,7 @@ Kiro is credit-billed, not API-token-billed. Read exact turn credits from local 
 - Keep estimates labeled as list-price/API-equivalent, not proof of actual billing or plan charge.
 - Check `git rev-list --count HEAD` before calculating. Refresh official pricing at 30-commit thresholds (30, 60, 90, ...). At/after a threshold, research even if no prompt cost is immediately needed, then set the next threshold to the next multiple of 30.
 - For observed providers/models, verify exact model identity, rates, currency, context threshold/tier, cached-input/cache-write treatment, and cache duration. Use official provider/API and GitHub Copilot official pricing sources.
-- Current repository refresh state: commit-count check at 99, no observed provider/model change found for the 90 threshold on 2026-12-26; next scheduled threshold is 120.
+- Current repository refresh state: commit-count check at 123, no current observed provider/model rate change found for the 120 threshold on 2026-12-30; Google announced a Gemini 4 cache-write pricing change effective 2027-01-12, so recheck its rates for estimates on or after that date; next scheduled threshold is 150.
 - Record newly observed models and exact sources/rates/formulas in `api-prices/`; maintain `api-prices/api-pricing-changes.md`.
 - `api-prices/<provider>.md` tables add a date column only when a recorded price changes (not for every refresh).
 - When a change is found, append `{NAME-OF_MODEL}: {old_price} -> {new_price}` to `prompts/totals.md`, and update the provider table and change log.
