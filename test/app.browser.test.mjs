@@ -31,6 +31,14 @@ async function openGame(page, name) {
   await page.getByRole("button", { name: "Games", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Learning games" });
   await dialog.getByRole("button", { name }).click();
+  const homeButton = page.getByRole("button", { name: "Go to home page" });
+  await homeButton.waitFor();
+  assert.equal(await homeButton.textContent(), "Home");
+}
+
+async function returnHome(page) {
+  await page.getByRole("button", { name: "Go to home page" }).click();
+  await page.getByRole("heading", { name: "Musical keyboard" }).waitFor();
 }
 
 describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
@@ -122,8 +130,15 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     );
     assert.equal(
       await headerActions.getByRole("button").count(),
-      3,
-      "games, visualization, and language buttons should share the header",
+      2,
+      "visualization and language buttons should share the header",
+    );
+    assert.deepEqual(
+      await page.locator(".app-header").evaluate((header) =>
+        Array.from(header.children, (element) => element.className),
+      ),
+      ["app-brand", "btn btn-primary btn-lg", "app-volume-control", "app-header-actions"],
+      "the prominent Games control should occupy the previous volume position",
     );
 
     assert.equal(await page.locator("#audio-wave-panel").isVisible(), true);
@@ -592,9 +607,9 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     const sequenceGame = page.locator(".note-sequence-view");
     const sequenceNavigation = sequenceGame.locator(".note-sequence-navigation");
     assert.deepEqual(await sequenceNavigation.locator("button").allTextContents(), [
-      "Back to keyboard",
       "Start a new game",
     ]);
+    assert.equal(await sequenceGame.getByRole("button", { name: "Back to keyboard" }).count(), 0);
     assert.equal(
       await sequenceNavigation.evaluate((element) => getComputedStyle(element).display),
       "flex",
@@ -676,6 +691,9 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
       await sequenceGame.getByRole("button", { name: "Start a new game" }).isVisible(),
       false,
     );
+    await returnHome(page);
+    assert.equal(await sequenceGame.isVisible(), false);
+    assert.equal(await sequenceGame.locator(".note-sequence-guess").textContent(), "");
   });
 
   test("chord and notes game and scale guessing game show modes, evaluate guesses, and reset", async () => {
@@ -683,9 +701,9 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     const pitchGame = page.locator(".pitch-game-view--chords");
     const pitchNavigation = pitchGame.locator(".pitch-game-navigation");
     assert.deepEqual(await pitchNavigation.locator("button").allTextContents(), [
-      "Back to keyboard",
       "Start a new game",
     ]);
+    assert.equal(await pitchGame.getByRole("button", { name: "Back to keyboard" }).count(), 0);
     assert.equal(
       await pitchNavigation.evaluate((element) => getComputedStyle(element).display),
       "flex",
@@ -752,12 +770,12 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     assert.equal(await pitchGame.locator(".pitch-game-panel").isVisible(), false);
     assert.equal(await pitchGame.locator(".pitch-game-guess").textContent(), "");
 
-    await page.getByRole("button", { name: "Back to keyboard" }).click();
+    await returnHome(page);
     await openGame(page, "Scale guessing game");
     const scaleGame = page.locator(".pitch-game-view--scales");
     assert.deepEqual(
       await scaleGame.locator(".pitch-game-navigation button").allTextContents(),
-      ["Back to keyboard", "Start a new game"],
+      ["Start a new game"],
     );
     assert.equal(await scaleGame.locator(".pitch-game-mode-card").count(), 2);
     await scaleGame.getByRole("button", { name: "Identify a scale" }).click();
@@ -885,7 +903,7 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
       ],
     );
 
-    await game.getByRole("button", { name: "Back to keyboard" }).click();
+    await returnHome(page);
     assert.equal(await game.locator(".lower-higher-panel").isVisible(), false);
     assert.equal(await game.locator(".lower-higher-details").textContent(), "");
     assert.equal(await game.locator(".lower-higher-answer-rows fieldset").count(), 0);
@@ -1042,7 +1060,7 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
       ],
     );
 
-    await game.getByRole("button", { name: "Back to keyboard" }).click();
+    await returnHome(page);
     assert.equal(await game.locator(".octave-game-panel").isVisible(), false);
     assert.equal(await game.locator(".octave-game-guess").textContent(), "");
     await openGame(page, "Guess octave game");

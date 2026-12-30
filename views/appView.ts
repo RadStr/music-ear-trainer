@@ -556,14 +556,12 @@ function createLanguageControl(locale: Locale): LanguageControlView {
 }
 
 function createAppHeaderActions(
-  gamesButton: HTMLButtonElement,
   visualizationButton: HTMLButtonElement,
   languageButton: HTMLButtonElement,
 ): HTMLDivElement {
   const actions: HTMLDivElement = document.createElement("div");
   actions.className = "app-header-actions";
   actions.append(
-    gamesButton,
     visualizationButton,
     languageButton,
   );
@@ -587,11 +585,10 @@ function createAppHeader(
   const visualizationSettings: VisualizationSettingsView = createVisualizationSettings();
   const languageControl: LanguageControlView = createLanguageControl(locale);
   const actions: HTMLDivElement = createAppHeaderActions(
-    gamesMenu.button,
     visualizationSettings.button,
     languageControl.button,
   );
-  element.append(brand, volumeControl.element, actions);
+  element.append(brand, gamesMenu.button, volumeControl.element, actions);
   return {
     element,
     volumeInput: volumeControl.input,
@@ -642,7 +639,7 @@ function createGamesMenuDialog(
 function createGamesMenu(): GamesMenuView {
   const button: HTMLButtonElement = document.createElement("button");
   button.type = "button";
-  button.className = "btn btn-outline-primary";
+  button.className = "btn btn-primary btn-lg";
   button.textContent = "Games";
   button.setAttribute("aria-haspopup", "dialog");
   button.setAttribute("aria-controls", "games-menu-dialog");
@@ -683,7 +680,6 @@ function createGamesMenu(): GamesMenuView {
       }
     });
   }
-  button.addEventListener("click", (): void => dialog.showModal());
   return {
     button,
     dialog,

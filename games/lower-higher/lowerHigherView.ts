@@ -22,7 +22,6 @@ export interface LowerHigherAnswerRowView {
 export interface LowerHigherView {
   readonly element: HTMLElement;
   readonly settingsPanel: HTMLElement;
-  readonly backButton: HTMLButtonElement;
   readonly startNewGameButton: HTMLButtonElement;
   readonly form: HTMLFormElement;
   readonly octaveFieldset: OctaveFieldsetView;
@@ -43,16 +42,10 @@ export interface LowerHigherView {
 
 interface LowerHigherNavigationView {
   readonly element: HTMLDivElement;
-  readonly backButton: HTMLButtonElement;
   readonly startNewGameButton: HTMLButtonElement;
 }
 
 function createLowerHigherNavigation(): LowerHigherNavigationView {
-  const backButton: HTMLButtonElement = document.createElement("button");
-  backButton.type = "button";
-  backButton.className = "btn btn-outline-secondary";
-  backButton.textContent = "Back to keyboard";
-
   const startNewGameButton: HTMLButtonElement = document.createElement("button");
   startNewGameButton.type = "button";
   startNewGameButton.className = "btn btn-outline-secondary";
@@ -61,8 +54,8 @@ function createLowerHigherNavigation(): LowerHigherNavigationView {
 
   const element: HTMLDivElement = document.createElement("div");
   element.className = "lower-higher-navigation";
-  element.append(backButton, startNewGameButton);
-  return { element, backButton, startNewGameButton };
+  element.append(startNewGameButton);
+  return { element, startNewGameButton };
 }
 
 interface LowerHigherActionsView {
@@ -352,7 +345,6 @@ export function createLowerHigherView(): LowerHigherView {
   return {
     element,
     settingsPanel,
-    backButton: navigation.backButton,
     startNewGameButton: navigation.startNewGameButton,
     form,
     octaveFieldset,

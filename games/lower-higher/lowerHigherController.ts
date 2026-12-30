@@ -82,9 +82,6 @@ export class LowerHigherController {
     });
     this.view.replayButton.addEventListener("click", (): void => this.playTarget());
     this.view.nextRoundButton.addEventListener("click", (): void => this.startRound());
-    this.view.backButton.addEventListener("click", (): void => {
-      this.resetGame();
-    });
   }
 
   /**

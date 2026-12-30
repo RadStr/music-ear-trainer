@@ -12,7 +12,6 @@ import { createRoundLimitControl } from "../roundLimit";
 export interface GuessOctaveView {
   readonly element: HTMLElement;
   readonly settingsPanel: HTMLElement;
-  readonly backButton: HTMLButtonElement;
   readonly startNewGameButton: HTMLButtonElement;
   readonly form: HTMLFormElement;
   readonly octaveFieldset: OctaveFieldsetView;
@@ -38,16 +37,10 @@ export interface GuessOctaveView {
 
 interface GuessOctaveNavigationView {
   readonly element: HTMLDivElement;
-  readonly backButton: HTMLButtonElement;
   readonly startNewGameButton: HTMLButtonElement;
 }
 
 function createGuessOctaveNavigation(): GuessOctaveNavigationView {
-  const backButton: HTMLButtonElement = document.createElement("button");
-  backButton.type = "button";
-  backButton.className = "btn btn-outline-secondary";
-  backButton.textContent = "Back to keyboard";
-
   const startNewGameButton: HTMLButtonElement = document.createElement("button");
   startNewGameButton.type = "button";
   startNewGameButton.className = "btn btn-outline-secondary";
@@ -56,8 +49,8 @@ function createGuessOctaveNavigation(): GuessOctaveNavigationView {
 
   const element: HTMLDivElement = document.createElement("div");
   element.className = "octave-game-navigation";
-  element.append(backButton, startNewGameButton);
-  return { element, backButton, startNewGameButton };
+  element.append(startNewGameButton);
+  return { element, startNewGameButton };
 }
 
 interface GuessOctaveActionsView {
@@ -334,7 +327,6 @@ export function createGuessOctaveView(): GuessOctaveView {
   return {
     element,
     settingsPanel,
-    backButton: navigation.backButton,
     startNewGameButton: navigation.startNewGameButton,
     form,
     octaveFieldset,

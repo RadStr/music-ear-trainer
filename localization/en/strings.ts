@@ -30,6 +30,8 @@ export const english = {
   "Scale guessing game": "Scale guessing game",
   "Learning games": "Learning games",
   "Games": "Games",
+  "Home": "Home",
+  "Go to home page": "Go to home page",
   "Number of keys (1–88)": "Number of keys (1–88)",
   Sine: "Sine",
   Square: "Square",
@@ -96,7 +98,6 @@ export const english = {
   "Sustain (0–1)": "Sustain (0–1)",
   "Release (seconds)": "Release (seconds)",
   "Reset to default": "Reset to default",
-  "Back to keyboard": "Back to keyboard",
   "Note sequence": "Note sequence",
   "Listen to the sequence, then play the notes in order. Select a numbered note below the keyboard to remove it.":
     "Listen to the sequence, then play the notes in order. Select a numbered note below the keyboard to remove it.",

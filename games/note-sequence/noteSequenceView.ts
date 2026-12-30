@@ -9,7 +9,6 @@ import { createRoundLimitControl } from "../roundLimit";
 
 export interface NoteSequenceView {
   readonly element: HTMLElement;
-  readonly backButton: HTMLButtonElement;
   readonly startNewGameButton: HTMLButtonElement;
   readonly form: HTMLFormElement;
   readonly noteCountInput: HTMLInputElement;
@@ -34,16 +33,10 @@ export interface NoteSequenceView {
 
 interface NoteSequenceNavigationView {
   readonly element: HTMLDivElement;
-  readonly backButton: HTMLButtonElement;
   readonly startNewGameButton: HTMLButtonElement;
 }
 
 function createNoteSequenceNavigation(): NoteSequenceNavigationView {
-  const backButton: HTMLButtonElement = document.createElement("button");
-  backButton.type = "button";
-  backButton.className = "btn btn-outline-secondary";
-  backButton.textContent = "Back to keyboard";
-
   const startNewGameButton: HTMLButtonElement = document.createElement("button");
   startNewGameButton.type = "button";
   startNewGameButton.className = "btn btn-outline-secondary";
@@ -52,8 +45,8 @@ function createNoteSequenceNavigation(): NoteSequenceNavigationView {
 
   const element: HTMLDivElement = document.createElement("div");
   element.className = "note-sequence-navigation";
-  element.append(backButton, startNewGameButton);
-  return { element, backButton, startNewGameButton };
+  element.append(startNewGameButton);
+  return { element, startNewGameButton };
 }
 
 interface NoteSequenceActionsView {
@@ -324,7 +317,6 @@ export function createNoteSequenceView(): NoteSequenceView {
 
   return {
     element,
-    backButton: navigation.backButton,
     startNewGameButton: navigation.startNewGameButton,
     form,
     noteCountInput: noteCount.input,

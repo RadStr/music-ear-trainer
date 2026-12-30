@@ -95,9 +95,6 @@ export class GuessOctaveController {
     this.view.replayButton.addEventListener("click", (): void => this.playTarget());
     this.view.hintButton.addEventListener("click", (): void => this.useHint());
     this.view.nextRoundButton.addEventListener("click", (): void => this.startRound());
-    this.view.backButton.addEventListener("click", (): void => {
-      this.resetGame();
-    });
     this.renderGameKeyboard([4, 5]);
     this.setKeyboardDisabled(true);
   }

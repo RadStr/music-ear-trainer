@@ -2,7 +2,6 @@ import type { GameStatsSummary } from "./gameStats";
 
 export class EndGameView {
   readonly element: HTMLElement;
-  readonly backButton: HTMLButtonElement;
 
   constructor(summary: GameStatsSummary) {
     ensureEndGameStyles();
@@ -26,11 +25,7 @@ export class EndGameView {
       createStat("Rounds", summary.rounds),
     );
 
-    this.backButton = document.createElement("button");
-    this.backButton.type = "button";
-    this.backButton.className = "btn btn-outline-secondary end-game-back-button";
-    this.backButton.textContent = "Back to keyboard";
-    card.append(heading, statsList, this.backButton);
+    card.append(heading, statsList);
     this.element.append(card);
   }
 }
@@ -65,9 +60,6 @@ function ensureEndGameStyles(): void {
     }
     .end-game-card h1 {
       margin-top: 0;
-    }
-    .end-game-card button {
-      margin-top: 1rem;
     }
     .end-game-stats {
       border: 1px solid #777981;

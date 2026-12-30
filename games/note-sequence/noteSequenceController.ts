@@ -108,9 +108,6 @@ export class NoteSequenceController {
         key.disabled = true;
       });
 
-    this.view.backButton.addEventListener("click", (_event: MouseEvent): void => {
-      this.resetGame();
-    });
   }
 
   /**

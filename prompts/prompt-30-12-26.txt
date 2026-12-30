@@ -15,5 +15,11 @@ Make the colors of the lower/higher more red and green on correct/incorrect gues
 
 Also explain it a bit better in the description and fix it in the code to make ti clear that you are comparing the next to the previous one. That is the first row compares the 2nd note to the 1st one, therefore if the second was higher than the first one that the correct answer is higher.
 
-30-12-26:22-16-18 [GitHub Copilot; model: gpt-6-luna] [tokens: pending] [API estimate: pending]
+30-12-26:22-16-18 [GitHub Copilot; model: gpt-6-luna] [tokens: 708222 (input: 704089, cache_read: 697346, cache_write: 6725, output: 4133)] [API estimate: $0.01 USD]
 Commit it please
+
+30-12-26:22-19-02 [GitHub Copilot; model: gpt-6-luna] [tokens: 1877406 (input: 1863062, cache_read: 1772813, cache_write: 90159, output: 14344)] [API estimate: $0.04 USD]
+I dont like that games is together with the settings and language. It should probably swap place with the volume. Also make the games button more prominent/bigger. Also once you choose to play game. Then the games button will be replaced with the Go to home page (but ideally with some shorter name of the button so it does not take that much space). and the back to keyboard button within the game itself should be removed.
+
+30-12-26:22-38-38 [GitHub Copilot; model: gpt-6-luna] [tokens: 227683 (input: 225845, cache_read: 223571, cache_write: 2268, output: 1838)] [API estimate: $0.003 USD]
+Follow-up to 30-12-26:22-19-02 (navigation layout/home action and removal of game back buttons): Commit it

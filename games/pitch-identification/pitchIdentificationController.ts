@@ -121,10 +121,6 @@ export class PitchIdentificationController {
     this.view.finishButton.addEventListener("click", (): void => this.finishGuess());
     this.view.resetButton.addEventListener("click", (): void => this.resetGuess());
     this.view.nextRoundButton.addEventListener("click", (): void => this.startGame(false));
-    this.view.backButton.addEventListener("click", (): void => {
-      this.resetGame();
-    });
-
     renderKeyboard(
       this.view.keyboardContainer,
       GAME_KEY_COUNT,

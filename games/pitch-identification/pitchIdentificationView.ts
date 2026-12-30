@@ -12,7 +12,6 @@ export type PitchGameKind = "chords" | "scales";
 
 export interface PitchIdentificationView {
   readonly element: HTMLElement;
-  readonly backButton: HTMLButtonElement;
   readonly backToModesButton: HTMLButtonElement;
   readonly startNewGameButton: HTMLButtonElement;
   readonly modeMenu: HTMLElement;
@@ -284,10 +283,6 @@ export function createPitchIdentificationView(
 
   const settingsPanel: HTMLElement = document.createElement("section");
   settingsPanel.className = "pitch-game-settings";
-  const backButton: HTMLButtonElement = document.createElement("button");
-  backButton.type = "button";
-  backButton.className = "btn btn-outline-secondary";
-  backButton.textContent = "Back to keyboard";
 
   const heading: HTMLHeadingElement = document.createElement("h1");
   heading.textContent = title;
@@ -391,7 +386,7 @@ export function createPitchIdentificationView(
   startNewGameButton.hidden = true;
   const navigation: HTMLDivElement = document.createElement("div");
   navigation.className = "pitch-game-navigation";
-  navigation.append(backButton, startNewGameButton);
+  navigation.append(startNewGameButton);
   const settingsStatus: HTMLOutputElement = createLiveStatus("pitch-game-status");
   form.append(
     failureLimit.label,
@@ -488,7 +483,6 @@ export function createPitchIdentificationView(
 
   return {
     element,
-    backButton,
     backToModesButton,
     startNewGameButton,
     modeMenu,

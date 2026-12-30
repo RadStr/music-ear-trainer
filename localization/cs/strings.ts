@@ -32,6 +32,8 @@ export const czech = {
   "Scale guessing game": "Hra: hádání stupnic",
   "Learning games": "Hudební hry",
   "Games": "Hry",
+  "Home": "Domů",
+  "Go to home page": "Přejít na úvodní stránku",
   "Number of keys (1–88)": "Počet kláves (1–88)",
   Sine: "Sinusový",
   Square: "Obdélníkový",
@@ -98,7 +100,6 @@ export const czech = {
   "Sustain (0–1)": "Podržení (0–1)",
   "Release (seconds)": "Doznívání (sekundy)",
   "Reset to default": "Obnovit výchozí",
-  "Back to keyboard": "Zpět ke klaviatuře",
   "Note sequence": "Posloupnost tónů",
   "Listen to the sequence, then play the notes in order. Select a numbered note below the keyboard to remove it.":
     "Poslechněte si posloupnost a zahrajte tóny ve správném pořadí. Kliknutím na očíslovaný tón pod klaviaturou jej odeberete.",

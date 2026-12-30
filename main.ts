@@ -18,7 +18,7 @@ import { LocalStorageSettingsStorage } from "./model/local-storage-settings-stor
 import type { AppView } from "./views/appView";
 import { createAppView } from "./views/appView";
 import { createEnvelopeView, type EnvelopeView } from "./views/envelopeView";
-import { installLocalization } from "./localization";
+import { installLocalization, localize } from "./localization";
 import { DEFAULT_LOCALE, isLocale } from "./settings/language-settings";
 
 const settingsStorage: SettingsStorage = new LocalStorageSettingsStorage();
@@ -95,6 +95,21 @@ const guessOctaveController = new GuessOctaveController(
   (midiNote: number, envelope: Envelope) => appController.playNote(midiNote, envelope),
 );
 
+let gameScreenVisible: boolean = false;
+const updateGamesButton = (): void => {
+  const button: HTMLButtonElement = appView.gamesButton;
+  button.textContent = localize(gameScreenVisible ? "Home" : "Games");
+  if (gameScreenVisible) {
+    button.setAttribute("aria-label", localize("Go to home page"));
+    button.removeAttribute("aria-haspopup");
+    button.removeAttribute("aria-controls");
+    return;
+  }
+  button.setAttribute("aria-label", localize("Games"));
+  button.setAttribute("aria-haspopup", "dialog");
+  button.setAttribute("aria-controls", "games-menu-dialog");
+};
+
 /** Ends any active game and shows only the selected game screen. */
 const showGame = (gameView: HTMLElement): void => {
   noteSequenceController.resetGame();
@@ -110,6 +125,8 @@ const showGame = (gameView: HTMLElement): void => {
   lowerHigherView.element.hidden = true;
   guessOctaveView.element.hidden = true;
   gameView.hidden = false;
+  gameScreenVisible = true;
+  updateGamesButton();
 };
 
 appView.gameButton.addEventListener("click", (): void => showGame(noteSequenceView.element));
@@ -132,19 +149,14 @@ const returnToKeyboard = (): void => {
   guessOctaveView.element.hidden = true;
   appView.keyboardScreen.hidden = false;
   appView.visualizationsAside.hidden = false;
+  gameScreenVisible = false;
+  updateGamesButton();
 };
 
-const handleEndGameBackButton = (event: MouseEvent): void => {
-  if (event.target instanceof HTMLElement &&
-      event.target.closest(".end-game-back-button")) {
+appView.gamesButton.addEventListener("click", (): void => {
+  if (gameScreenVisible) {
     returnToKeyboard();
+  } else {
+    appView.gamesDialog.showModal();
   }
-};
-
-noteSequenceView.backButton.addEventListener("click", returnToKeyboard);
-chordGameView.backButton.addEventListener("click", returnToKeyboard);
-scaleGameView.backButton.addEventListener("click", returnToKeyboard);
-lowerHigherView.backButton.addEventListener("click", returnToKeyboard);
-lowerHigherView.element.addEventListener("click", handleEndGameBackButton);
-guessOctaveView.backButton.addEventListener("click", returnToKeyboard);
-guessOctaveView.element.addEventListener("click", handleEndGameBackButton);
+});
