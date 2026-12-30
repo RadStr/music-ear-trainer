@@ -134,20 +134,17 @@ const returnToKeyboard = (): void => {
   appView.visualizationsAside.hidden = false;
 };
 
+const handleEndGameBackButton = (event: MouseEvent): void => {
+  if (event.target instanceof HTMLElement &&
+      event.target.closest(".end-game-back-button")) {
+    returnToKeyboard();
+  }
+};
+
 noteSequenceView.backButton.addEventListener("click", returnToKeyboard);
 chordGameView.backButton.addEventListener("click", returnToKeyboard);
 scaleGameView.backButton.addEventListener("click", returnToKeyboard);
 lowerHigherView.backButton.addEventListener("click", returnToKeyboard);
-lowerHigherView.element.addEventListener("click", (event: MouseEvent): void => {
-  if (event.target instanceof HTMLElement &&
-      event.target.closest(".end-game-back-button")) {
-    returnToKeyboard();
-  }
-});
+lowerHigherView.element.addEventListener("click", handleEndGameBackButton);
 guessOctaveView.backButton.addEventListener("click", returnToKeyboard);
-guessOctaveView.element.addEventListener("click", (event: MouseEvent): void => {
-  if (event.target instanceof HTMLElement &&
-      event.target.closest(".end-game-back-button")) {
-    returnToKeyboard();
-  }
-});
+guessOctaveView.element.addEventListener("click", handleEndGameBackButton);
