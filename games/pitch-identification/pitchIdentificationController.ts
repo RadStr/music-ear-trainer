@@ -13,7 +13,7 @@ import { RoundLimit } from "../roundLimit";
 import { EndGameView } from "../endGameView";
 import {
   addNextRoundButtonListener,
-  resetGameView,
+  resetGameLifecycle,
   showEndGame,
 } from "../gameLifecycle";
 
@@ -151,10 +151,7 @@ export class PitchIdentificationController {
    * Clears every pitch-game state and restores the initial settings view.
    */
   resetGame(): void {
-    this.stats.reset();
     this.gameActive = false;
-    resetGameView(this.view, this.endGameView);
-    this.endGameView = undefined;
     this.stopPlayback();
     this.releaseKeyboardVoices();
     this.targetNotes = [];
@@ -165,14 +162,17 @@ export class PitchIdentificationController {
     this.gameMode =
       this.kind === "chords" ? "random-notes" : "identify-pattern";
     this.failureLimit = this.view.failureLimitInput.valueAsNumber || 3;
-    this.hints.reset(this.view.hintLimitInput.valueAsNumber || 0);
+    resetGameLifecycle(this.view, this.stats, this.endGameView, {
+      hints: this.hints,
+      hintLimitInput: this.view.hintLimitInput,
+      hintButton: this.view.hintButton,
+    });
+    this.endGameView = undefined;
     this.view.modeMenu.hidden = false;
     this.view.form.hidden = true;
     this.view.backToModesButton.hidden = true;
     this.view.settingsStatus.textContent = "";
     this.view.failureLimitInput.setCustomValidity("");
-    this.view.hintLimitInput.setCustomValidity("");
-    this.view.hintButton.disabled = true;
     this.view.playGuessButton.hidden = false;
     this.view.playGuessButton.disabled = true;
     this.view.finishButton.hidden = false;
@@ -199,7 +199,6 @@ export class PitchIdentificationController {
       ?.replaceChildren();
     this.setKeyboardDisabled(true);
     this.updateAttemptsOutput();
-    this.hints.updateView();
     this.renderGuess();
   }
 

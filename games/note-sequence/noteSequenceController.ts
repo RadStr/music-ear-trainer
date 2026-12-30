@@ -12,7 +12,7 @@ import { RoundLimit } from "../roundLimit";
 import { EndGameView } from "../endGameView";
 import {
   addNextRoundButtonListener,
-  resetGameView,
+  resetGameLifecycle,
   showEndGame,
 } from "../gameLifecycle";
 
@@ -124,10 +124,7 @@ export class NoteSequenceController {
    * Clears every sequence-game state and restores the selection-ready view.
    */
   resetGame(): void {
-    this.stats.reset();
     this.gameActive = false;
-    resetGameView(this.view, this.endGameView);
-    this.endGameView = undefined;
     this.stopPlayback();
     this.releaseKeyboardVoices();
     this.sequence = [];
@@ -136,11 +133,14 @@ export class NoteSequenceController {
     this.submitted = false;
     this.failedGuesses = 0;
     this.failureLimit = this.view.failureLimitInput.valueAsNumber || 3;
-    this.hints.reset(this.view.hintLimitInput.valueAsNumber || 0);
+    resetGameLifecycle(this.view, this.stats, this.endGameView, {
+      hints: this.hints,
+      hintLimitInput: this.view.hintLimitInput,
+      hintButton: this.view.hintButton,
+    });
+    this.endGameView = undefined;
     this.view.noteCountInput.setCustomValidity("");
     this.view.failureLimitInput.setCustomValidity("");
-    this.view.hintLimitInput.setCustomValidity("");
-    this.view.hintButton.disabled = true;
     this.view.playMySequenceButton.hidden = false;
     this.view.playMySequenceButton.disabled = true;
     this.view.finishButton.hidden = false;
@@ -149,7 +149,6 @@ export class NoteSequenceController {
     this.view.resetButton.disabled = true;
     this.setKeyboardDisabled(true);
     this.updateAttemptsOutput();
-    this.hints.updateView();
     this.renderGuess();
   }
 

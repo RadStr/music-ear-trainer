@@ -22,7 +22,7 @@ import { RoundLimit } from "../roundLimit";
 import { EndGameView } from "../endGameView";
 import {
   addNextRoundButtonListener,
-  resetGameView,
+  resetGameLifecycle,
   showEndGame,
 } from "../gameLifecycle";
 
@@ -98,10 +98,7 @@ export class LowerHigherController {
    * Clears every lower/higher state and restores the settings view.
    */
   resetGame(): void {
-    this.stats.reset();
     this.gameActive = false;
-    resetGameView(this.view, this.endGameView);
-    this.endGameView = undefined;
     this.stopPlayback();
     this.targetNotes = [];
     this.answerRows = [];
@@ -113,6 +110,8 @@ export class LowerHigherController {
     this.notesPerRound = 2;
     this.roundLimit.reset(this.view.roundLimitInput);
     this.view.noteCountInput.setCustomValidity("");
+    resetGameLifecycle(this.view, this.stats, this.endGameView);
+    this.endGameView = undefined;
     this.view.settingsStatus.textContent = "";
     this.view.answerRowsContainer.replaceChildren();
     this.view.details.replaceChildren();

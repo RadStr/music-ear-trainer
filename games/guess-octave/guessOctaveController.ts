@@ -22,7 +22,7 @@ import {
 import { localize } from "../../localization";
 import {
   addNextRoundButtonListener,
-  resetGameView,
+  resetGameLifecycle,
   showEndGame,
 } from "../gameLifecycle";
 
@@ -114,8 +114,6 @@ export class GuessOctaveController {
    */
   resetGame(): void {
     this.gameActive = false;
-    resetGameView(this.view, this.endGameView);
-    this.endGameView = undefined;
     this.stopPlayback();
     this.targetNote = 0;
     this.targetPitchClass = 0;
@@ -124,25 +122,26 @@ export class GuessOctaveController {
     this.roundOver = false;
     this.removedHintOctaves.clear();
     this.guessesAllowed = this.view.guessLimitInput.valueAsNumber || 3;
-    this.hints.reset(this.view.hintLimitInput.valueAsNumber || 0);
     this.view.settingsStatus.textContent = "";
     this.view.statsOutput.textContent = "";
     this.view.statsOutput.hidden = true;
     this.roundNumber = 0;
     this.view.roundOutput.textContent = "Round: 0 / 0";
     this.view.scoreOutput.textContent = "Score: 0";
-    this.stats.reset();
-    this.view.hintLimitInput.setCustomValidity("");
     this.view.guessLimitInput.setCustomValidity("");
     this.view.roundLimitInput.setCustomValidity("");
-    this.view.hintButton.disabled = true;
     this.view.details.replaceChildren();
     this.view.guessList.replaceChildren();
     this.restoreHintKeys();
     this.applyUnselectedSettingOctaves();
     this.setKeyboardDisabled(true);
     this.updateAttemptsOutput();
-    this.hints.updateView();
+    resetGameLifecycle(this.view, this.stats, this.endGameView, {
+      hints: this.hints,
+      hintLimitInput: this.view.hintLimitInput,
+      hintButton: this.view.hintButton,
+    });
+    this.endGameView = undefined;
   }
 
   /**

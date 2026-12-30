@@ -1,6 +1,7 @@
 import { localize } from "../localization";
 import { EndGameView } from "./endGameView";
 import type { GameStats } from "./gameStats";
+import type { Hints } from "./hints";
 
 export interface GameLifecycleView {
   readonly element: HTMLElement;
@@ -11,6 +12,12 @@ export interface GameLifecycleView {
   readonly replayButton: HTMLButtonElement;
   readonly nextRoundButton: HTMLButtonElement;
   readonly status: HTMLElement;
+}
+
+export interface GameHintLifecycle {
+  readonly hints: Hints;
+  readonly hintLimitInput: HTMLInputElement;
+  readonly hintButton: HTMLButtonElement;
 }
 
 /**
@@ -36,14 +43,19 @@ export function addNextRoundButtonListener(
 }
 
 /**
- * Restores shared game controls and removes any previous end-game summary.
+ * Resets shared game state, controls, optional hint state, and any prior summary.
  * @param view The game view with common lifecycle controls.
+ * @param stats The game statistics to clear.
  * @param endGameView The summary view to remove, if present.
+ * @param gameHints The game's hint controls, when it has hints.
  */
-export function resetGameView(
+export function resetGameLifecycle(
   view: GameLifecycleView,
+  stats: GameStats,
   endGameView: EndGameView | undefined,
+  gameHints?: GameHintLifecycle,
 ): void {
+  stats.reset();
   endGameView?.element.remove();
   view.settingsPanel.hidden = false;
   view.gamePanel.hidden = true;
@@ -54,6 +66,12 @@ export function resetGameView(
   view.replayButton.disabled = true;
   view.nextRoundButton.hidden = true;
   view.nextRoundButton.textContent = localize("Next round");
+  if (gameHints) {
+    gameHints.hintLimitInput.setCustomValidity("");
+    gameHints.hints.reset(gameHints.hintLimitInput.valueAsNumber || 0);
+    gameHints.hintButton.disabled = true;
+    gameHints.hints.updateView();
+  }
 }
 
 /**
