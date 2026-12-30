@@ -81,7 +81,13 @@ export class LowerHigherController {
       this.resetGame();
     });
     this.view.replayButton.addEventListener("click", (): void => this.playTarget());
-    this.view.nextRoundButton.addEventListener("click", (): void => this.startRound());
+    this.view.nextRoundButton.addEventListener("click", (): void => {
+      if (this.roundLimit.complete) {
+        this.endGame();
+      } else {
+        this.startRound();
+      }
+    });
   }
 
   /**
@@ -111,6 +117,7 @@ export class LowerHigherController {
     this.view.replayButton.hidden = false;
     this.view.replayButton.disabled = true;
     this.view.nextRoundButton.hidden = true;
+    this.view.nextRoundButton.textContent = localize("Next round");
     this.view.answerRowsContainer.replaceChildren();
     this.view.status.textContent = "";
     this.view.details.replaceChildren();
@@ -210,6 +217,7 @@ export class LowerHigherController {
     this.view.replayButton.disabled = false;
     this.view.replayButton.hidden = false;
     this.view.nextRoundButton.hidden = true;
+    this.view.nextRoundButton.textContent = localize("Next round");
     this.answerRows = this.view.createAnswerRows(this.answeredComparisons.length);
     for (const [comparisonIndex, row] of this.answerRows.entries()) {
       for (const { answer, button } of row.answerButtons) {
@@ -362,10 +370,9 @@ export class LowerHigherController {
       `Round complete. Correct ${this.correctComparisons} of ${totalComparisons}; score: ${formatScore(points)}.`,
     );
     if (this.roundLimit.complete) {
-      this.endGame();
-    } else {
-      this.view.nextRoundButton.hidden = false;
+      this.view.nextRoundButton.textContent = localize("End game");
     }
+    this.view.nextRoundButton.hidden = false;
   }
 
   private targetComparison(
@@ -421,14 +428,11 @@ export class LowerHigherController {
   }
 
   private endGame(): void {
-    this.gameActive = false;
-    this.roundComplete = true;
-    this.stopPlayback();
-    this.view.replayButton.hidden = true;
-    this.view.nextRoundButton.hidden = true;
+    const summaryView: EndGameView = new EndGameView(this.stats.summary());
+    this.resetGame();
     this.view.settingsPanel.hidden = true;
     this.view.gamePanel.hidden = true;
-    this.endGameView = new EndGameView(this.stats.summary());
+    this.endGameView = summaryView;
     this.view.element.append(this.endGameView.element);
   }
 

@@ -42,7 +42,9 @@ Listen to a sequence of 2–20 notes drawn from the octaves you select (or all o
 
 #### Guess octave
 
-Listen to a note and click any key of the octave it belongs to; the clicked octave plays the heard pitch in that octave, so a wrong octave plays the same pitch class one or more octaves away. The clicked key turns green when its octave is right and red when it is wrong. Choose the octave range, the number of guesses, and how many hints are allowed per round.
+Listen to a note and click any key of the octave it belongs to; the clicked octave plays the heard pitch in that octave, so a wrong octave plays the same pitch class one or more octaves away. The clicked key turns green when its octave is right and red when it is wrong. When the round ends, the target key is highlighted even if all guesses were wrong. Choose the octave range, the number of guesses, and how many hints are allowed per round.
+
+Games pause after each completed round. Select **Next round** to continue; after the configured final round, **End game** opens the game summary.
 
 Use the language button in the top-right header to switch between English and Czech. Translations that are AI-generated are labeled with **(AI)**.
 

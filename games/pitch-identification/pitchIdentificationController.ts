@@ -10,6 +10,7 @@ import { DefaultHints, type Hints } from "../hints";
 import { DefaultGameStats, type GameStats } from "../gameStats";
 import { localize } from "../../localization";
 import { RoundLimit } from "../roundLimit";
+import { EndGameView } from "../endGameView";
 
 const FIRST_GAME_NOTE: number = 60;
 const GAME_KEY_COUNT: number = 25;
@@ -33,6 +34,7 @@ export class PitchIdentificationController {
   private readonly patterns: readonly PitchPattern[];
   private readonly playNote: (midiNote: number, envelope: Envelope) => PlayingAudio;
   private readonly roundLimit: RoundLimit = new RoundLimit();
+  private endGameView: EndGameView | undefined;
   private readonly winEffects: readonly Effect[] = [
     new ConfettiEffect(),
     new ExplodingTextEffect(),
@@ -120,7 +122,13 @@ export class PitchIdentificationController {
     this.view.playGuessButton.addEventListener("click", (): void => this.playGuessNotes());
     this.view.finishButton.addEventListener("click", (): void => this.finishGuess());
     this.view.resetButton.addEventListener("click", (): void => this.resetGuess());
-    this.view.nextRoundButton.addEventListener("click", (): void => this.startGame(false));
+    this.view.nextRoundButton.addEventListener("click", (): void => {
+      if (this.roundLimit.complete) {
+        this.endGame();
+      } else {
+        this.startGame(false);
+      }
+    });
     renderKeyboard(
       this.view.keyboardContainer,
       GAME_KEY_COUNT,
@@ -141,6 +149,8 @@ export class PitchIdentificationController {
   resetGame(): void {
     this.stats.reset();
     this.gameActive = false;
+    this.endGameView?.element.remove();
+    this.endGameView = undefined;
     this.stopPlayback();
     this.releaseKeyboardVoices();
     this.targetNotes = [];
@@ -153,6 +163,7 @@ export class PitchIdentificationController {
     this.failureLimit = this.view.failureLimitInput.valueAsNumber || 3;
     this.hints.reset(this.view.hintLimitInput.valueAsNumber || 0);
     this.view.gamePanel.hidden = true;
+    this.view.settingsPanel.hidden = false;
     this.view.modeMenu.hidden = false;
     this.view.form.hidden = true;
     this.view.backToModesButton.hidden = true;
@@ -171,6 +182,7 @@ export class PitchIdentificationController {
     this.view.resetButton.hidden = false;
     this.view.resetButton.disabled = true;
     this.view.nextRoundButton.hidden = true;
+    this.view.nextRoundButton.textContent = localize("Next round");
     this.view.answerOptions
       .querySelectorAll<HTMLInputElement>('input[type="radio"]')
       .forEach((input: HTMLInputElement): void => {
@@ -300,6 +312,7 @@ export class PitchIdentificationController {
     this.view.finishButton.hidden = false;
     this.view.resetButton.disabled = false;
     this.view.nextRoundButton.hidden = true;
+    this.view.nextRoundButton.textContent = localize("Next round");
     this.view.status.textContent = "";
     this.view.attemptsOutput.textContent = "";
     this.view.answerOptions
@@ -484,11 +497,19 @@ export class PitchIdentificationController {
       this.view.playGuessButton.hidden = true;
       this.view.resetButton.hidden = true;
       this.view.finishButton.hidden = true;
-      this.view.nextRoundButton.hidden = this.roundLimit.complete;
+      this.view.nextRoundButton.hidden = false;
+      this.view.nextRoundButton.textContent = localize(
+        this.roundLimit.complete ? "End game" : "Next round",
+      );
+      this.stats.recordRound({
+        wrongGuesses: this.failedGuesses,
+        correctGuesses: isCorrect ? 1 : 0,
+        points: isCorrect ? 1 : 0,
+      });
       this.renderAnswerDetails();
       this.view.status.textContent = isCorrect
         ? "Correct! Well done."
-        : "No guesses left. Review the answer, then start a new round.";
+        : localize("Review the answer, then continue when ready.");
     } else {
       if (this.gameMode === "identify-pattern") {
         this.submitted = false;
@@ -505,6 +526,18 @@ export class PitchIdentificationController {
       }
     }
     this.hints.updateView();
+  }
+
+  /**
+   * Stops the completed game and presents its summary.
+   */
+  private endGame(): void {
+    const summaryView: EndGameView = new EndGameView(this.stats.summary());
+    this.resetGame();
+    this.view.settingsPanel.hidden = true;
+    this.view.gamePanel.hidden = true;
+    this.endGameView = summaryView;
+    this.view.element.append(this.endGameView.element);
   }
 
   private useHint(): void {

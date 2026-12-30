@@ -12,6 +12,7 @@ export type PitchGameKind = "chords" | "scales";
 
 export interface PitchIdentificationView {
   readonly element: HTMLElement;
+  readonly settingsPanel: HTMLElement;
   readonly backToModesButton: HTMLButtonElement;
   readonly startNewGameButton: HTMLButtonElement;
   readonly modeMenu: HTMLElement;
@@ -483,6 +484,7 @@ export function createPitchIdentificationView(
 
   return {
     element,
+    settingsPanel,
     backToModesButton,
     startNewGameButton,
     modeMenu,

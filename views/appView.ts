@@ -1278,10 +1278,10 @@ const APP_VIEW_STYLES: string = `
       justify-content: flex-end;
     }
     .app-games-button {
-      background: linear-gradient(135deg, #0f766e, #0e7490 58%, #4338ca);
-      border: 2px solid #a7f3d0;
-      border-radius: 1.2rem 1.8rem 0.55rem 1.8rem;
-      box-shadow: 0 3px 0 #134e4a, 0 0 0 3px #0f766e1a;
+      background: #0f766e;
+      border: 2px solid #0b5c54;
+      border-radius: 0.5rem;
+      box-shadow: 0 3px 0 #064e3b;
       color: #fff;
       font-size: 1.08rem;
       font-weight: 750;
@@ -1289,12 +1289,12 @@ const APP_VIEW_STYLES: string = `
       min-height: 3.25rem;
       min-width: 6.5rem;
       padding: 0.72rem 1.25rem;
-      transition: filter 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+      transition: background-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
     }
     .app-games-button:hover {
-      box-shadow: 0 4px 0 #134e4a, 0 0 0 4px #0f766e26;
+      background: #0b5c54;
+      box-shadow: 0 4px 0 #064e3b;
       color: #fff;
-      filter: brightness(1.08);
       transform: translateY(-1px);
     }
     .app-games-button:focus-visible {

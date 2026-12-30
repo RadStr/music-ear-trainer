@@ -9,6 +9,7 @@ import { createRoundLimitControl } from "../roundLimit";
 
 export interface NoteSequenceView {
   readonly element: HTMLElement;
+  readonly settingsPanel: HTMLElement;
   readonly startNewGameButton: HTMLButtonElement;
   readonly form: HTMLFormElement;
   readonly noteCountInput: HTMLInputElement;
@@ -317,6 +318,7 @@ export function createNoteSequenceView(): NoteSequenceView {
 
   return {
     element,
+    settingsPanel,
     startNewGameButton: navigation.startNewGameButton,
     form,
     noteCountInput: noteCount.input,

@@ -9,6 +9,7 @@ import { DefaultHints, type Hints } from "../hints";
 import { DefaultGameStats, type GameStats } from "../gameStats";
 import { localize } from "../../localization";
 import { RoundLimit } from "../roundLimit";
+import { EndGameView } from "../endGameView";
 
 const FIRST_GAME_NOTE: number = 60;
 const GAME_KEY_COUNT: number = 25;
@@ -29,6 +30,7 @@ export class NoteSequenceController {
   private readonly stats: GameStats;
   private readonly playNote: (midiNote: number, envelope: Envelope) => PlayingAudio;
   private readonly roundLimit: RoundLimit = new RoundLimit();
+  private endGameView: EndGameView | undefined;
   private readonly winEffects: readonly Effect[] = [
     new ConfettiEffect(),
     new ExplodingTextEffect(),
@@ -88,7 +90,11 @@ export class NoteSequenceController {
       this.resetGuess();
     });
     this.view.nextRoundButton.addEventListener("click", (_event: MouseEvent): void => {
-      this.startGame(false);
+      if (this.roundLimit.complete) {
+        this.endGame();
+      } else {
+        this.startGame(false);
+      }
     });
 
     renderKeyboard(
@@ -116,6 +122,8 @@ export class NoteSequenceController {
   resetGame(): void {
     this.stats.reset();
     this.gameActive = false;
+    this.endGameView?.element.remove();
+    this.endGameView = undefined;
     this.stopPlayback();
     this.releaseKeyboardVoices();
     this.sequence = [];
@@ -126,6 +134,7 @@ export class NoteSequenceController {
     this.failureLimit = this.view.failureLimitInput.valueAsNumber || 3;
     this.hints.reset(this.view.hintLimitInput.valueAsNumber || 0);
     this.view.gamePanel.hidden = true;
+    this.view.settingsPanel.hidden = false;
     this.view.form.hidden = false;
     this.view.startNewGameButton.hidden = true;
     this.view.status.textContent = "";
@@ -142,6 +151,7 @@ export class NoteSequenceController {
     this.view.resetButton.hidden = false;
     this.view.resetButton.disabled = true;
     this.view.nextRoundButton.hidden = true;
+    this.view.nextRoundButton.textContent = localize("Next round");
     this.setKeyboardDisabled(true);
     this.updateAttemptsOutput();
     this.hints.updateView();
@@ -222,6 +232,7 @@ export class NoteSequenceController {
     this.view.resetButton.disabled = false;
     this.view.resetButton.hidden = false;
     this.view.nextRoundButton.hidden = true;
+    this.view.nextRoundButton.textContent = localize("Next round");
     this.setKeyboardDisabled(false);
     this.updateAttemptsOutput();
     this.hints.updateView();
@@ -364,7 +375,15 @@ export class NoteSequenceController {
       this.view.playMySequenceButton.hidden = true;
       this.view.resetButton.hidden = true;
       this.view.finishButton.hidden = true;
-      this.view.nextRoundButton.hidden = this.roundLimit.complete;
+      this.view.nextRoundButton.hidden = false;
+      this.view.nextRoundButton.textContent = localize(
+        this.roundLimit.complete ? "End game" : "Next round",
+      );
+      this.stats.recordRound({
+        wrongGuesses: this.failedGuesses,
+        correctGuesses: isCorrect ? 1 : 0,
+        points: isCorrect ? 1 : 0,
+      });
     }
 
     this.setKeyboardDisabled(true);
@@ -378,7 +397,9 @@ export class NoteSequenceController {
       }
       this.view.status.textContent = "Correct! You got the whole sequence.";
     } else if (gameFinished) {
-      this.view.status.textContent = "No guesses left. Start a new game when ready.";
+      this.view.status.textContent = localize(
+        "No guesses left. Review the sequence, then continue when ready.",
+      );
     } else {
       this.view.status.textContent =
         "Not quite. Reset keys to enter another guess.";
@@ -445,6 +466,18 @@ export class NoteSequenceController {
   private showSettingsForValidation(): void {
     this.view.form.hidden = false;
     this.view.startNewGameButton.hidden = true;
+  }
+
+  /**
+   * Stops the completed game and presents its summary.
+   */
+  private endGame(): void {
+    const summaryView: EndGameView = new EndGameView(this.stats.summary());
+    this.resetGame();
+    this.view.settingsPanel.hidden = true;
+    this.view.gamePanel.hidden = true;
+    this.endGameView = summaryView;
+    this.view.element.append(this.endGameView.element);
   }
 
   private setKeyboardDisabled(disabled: boolean): void {

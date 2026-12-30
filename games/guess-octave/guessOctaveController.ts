@@ -94,7 +94,13 @@ export class GuessOctaveController {
     });
     this.view.replayButton.addEventListener("click", (): void => this.playTarget());
     this.view.hintButton.addEventListener("click", (): void => this.useHint());
-    this.view.nextRoundButton.addEventListener("click", (): void => this.startRound());
+    this.view.nextRoundButton.addEventListener("click", (): void => {
+      if (this.roundNumber >= this.roundsAllowed) {
+        this.endGame();
+      } else {
+        this.startRound();
+      }
+    });
     this.renderGameKeyboard([4, 5]);
     this.setKeyboardDisabled(true);
   }
@@ -134,6 +140,7 @@ export class GuessOctaveController {
     this.view.replayButton.disabled = true;
     this.view.hintButton.disabled = true;
     this.view.nextRoundButton.hidden = true;
+    this.view.nextRoundButton.textContent = localize("Next round");
     this.view.status.textContent = "";
     this.view.details.replaceChildren();
     this.view.guessList.replaceChildren();
@@ -210,7 +217,6 @@ export class GuessOctaveController {
       return;
     }
     if (this.roundNumber >= this.roundsAllowed) {
-      this.endGame();
       return;
     }
     this.roundNumber += 1;
@@ -244,6 +250,7 @@ export class GuessOctaveController {
     this.view.replayButton.disabled = false;
     this.view.replayButton.hidden = false;
     this.view.nextRoundButton.hidden = true;
+    this.view.nextRoundButton.textContent = localize("Next round");
     this.view.hintButton.disabled = false;
     this.renderGameKeyboard(octaves, lowest, highest);
     this.setKeyboardDisabled(false);
@@ -372,6 +379,7 @@ export class GuessOctaveController {
     this.view.replayButton.hidden = true;
     this.view.hintButton.disabled = true;
     this.renderGuesses();
+    this.markTargetKey();
     const noteText: string = midiNoteName(this.targetNote);
     this.view.details.replaceChildren(this.createAnswerDetails(noteText));
     if (isCorrect) {
@@ -405,29 +413,21 @@ export class GuessOctaveController {
         points: 0,
       };
       this.stats.recordRound(round);
-      this.view.status.textContent =
-        `No guesses left. The note was ${noteText}. Start a new round.`;
+      this.view.status.textContent = `No guesses left. The note was ${noteText}.`;
     }
     this.view.scoreOutput.textContent = `Score: ${this.stats.summary().points}`;
-    if (this.roundNumber >= this.roundsAllowed) {
-      this.endGame();
-    } else {
-      this.view.nextRoundButton.hidden = false;
-    }
+    this.view.nextRoundButton.textContent = localize(
+      this.roundNumber >= this.roundsAllowed ? "End game" : "Next round",
+    );
+    this.view.nextRoundButton.hidden = false;
   }
 
   private endGame(): void {
-    this.gameActive = false;
-    this.roundOver = true;
-    this.stopPlayback();
-    this.setKeyboardDisabled(true);
-    this.view.replayButton.hidden = true;
-    this.view.nextRoundButton.hidden = true;
-    this.view.hintButton.disabled = true;
-    this.view.statsOutput.hidden = true;
+    const summaryView: EndGameView = new EndGameView(this.stats.summary());
+    this.resetGame();
     this.view.settingsPanel.hidden = true;
     this.view.gamePanel.hidden = true;
-    this.endGameView = new EndGameView(this.stats.summary());
+    this.endGameView = summaryView;
     this.view.element.append(this.endGameView.element);
   }
 
@@ -453,16 +453,20 @@ export class GuessOctaveController {
       isCorrect ? "guess-feedback--correct" : "guess-feedback--incorrect",
     );
     if (isCorrect) {
-      const targetNote: number = octavePitchMidi(
-        this.targetOctave,
-        this.targetPitchClass,
-      );
-      const targetKey: HTMLButtonElement | null =
-        this.view.keyboardContainer.querySelector<HTMLButtonElement>(
-          `[aria-label="${midiNoteName(targetNote)}"]`,
-        );
-      targetKey?.classList.add("octave-target-key");
+      this.markTargetKey();
     }
+  }
+
+  private markTargetKey(): void {
+    const targetNote: number = octavePitchMidi(
+      this.targetOctave,
+      this.targetPitchClass,
+    );
+    const targetKey: HTMLButtonElement | null =
+      this.view.keyboardContainer.querySelector<HTMLButtonElement>(
+        `[aria-label="${midiNoteName(targetNote)}"]`,
+      );
+    targetKey?.classList.add("octave-target-key");
   }
 
   private createAnswerDetails(noteText: string): HTMLParagraphElement {

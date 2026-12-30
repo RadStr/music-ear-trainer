@@ -164,19 +164,26 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
         width: bounds.width,
         height: bounds.height,
         backgroundImage: style.backgroundImage,
+        backgroundColor: style.backgroundColor,
         borderRadius: style.borderRadius,
         identityGap: getComputedStyle(button.parentElement).gap,
       };
     });
     assert.ok(gamesButtonStyle.width > 95 && gamesButtonStyle.height > 50);
-    assert.match(gamesButtonStyle.backgroundImage, /^linear-gradient/);
-    assert.notEqual(gamesButtonStyle.borderRadius, "0.375rem");
+    assert.equal(gamesButtonStyle.backgroundImage, "none");
+    assert.equal(gamesButtonStyle.backgroundColor, "rgb(15, 118, 110)");
+    assert.ok(Number.parseFloat(gamesButtonStyle.borderRadius) <= 12);
     const identityGap = Number.parseFloat(gamesButtonStyle.identityGap);
     assert.ok(identityGap > 0 && identityGap <= 16);
     await gamesButton.hover();
-    assert.match(
-      await gamesButton.evaluate((button) => getComputedStyle(button).filter),
-      /brightness/,
+    await page.waitForFunction(() => {
+      const button = document.querySelector(".app-games-button");
+      return button !== null &&
+        getComputedStyle(button).backgroundColor === "rgb(11, 92, 84)";
+    });
+    assert.equal(
+      await gamesButton.evaluate((button) => getComputedStyle(button).backgroundColor),
+      "rgb(11, 92, 84)",
     );
     await gamesButton.focus();
     assert.equal(
@@ -665,6 +672,7 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     );
 
     await page.locator("#sequence-note-count").fill("1");
+    await page.locator("#sequence-round-limit").fill("2");
     assert.equal(
       await page
         .locator(".note-sequence-randomize")
@@ -726,17 +734,22 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     );
     assert.equal(await page.locator(".exploding-text-effect").textContent(), "Correct!");
 
-    await sequenceGame.getByRole("button", { name: "Start a new game" }).click();
-    assert.equal(await sequenceGame.locator(".note-sequence-controls").isVisible(), true);
+    assert.equal(await sequenceGame.getByRole("button", { name: "Next round" }).isVisible(), true);
+    assert.equal(await sequenceGame.locator(".end-game-stats").count(), 0);
+    await sequenceGame.getByRole("button", { name: "Next round" }).click();
+    await sequenceGame.getByRole("button", { name: "C4", exact: true }).click();
+    await sequenceFinishButton.click();
+    assert.equal(await sequenceGame.getByRole("button", { name: "End game" }).isVisible(), true);
+    assert.equal(await sequenceGame.locator(".end-game-stats").count(), 0);
+    await sequenceGame.getByRole("button", { name: "End game" }).click();
+    assert.equal(await sequenceGame.locator(".end-game-stats").count(), 1);
     assert.equal(await sequenceGame.locator(".note-sequence-game-panel").isVisible(), false);
-    assert.equal(await sequenceGame.locator(".note-sequence-guess").textContent(), "");
-    assert.equal(
-      await sequenceGame.getByRole("button", { name: "Start a new game" }).isVisible(),
-      false,
-    );
     await returnHome(page);
     assert.equal(await sequenceGame.isVisible(), false);
     assert.equal(await sequenceGame.locator(".note-sequence-guess").textContent(), "");
+    await openGame(page, "Note sequence game");
+    assert.equal(await sequenceGame.locator(".note-sequence-controls").isVisible(), true);
+    assert.equal(await sequenceGame.locator(".note-sequence-game-panel").isVisible(), false);
   });
 
   test("chord and notes game and scale guessing game show modes, evaluate guesses, and reset", async () => {
@@ -757,6 +770,8 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
 
     await pitchGame.getByRole("button", { name: "Identify 3 random notes" }).click();
     assert.equal(await pitchGame.locator(".pitch-game-controls").isVisible(), true);
+    await pitchGame.locator("#chords-failure-limit").fill("1");
+    await pitchGame.locator("#chords-round-limit").fill("1");
     await page.evaluate(() => {
       Math.random = () => 0.999999;
     });
@@ -807,7 +822,12 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
       ],
     );
 
-    await pitchGame.getByRole("button", { name: "Start a new game" }).click();
+    assert.equal(await pitchGame.getByRole("button", { name: "End game" }).isVisible(), true);
+    assert.equal(await pitchGame.locator(".end-game-stats").count(), 0);
+    await pitchGame.getByRole("button", { name: "End game" }).click();
+    assert.equal(await pitchGame.locator(".end-game-stats").count(), 1);
+    await returnHome(page);
+    await openGame(page, "Chord and notes game");
     assert.equal(await pitchGame.locator(".pitch-game-mode-card").count(), 3);
     assert.equal(await pitchGame.locator(".pitch-game-controls").isVisible(), false);
     assert.equal(await pitchGame.locator(".pitch-game-panel").isVisible(), false);
@@ -823,6 +843,17 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     assert.equal(await scaleGame.locator(".pitch-game-mode-card").count(), 2);
     await scaleGame.getByRole("button", { name: "Identify a scale" }).click();
     assert.equal(await scaleGame.locator(".pitch-game-controls").isVisible(), true);
+    await scaleGame.locator("#scales-failure-limit").fill("1");
+    await scaleGame.locator("#scales-round-limit").fill("1");
+    await page.evaluate(() => {
+      Math.random = () => 0;
+    });
+    await page.getByRole("button", { name: "Start new game" }).click();
+    await scaleGame.locator(".pitch-game-answer-options input[type='radio']").last().check();
+    await scaleGame.getByRole("button", { name: "Finish guess" }).click();
+    assert.equal(await scaleGame.getByRole("button", { name: "End game" }).isVisible(), true);
+    await scaleGame.getByRole("button", { name: "End game" }).click();
+    assert.equal(await scaleGame.locator(".end-game-stats").count(), 1);
   });
 
   test("lower or higher game compares a note sequence and scores the correct ratio", async () => {
@@ -905,6 +936,11 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
       incorrect: false,
       background: "rgb(25, 135, 84)",
     });
+    await page.waitForFunction(() => {
+      const button = document.querySelectorAll(".lower-higher-answer-rows button")[29];
+      return button !== undefined &&
+        getComputedStyle(button).backgroundColor === "rgb(220, 53, 69)";
+    });
     const incorrectFeedback = await answerRows
       .nth(9)
       .locator("button")
@@ -921,13 +957,18 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     });
     assert.match(await game.locator(".lower-higher-score").textContent(), /Score: 0\.7/);
     assert.match(await game.locator(".lower-higher-round").textContent(), /Round: 1 \/ 1/);
-    assert.equal(await game.locator(".lower-higher-panel").isVisible(), false);
-    assert.equal(await game.locator(".lower-higher-settings").isVisible(), false);
+    assert.equal(await game.getByRole("button", { name: "End game" }).isVisible(), true);
+    assert.equal(await game.locator(".end-game-stats").count(), 0);
+    assert.equal(await game.locator(".lower-higher-panel").isVisible(), true);
     assert.match(await game.locator(".lower-higher-details").textContent(), /C2, D2, C♯2/);
     assert.deepEqual(
       (await game.locator(".lower-higher-details ol li").allTextContents()).slice(0, 2),
       ["Note 2 is higher than note 1.", "Note 3 is lower than note 2."],
     );
+    await game.getByRole("button", { name: "End game" }).click();
+    assert.equal(await game.locator(".lower-higher-panel").isVisible(), false);
+    assert.equal(await game.locator(".lower-higher-settings").isVisible(), false);
+    assert.equal(await game.locator(".lower-higher-details").textContent(), "");
     assert.deepEqual(
       await game.locator(".end-game-stats").evaluate((list) =>
         Array.from(list.querySelectorAll("div")).map((row) => [
@@ -1073,6 +1114,7 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
       await game.getByRole("button", { name: "Next round" }).isVisible(),
       true,
     );
+    assert.equal(await game.locator(".octave-game-keyboard .octave-target-key").count(), 1);
     await game.getByRole("button", { name: "Next round" }).click();
     await gameKeyboard.getByRole("button", { name: "F♯6", exact: true }).click();
     assert.match(
@@ -1083,6 +1125,10 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
       await game.locator(".octave-game-score").textContent(),
       /Score: 3/,
     );
+    assert.equal(await game.getByRole("button", { name: "End game" }).isVisible(), true);
+    assert.equal(await game.locator(".end-game-stats").count(), 0);
+    assert.equal(await game.locator(".octave-game-panel").isVisible(), true);
+    await game.getByRole("button", { name: "End game" }).click();
     assert.equal(await game.locator(".octave-game-panel").isVisible(), false);
     assert.equal(await game.locator(".octave-game-settings").isVisible(), false);
     assert.deepEqual(
@@ -1108,6 +1154,29 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     assert.equal(await game.locator(".octave-game-guess").textContent(), "");
     await openGame(page, "Guess octave game");
     assert.equal(await game.locator(".octave-game-panel").isVisible(), false);
+    await game.locator("#octave-game-guess-limit").fill("1");
+    await game.locator("#octave-game-round-limit").fill("1");
+    await page.evaluate(() => {
+      const values = [0.999999, 0.5];
+      let index = 0;
+      Math.random = () => values[index++ % values.length];
+    });
+    await page.getByRole("button", { name: "Start new game" }).click();
+    await game
+      .locator(".octave-game-keyboard")
+      .getByRole("button", { name: "F♯5", exact: true })
+      .click();
+    assert.equal(
+      await game
+        .locator(".octave-game-keyboard")
+        .getByRole("button", { name: "F♯6", exact: true })
+        .evaluate((key) => key.classList.contains("octave-target-key")),
+      true,
+    );
+    assert.equal(await game.getByRole("button", { name: "End game" }).isVisible(), true);
+    assert.equal(await game.locator(".end-game-stats").count(), 0);
+    await game.getByRole("button", { name: "End game" }).click();
+    assert.equal(await game.locator(".end-game-stats").count(), 1);
   });
 
   test("guess octave hint removes a wrong octave and keeps the target octave", async () => {
