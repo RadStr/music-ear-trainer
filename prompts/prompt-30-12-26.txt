@@ -1,5 +1,8 @@
 30-12-26:20-27-54 [GitHub Copilot; model: gpt-6-luna] [tokens: 5215074 (input: 5171436, cache_read: 4978472, cache_write: 192799, output: 43638)] [API estimate: $0.10 USD]
 For the lower/higher game remove the setting for number of tries. Obviously only 1 guess matters, so remove the setting and if the user fails give him 0 points, if he guesses one correctly give him 1 point. Also change the default number of rounds to 5. At the end of the game show the same endgame screen as for the octave guessing game
 
-30-12-26:21-27-07 [GitHub Copilot; model: gpt-6-luna] [tokens: pending] [API estimate: pending]
+30-12-26:21-27-07 [GitHub Copilot; model: gpt-6-luna] [tokens: 1626096 (input: 1619619, cache_read: 1606200, cache_write: 13389, output: 6477)] [API estimate: $0.02 USD]
 The addEventListener for.end-game-back-button is literally the same. Create the handler only once and reuse it.
+
+30-12-26:21-32-27 [GitHub Copilot; model: gpt-6-luna] [tokens: pending] [API estimate: pending]
+Why did the prompt cost 10 cents but the total usage went from 1.97 to 2.04?
