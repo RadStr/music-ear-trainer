@@ -1,14 +1,23 @@
 import { ensureGuessFeedbackStyles } from "../guessFeedback";
 import {
   createLiveStatus,
+  createNumberControl,
   createOctaveFieldset,
   createPrimarySubmitButton,
   type NumberControlView,
   type OctaveFieldsetView,
 } from "../octaveRange";
 import { createRoundLimitControl } from "../roundLimit";
+import { localize } from "../../localization";
 
 export type ComparisonAnswer = "lower" | "same" | "higher";
+
+export interface LowerHigherAnswerRowView {
+  readonly answerButtons: readonly {
+    readonly answer: ComparisonAnswer;
+    readonly button: HTMLButtonElement;
+  }[];
+}
 
 export interface LowerHigherView {
   readonly element: HTMLElement;
@@ -17,18 +26,17 @@ export interface LowerHigherView {
   readonly startNewGameButton: HTMLButtonElement;
   readonly form: HTMLFormElement;
   readonly octaveFieldset: OctaveFieldsetView;
+  readonly noteCountInput: HTMLInputElement;
   readonly roundLimitInput: HTMLInputElement;
   readonly settingsStatus: HTMLOutputElement;
   readonly startButton: HTMLButtonElement;
   readonly gamePanel: HTMLElement;
   readonly replayButton: HTMLButtonElement;
   readonly nextRoundButton: HTMLButtonElement;
+  readonly answerRowsContainer: HTMLDivElement;
+  readonly createAnswerRows: (comparisonCount: number) => LowerHigherAnswerRowView[];
   readonly roundOutput: HTMLOutputElement;
   readonly scoreOutput: HTMLOutputElement;
-  readonly answerButtons: readonly {
-    readonly answer: ComparisonAnswer;
-    readonly button: HTMLButtonElement;
-  }[];
   readonly status: HTMLOutputElement;
   readonly details: HTMLDivElement;
 }
@@ -61,8 +69,6 @@ interface LowerHigherActionsView {
   readonly element: HTMLDivElement;
   readonly replayButton: HTMLButtonElement;
   readonly nextRoundButton: HTMLButtonElement;
-  readonly answersList: HTMLDivElement;
-  readonly answerButtons: readonly { answer: ComparisonAnswer; button: HTMLButtonElement }[];
 }
 
 function createLowerHigherActions(): LowerHigherActionsView {
@@ -80,24 +86,44 @@ function createLowerHigherActions(): LowerHigherActionsView {
   element.className = "lower-higher-actions";
   element.append(replayButton, nextRoundButton);
 
-  const answersList: HTMLDivElement = document.createElement("div");
-  answersList.className = "lower-higher-answers guess-feedback-list";
+  return { element, replayButton, nextRoundButton };
+}
+
+function createLowerHigherAnswerRows(
+  container: HTMLDivElement,
+  comparisonCount: number,
+): LowerHigherAnswerRowView[] {
+  container.replaceChildren();
+  const answerRows: LowerHigherAnswerRowView[] = [];
   const answerOptions: readonly (readonly [ComparisonAnswer, string])[] = [
     ["lower", "Lower"],
     ["same", "Same"],
     ["higher", "Higher"],
   ];
-  const answerButtons: { answer: ComparisonAnswer; button: HTMLButtonElement }[] = [];
-  for (const [answer, labelText] of answerOptions) {
-    const button: HTMLButtonElement = document.createElement("button");
-    button.type = "button";
-    button.className = "btn btn-outline-primary";
-    button.textContent = labelText;
-    button.disabled = true;
-    answersList.append(button);
-    answerButtons.push({ answer, button });
+  for (let index = 0; index < comparisonCount; index += 1) {
+    const fieldset: HTMLFieldSetElement = document.createElement("fieldset");
+    fieldset.className = "lower-higher-answers guess-feedback-list";
+    const legend: HTMLLegendElement = document.createElement("legend");
+    legend.textContent = localize(
+      `Compare note ${index + 2} to note ${index + 1}`,
+    );
+    fieldset.append(legend);
+    const answerButtons: {
+      answer: ComparisonAnswer;
+      button: HTMLButtonElement;
+    }[] = [];
+    for (const [answer, labelText] of answerOptions) {
+      const button: HTMLButtonElement = document.createElement("button");
+      button.type = "button";
+      button.className = "btn btn-outline-primary";
+      button.textContent = labelText;
+      fieldset.append(button);
+      answerButtons.push({ answer, button });
+    }
+    container.append(fieldset);
+    answerRows.push({ answerButtons });
   }
-  return { element, replayButton, nextRoundButton, answersList, answerButtons };
+  return answerRows;
 }
 
 /**
@@ -190,16 +216,44 @@ export function createLowerHigherView(): LowerHigherView {
       cursor: pointer;
       padding: 0.35rem 0.75rem;
     }
+    .lower-higher-answer-rows {
+      display: grid;
+      gap: 0.75rem;
+      margin: 1rem 0;
+    }
     .lower-higher-answers {
+      background: #f8f9fc;
+      border: 1px solid #e5e6ee;
+      border-radius: 0.75rem;
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
-      margin: 1rem 0;
+      margin: 0;
+      min-width: 0;
+      padding: 0.75rem 1rem;
     }
     .lower-higher-answers button {
       cursor: pointer;
       min-width: 8rem;
       padding: 0.5rem 1rem;
+    }
+    .lower-higher-answers button.guess-feedback--correct {
+      background-color: #198754;
+      border-color: #146c43;
+      color: #fff;
+      opacity: 1;
+    }
+    .lower-higher-answers button.guess-feedback--incorrect {
+      background-color: #dc3545;
+      border-color: #b02a37;
+      color: #fff;
+      opacity: 1;
+    }
+    .lower-higher-answers legend {
+      font-weight: 600;
+      float: none;
+      padding: 0 0.25rem;
+      width: auto;
     }
     .lower-higher-status {
       font-weight: 600;
@@ -229,7 +283,7 @@ export function createLowerHigherView(): LowerHigherView {
   heading.textContent = "Lower or higher";
   const instructions: HTMLParagraphElement = document.createElement("p");
   instructions.textContent =
-    "Listen to two notes and decide whether the first note is lower, the same as, or higher than the second.";
+    "Listen to the sequence. For each row, decide whether the next note is lower than, the same as, or higher than the previous note. Row 1 compares note 2 to note 1.";
 
   const form: HTMLFormElement = document.createElement("form");
   form.id = "lower-higher-controls";
@@ -239,6 +293,13 @@ export function createLowerHigherView(): LowerHigherView {
     "Octaves for the notes",
   );
 
+  const noteCount: NumberControlView = createNumberControl(
+    "lower-higher-note-count",
+    "Number of notes (2–20)",
+    2,
+    20,
+    2,
+  );
   const roundLimit: NumberControlView =
     createRoundLimitControl("lower-higher-round-limit", 5);
 
@@ -246,6 +307,7 @@ export function createLowerHigherView(): LowerHigherView {
   const settingsStatus: HTMLOutputElement = createLiveStatus("lower-higher-status");
   form.append(
     octaveFieldset.fieldset,
+    noteCount.label,
     roundLimit.label,
     startButton,
     settingsStatus,
@@ -258,7 +320,9 @@ export function createLowerHigherView(): LowerHigherView {
   const actions: LowerHigherActionsView = createLowerHigherActions();
 
   const answersHeading: HTMLHeadingElement = document.createElement("h2");
-  answersHeading.textContent = "Is the first note lower, the same, or higher?";
+  answersHeading.textContent = "Compare each note to the previous one";
+  const answerRowsContainer: HTMLDivElement = document.createElement("div");
+  answerRowsContainer.className = "lower-higher-answer-rows";
 
   const roundOutput: HTMLOutputElement = document.createElement("output");
   roundOutput.className = "lower-higher-round";
@@ -277,7 +341,7 @@ export function createLowerHigherView(): LowerHigherView {
   gamePanel.append(
     actions.element,
     answersHeading,
-    actions.answersList,
+    answerRowsContainer,
     roundOutput,
     scoreOutput,
     status,
@@ -292,13 +356,16 @@ export function createLowerHigherView(): LowerHigherView {
     startNewGameButton: navigation.startNewGameButton,
     form,
     octaveFieldset,
+    noteCountInput: noteCount.input,
     roundLimitInput: roundLimit.input,
     settingsStatus,
     startButton,
     gamePanel,
     replayButton: actions.replayButton,
     nextRoundButton: actions.nextRoundButton,
-    answerButtons: actions.answerButtons,
+    answerRowsContainer,
+    createAnswerRows: (comparisonCount: number): LowerHigherAnswerRowView[] =>
+      createLowerHigherAnswerRows(answerRowsContainer, comparisonCount),
     roundOutput,
     scoreOutput,
     status,

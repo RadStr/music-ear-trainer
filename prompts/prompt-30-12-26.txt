@@ -4,5 +4,16 @@ For the lower/higher game remove the setting for number of tries. Obviously only
 30-12-26:21-27-07 [GitHub Copilot; model: gpt-6-luna] [tokens: 1626096 (input: 1619619, cache_read: 1606200, cache_write: 13389, output: 6477)] [API estimate: $0.02 USD]
 The addEventListener for.end-game-back-button is literally the same. Create the handler only once and reuse it.
 
-30-12-26:21-32-27 [GitHub Copilot; model: gpt-6-luna] [tokens: pending] [API estimate: pending]
+30-12-26:21-32-27 [GitHub Copilot; model: gpt-6-luna] [tokens: 1375717 (input: 1370588, cache_read: 1363461, cache_write: 7103, output: 5129)] [API estimate: $0.02 USD]
 Why did the prompt cost 10 cents but the total usage went from 1.97 to 2.04?
+
+30-12-26:21-38-04 [GitHub Copilot; model: gpt-6-luna] [tokens: 4569065 (input: 4517036, cache_read: 4404263, cache_write: 112578, output: 52029)] [API estimate: $0.08 USD]
+Create a new game variant for the higher/lower game that will have multiple notes. That is the game will have a single additional setting that lets the user choose the number of notes. The game is then basically the same, but instead of having a single lower/same/higher row, there will be as many rows as the number of notes that played. The scoring works as division (ratio). That is if there are 10 notes, the user guesses 7 correctly, then the total score for that round is 0.7.
+
+30-12-26:22-09-58 [GitHub Copilot; model: gpt-6-luna] [tokens: 1342304 (input: 1327107, cache_read: 1293593, cache_write: 33475, output: 15197)] [API estimate: $0.02 USD]
+Make the colors of the lower/higher more red and green on correct/incorrect guess.
+
+Also explain it a bit better in the description and fix it in the code to make ti clear that you are comparing the next to the previous one. That is the first row compares the 2nd note to the 1st one, therefore if the second was higher than the first one that the correct answer is higher.
+
+30-12-26:22-16-18 [GitHub Copilot; model: gpt-6-luna] [tokens: pending] [API estimate: pending]
+Commit it please

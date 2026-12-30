@@ -103,6 +103,27 @@ export const czech = {
   "Listen to the sequence, then play the notes in order. Select a numbered note below the keyboard to remove it.":
     "Poslechněte si posloupnost a zahrajte tóny ve správném pořadí. Kliknutím na očíslovaný tón pod klaviaturou jej odeberete.",
   "Number of notes (1–20)": "Počet tónů (1–20)",
+  "Number of notes (2–20)": "Počet tónů (2–20)",
+  "Listen to the sequence. For each row, decide whether the next note is lower than, the same as, or higher than the previous note. Row 1 compares note 2 to note 1.":
+    "Poslechněte si posloupnost. U každého řádku určete, zda je následující tón nižší, stejný nebo vyšší než předchozí tón. První řádek porovnává druhý tón s prvním.",
+  "Compare each note to the previous one":
+    "Porovnejte každý tón s předchozím",
+  "Compare note {next} to note {previous}":
+    "Porovnejte tón {next} s tónem {previous}",
+  "Your turn. Compare each next note with the previous one.":
+    "Teď jste na řadě. Porovnejte každý následující tón s předchozím.",
+  "Enter a whole number from 2 to 20.": "Zadejte celé číslo od 2 do 20.",
+  "Comparisons answered: {answered} / {total}":
+    "Zodpovězená porovnání: {answered} / {total}",
+  "Round complete. Correct {correct} of {total}; score: {score}.":
+    "Kolo dokončeno. Správně {correct} z {total}; skóre: {score}.",
+  "The sequence was: {notes}.": "Posloupnost byla: {notes}.",
+  "Note {next} is lower than note {previous}.":
+    "Tón {next} je nižší než tón {previous}.",
+  "Note {next} is higher than note {previous}.":
+    "Tón {next} je vyšší než tón {previous}.",
+  "Note {next} is the same as note {previous}.":
+    "Tón {next} je stejný jako tón {previous}.",
   "Allowed failed guesses (1–10)": "Povolený počet chybných pokusů (1–10)",
   "Allowed hints per round (0–10)": "Povolený počet nápověd v kole (0–10)",
   "Random note lengths": "Náhodná délka tónů",

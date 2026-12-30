@@ -764,7 +764,7 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     assert.equal(await scaleGame.locator(".pitch-game-controls").isVisible(), true);
   });
 
-  test("lower or higher game plays two notes, evaluates answers, and resets on navigation", async () => {
+  test("lower or higher game compares a note sequence and scores the correct ratio", async () => {
     await openGame(page, "Lower or higher game");
     const game = page.locator(".lower-higher-view");
     assert.equal(await game.locator(".lower-higher-panel").isVisible(), false);
@@ -774,12 +774,30 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     );
 
     assert.equal(await game.locator("#lower-higher-failure-limit").count(), 0);
+    assert.equal(await game.locator("#lower-higher-note-count").inputValue(), "2");
+    assert.equal(await game.locator("#lower-higher-note-count").getAttribute("min"), "2");
+    assert.equal(await game.locator("#lower-higher-note-count").getAttribute("max"), "20");
     assert.equal(await game.locator("#lower-higher-round-limit").inputValue(), "5");
-    await game.locator("#lower-higher-round-limit").fill("2");
+    assert.equal(
+      await game.locator(".lower-higher-settings p").textContent(),
+      "Listen to the sequence. For each row, decide whether the next note is lower than, the same as, or higher than the previous note. Row 1 compares note 2 to note 1.",
+    );
+    await game.locator("#lower-higher-note-count").fill("11");
+    await game.locator("#lower-higher-round-limit").fill("1");
+    for (const octave of [3, 4, 5, 6]) {
+      await game.locator(`#lower-higher-octave-${octave}`).uncheck();
+    }
 
-    // Deterministic notes: first B6 (MIDI 95), second F♯4 (MIDI 66) -> first is higher.
+    // The sequence produces 10 comparisons, of which the first 7 are answered correctly.
     await page.evaluate(() => {
-      const values = [0.999999, 0.5, 0.1];
+      const pitchClasses = [0, 2, 1, 3, 5, 7, 9, 11, 10, 8, 6];
+      const values = [
+        (pitchClasses[0] + 0.25) / 12,
+        ...pitchClasses.slice(1).flatMap((pitchClass) => [
+          (pitchClass + 0.25) / 12,
+          0,
+        ]),
+      ];
       let index = 0;
       Math.random = () => values[index++ % values.length];
     });
@@ -787,61 +805,68 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     assert.equal(await game.locator(".lower-higher-panel").isVisible(), true);
     const replayButton = game.getByRole("button", { name: "Replay notes" });
     assert.equal(await replayButton.isDisabled(), false);
+    const answerRows = game.locator(".lower-higher-answer-rows fieldset");
+    assert.equal(await answerRows.count(), 10);
+    assert.equal(
+      await answerRows.first().locator("legend").textContent(),
+      "Compare note 2 to note 1",
+    );
+    await game.getByText("Your turn. Compare each next note with the previous one.", {
+      exact: true,
+    }).waitFor();
 
-    await game.getByRole("button", { name: "Higher", exact: true }).click();
-    const higherFeedback = await game
-      .getByRole("button", { name: "Higher", exact: true })
+    const answers = [
+      "Higher",
+      "Lower",
+      "Higher",
+      "Higher",
+      "Higher",
+      "Higher",
+      "Higher",
+      "Higher",
+      "Higher",
+      "Higher",
+    ];
+    for (const [index, answer] of answers.entries()) {
+      await answerRows.nth(index).getByRole("button", { name: answer }).click();
+    }
+    const correctFeedback = await answerRows
+      .first()
+      .locator("button")
+      .nth(2)
       .evaluate((button) => ({
         correct: button.classList.contains("guess-feedback--correct"),
         incorrect: button.classList.contains("guess-feedback--incorrect"),
+        background: getComputedStyle(button).backgroundColor,
       }));
-    assert.deepEqual(higherFeedback, { correct: true, incorrect: false });
-    assert.match(await game.locator(".lower-higher-panel .lower-higher-status").textContent(), /Correct/);
-    assert.match(
-      await game.locator(".lower-higher-details").textContent(),
-      /B6.*F♯4.*higher than the second/,
-    );
-    assert.match(await game.locator(".lower-higher-round").textContent(), /Round: 1 \/ 2/);
-    assert.match(await game.locator(".lower-higher-score").textContent(), /Score: 1/);
-    assert.equal(
-      await game.getByRole("button", { name: "Next round" }).isVisible(),
-      true,
-    );
-
-    await page.evaluate(() => {
-      const values = [0, 0.5, 0.1];
-      let index = 0;
-      Math.random = () => values[index++ % values.length];
+    assert.deepEqual(correctFeedback, {
+      correct: true,
+      incorrect: false,
+      background: "rgb(25, 135, 84)",
     });
-    await game.getByRole("button", { name: "Next round" }).click();
-    assert.equal(await game.locator(".lower-higher-details").textContent(), "");
-    assert.equal(
-      await game
-        .getByRole("button", { name: "Lower", exact: true })
-        .evaluate((button) => button.disabled),
-      false,
-    );
-    await game.getByRole("button", { name: "Higher", exact: true }).click();
-    assert.deepEqual(
-      await game.locator(".lower-higher-answers button").evaluateAll((buttons) =>
-        buttons.map((button) => ({
-          text: button.textContent,
-          correct: button.classList.contains("guess-feedback--correct"),
-          incorrect: button.classList.contains("guess-feedback--incorrect"),
-        })),
-      ),
-      [
-        { text: "Lower", correct: true, incorrect: false },
-        { text: "Same", correct: false, incorrect: false },
-        { text: "Higher", correct: false, incorrect: true },
-      ],
-    );
-    assert.match(
-      await game.locator(".lower-higher-details").textContent(),
-      /The first note is lower than the second/,
-    );
+    const incorrectFeedback = await answerRows
+      .nth(9)
+      .locator("button")
+      .nth(2)
+      .evaluate((button) => ({
+        correct: button.classList.contains("guess-feedback--correct"),
+        incorrect: button.classList.contains("guess-feedback--incorrect"),
+        background: getComputedStyle(button).backgroundColor,
+      }));
+    assert.deepEqual(incorrectFeedback, {
+      correct: false,
+      incorrect: true,
+      background: "rgb(220, 53, 69)",
+    });
+    assert.match(await game.locator(".lower-higher-score").textContent(), /Score: 0\.7/);
+    assert.match(await game.locator(".lower-higher-round").textContent(), /Round: 1 \/ 1/);
     assert.equal(await game.locator(".lower-higher-panel").isVisible(), false);
     assert.equal(await game.locator(".lower-higher-settings").isVisible(), false);
+    assert.match(await game.locator(".lower-higher-details").textContent(), /C2, D2, C♯2/);
+    assert.deepEqual(
+      (await game.locator(".lower-higher-details ol li").allTextContents()).slice(0, 2),
+      ["Note 2 is higher than note 1.", "Note 3 is lower than note 2."],
+    );
     assert.deepEqual(
       await game.locator(".end-game-stats").evaluate((list) =>
         Array.from(list.querySelectorAll("div")).map((row) => [
@@ -850,19 +875,20 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
         ]),
       ),
       [
-        ["Wrong guesses", "1"],
-        ["Correct guesses", "1"],
-        ["Points", "1"],
-        ["Total guesses", "2"],
-        ["Average score per round", "0.50"],
-        ["Maximum score", "1"],
-        ["Rounds", "2"],
+        ["Wrong guesses", "3"],
+        ["Correct guesses", "7"],
+        ["Points", "0.7"],
+        ["Total guesses", "10"],
+        ["Average score per round", "0.70"],
+        ["Maximum score", "0.7"],
+        ["Rounds", "1"],
       ],
     );
 
     await game.getByRole("button", { name: "Back to keyboard" }).click();
     assert.equal(await game.locator(".lower-higher-panel").isVisible(), false);
     assert.equal(await game.locator(".lower-higher-details").textContent(), "");
+    assert.equal(await game.locator(".lower-higher-answer-rows fieldset").count(), 0);
     await openGame(page, "Lower or higher game");
     assert.equal(await game.locator(".lower-higher-panel").isVisible(), false);
     assert.equal(

@@ -38,7 +38,7 @@ Identify a scale by sound or play its notes on the keyboard in order.
 
 #### Lower or higher
 
-Listen to two notes drawn from the octaves you select (or all octaves) and decide whether the first note is lower, the same as, or higher than the second. The game has no hints; use **Replay notes** to hear the pair again, and set how many failed comparisons end the game.
+Listen to a sequence of 2–20 notes drawn from the octaves you select (or all octaves). In each row, compare the next note to the previous one: the first row compares note 2 to note 1. Choose whether the next note is lower, the same, or higher. Each comparison can be answered once, and each round scores the fraction of comparisons answered correctly. The game has no hints; use **Replay notes** to hear the sequence again, and choose the sequence length and number of rounds.
 
 #### Guess octave
 

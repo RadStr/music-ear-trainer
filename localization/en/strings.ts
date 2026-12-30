@@ -101,6 +101,27 @@ export const english = {
   "Listen to the sequence, then play the notes in order. Select a numbered note below the keyboard to remove it.":
     "Listen to the sequence, then play the notes in order. Select a numbered note below the keyboard to remove it.",
   "Number of notes (1–20)": "Number of notes (1–20)",
+  "Number of notes (2–20)": "Number of notes (2–20)",
+  "Listen to the sequence. For each row, decide whether the next note is lower than, the same as, or higher than the previous note. Row 1 compares note 2 to note 1.":
+    "Listen to the sequence. For each row, decide whether the next note is lower than, the same as, or higher than the previous note. Row 1 compares note 2 to note 1.",
+  "Compare each note to the previous one":
+    "Compare each note to the previous one",
+  "Compare note {next} to note {previous}":
+    "Compare note {next} to note {previous}",
+  "Your turn. Compare each next note with the previous one.":
+    "Your turn. Compare each next note with the previous one.",
+  "Enter a whole number from 2 to 20.": "Enter a whole number from 2 to 20.",
+  "Comparisons answered: {answered} / {total}":
+    "Comparisons answered: {answered} / {total}",
+  "Round complete. Correct {correct} of {total}; score: {score}.":
+    "Round complete. Correct {correct} of {total}; score: {score}.",
+  "The sequence was: {notes}.": "The sequence was: {notes}.",
+  "Note {next} is lower than note {previous}.":
+    "Note {next} is lower than note {previous}.",
+  "Note {next} is higher than note {previous}.":
+    "Note {next} is higher than note {previous}.",
+  "Note {next} is the same as note {previous}.":
+    "Note {next} is the same as note {previous}.",
   "Allowed failed guesses (1–10)": "Allowed failed guesses (1–10)",
   "Allowed hints per round (0–10)": "Allowed hints per round (0–10)",
   "Random note lengths": "Random note lengths",

@@ -2,7 +2,7 @@
 
 | Model | API pricing | Provider |
 | --- | ---: | --- |
-| `gpt-6-luna` | $2.09 USD (+ 1 pending) | GitHub Copilot |
+| `gpt-6-luna` | $2.21 USD (+ 1 pending) | GitHub Copilot |
 | `mai-code-2-flash` | $0.07 USD | GitHub Copilot |
 | `hawk-goshawk` | unavailable | GitHub Copilot |
 | `gemini-4-hydrogen-high` | $1.09 USD | Google Antigravity |
@@ -119,4 +119,4 @@
 
 | Model | API pricing | Provider |
 | --- | ---: | --- |
-| `gpt-6-luna` | $0.12 USD (+ 1 pending) | GitHub Copilot |
+| `gpt-6-luna` | $0.24 USD (+ 1 pending) | GitHub Copilot |
