@@ -178,13 +178,25 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     await gamesButton.hover();
     await page.waitForFunction(() => {
       const button = document.querySelector(".app-games-button");
-      return button !== null &&
-        getComputedStyle(button).backgroundColor === "rgb(11, 92, 84)";
+      if (button === null) {
+        return false;
+      }
+      const style = getComputedStyle(button);
+      return style.backgroundColor === "rgb(11, 92, 84)" &&
+        style.borderColor === "rgb(6, 78, 59)" &&
+        style.boxShadow.includes("rgb(4, 61, 53)");
     });
-    assert.equal(
-      await gamesButton.evaluate((button) => getComputedStyle(button).backgroundColor),
-      "rgb(11, 92, 84)",
-    );
+    const hoverStyles = await gamesButton.evaluate((button) => {
+      const style = getComputedStyle(button);
+      return {
+        backgroundColor: style.backgroundColor,
+        borderColor: style.borderColor,
+        boxShadow: style.boxShadow,
+      };
+    });
+    assert.equal(hoverStyles.backgroundColor, "rgb(11, 92, 84)");
+    assert.equal(hoverStyles.borderColor, "rgb(6, 78, 59)");
+    assert.match(hoverStyles.boxShadow, /rgb\(4, 61, 53\)/);
     await gamesButton.focus();
     assert.equal(
       await gamesButton.evaluate((button) => getComputedStyle(button).outlineStyle),

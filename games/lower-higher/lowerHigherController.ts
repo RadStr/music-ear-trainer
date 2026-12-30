@@ -20,6 +20,11 @@ import {
 import { localize } from "../../localization";
 import { RoundLimit } from "../roundLimit";
 import { EndGameView } from "../endGameView";
+import {
+  addNextRoundButtonListener,
+  resetGameView,
+  showEndGame,
+} from "../gameLifecycle";
 
 const NOTE_DURATION_SECONDS: number = 0.7;
 const NOTE_GAP_MILLISECONDS: number = 350;
@@ -81,13 +86,12 @@ export class LowerHigherController {
       this.resetGame();
     });
     this.view.replayButton.addEventListener("click", (): void => this.playTarget());
-    this.view.nextRoundButton.addEventListener("click", (): void => {
-      if (this.roundLimit.complete) {
-        this.endGame();
-      } else {
-        this.startRound();
-      }
-    });
+    addNextRoundButtonListener(
+      this.view.nextRoundButton,
+      (): boolean => this.roundLimit.complete,
+      (): void => this.startRound(),
+      (): void => this.endGame(),
+    );
   }
 
   /**
@@ -96,7 +100,7 @@ export class LowerHigherController {
   resetGame(): void {
     this.stats.reset();
     this.gameActive = false;
-    this.endGameView?.element.remove();
+    resetGameView(this.view, this.endGameView);
     this.endGameView = undefined;
     this.stopPlayback();
     this.targetNotes = [];
@@ -109,17 +113,8 @@ export class LowerHigherController {
     this.notesPerRound = 2;
     this.roundLimit.reset(this.view.roundLimitInput);
     this.view.noteCountInput.setCustomValidity("");
-    this.view.settingsPanel.hidden = false;
-    this.view.gamePanel.hidden = true;
-    this.view.form.hidden = false;
-    this.view.startNewGameButton.hidden = true;
     this.view.settingsStatus.textContent = "";
-    this.view.replayButton.hidden = false;
-    this.view.replayButton.disabled = true;
-    this.view.nextRoundButton.hidden = true;
-    this.view.nextRoundButton.textContent = localize("Next round");
     this.view.answerRowsContainer.replaceChildren();
-    this.view.status.textContent = "";
     this.view.details.replaceChildren();
     this.view.roundOutput.textContent = localize("Round: 0 / 0");
     this.view.scoreOutput.textContent = localize("Score: 0");
@@ -428,12 +423,7 @@ export class LowerHigherController {
   }
 
   private endGame(): void {
-    const summaryView: EndGameView = new EndGameView(this.stats.summary());
-    this.resetGame();
-    this.view.settingsPanel.hidden = true;
-    this.view.gamePanel.hidden = true;
-    this.endGameView = summaryView;
-    this.view.element.append(this.endGameView.element);
+    this.endGameView = showEndGame(this.view, this.stats, (): void => this.resetGame());
   }
 
   private showPlaybackError(error: unknown): void {

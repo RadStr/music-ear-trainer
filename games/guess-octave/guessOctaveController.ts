@@ -20,6 +20,11 @@ import {
   type RoundStats,
 } from "../gameStats";
 import { localize } from "../../localization";
+import {
+  addNextRoundButtonListener,
+  resetGameView,
+  showEndGame,
+} from "../gameLifecycle";
 
 const TARGET_DURATION_SECONDS: number = 1.2;
 const PITCH_CLASS_COUNT: number = 12;
@@ -94,13 +99,12 @@ export class GuessOctaveController {
     });
     this.view.replayButton.addEventListener("click", (): void => this.playTarget());
     this.view.hintButton.addEventListener("click", (): void => this.useHint());
-    this.view.nextRoundButton.addEventListener("click", (): void => {
-      if (this.roundNumber >= this.roundsAllowed) {
-        this.endGame();
-      } else {
-        this.startRound();
-      }
-    });
+    addNextRoundButtonListener(
+      this.view.nextRoundButton,
+      (): boolean => this.roundNumber >= this.roundsAllowed,
+      (): void => this.startRound(),
+      (): void => this.endGame(),
+    );
     this.renderGameKeyboard([4, 5]);
     this.setKeyboardDisabled(true);
   }
@@ -110,10 +114,8 @@ export class GuessOctaveController {
    */
   resetGame(): void {
     this.gameActive = false;
-    this.endGameView?.element.remove();
+    resetGameView(this.view, this.endGameView);
     this.endGameView = undefined;
-    this.view.settingsPanel.hidden = false;
-    this.view.gamePanel.hidden = true;
     this.stopPlayback();
     this.targetNote = 0;
     this.targetPitchClass = 0;
@@ -123,9 +125,6 @@ export class GuessOctaveController {
     this.removedHintOctaves.clear();
     this.guessesAllowed = this.view.guessLimitInput.valueAsNumber || 3;
     this.hints.reset(this.view.hintLimitInput.valueAsNumber || 0);
-    this.view.gamePanel.hidden = true;
-    this.view.form.hidden = false;
-    this.view.startNewGameButton.hidden = true;
     this.view.settingsStatus.textContent = "";
     this.view.statsOutput.textContent = "";
     this.view.statsOutput.hidden = true;
@@ -136,12 +135,7 @@ export class GuessOctaveController {
     this.view.hintLimitInput.setCustomValidity("");
     this.view.guessLimitInput.setCustomValidity("");
     this.view.roundLimitInput.setCustomValidity("");
-    this.view.replayButton.hidden = false;
-    this.view.replayButton.disabled = true;
     this.view.hintButton.disabled = true;
-    this.view.nextRoundButton.hidden = true;
-    this.view.nextRoundButton.textContent = localize("Next round");
-    this.view.status.textContent = "";
     this.view.details.replaceChildren();
     this.view.guessList.replaceChildren();
     this.restoreHintKeys();
@@ -423,12 +417,7 @@ export class GuessOctaveController {
   }
 
   private endGame(): void {
-    const summaryView: EndGameView = new EndGameView(this.stats.summary());
-    this.resetGame();
-    this.view.settingsPanel.hidden = true;
-    this.view.gamePanel.hidden = true;
-    this.endGameView = summaryView;
-    this.view.element.append(this.endGameView.element);
+    this.endGameView = showEndGame(this.view, this.stats, (): void => this.resetGame());
   }
 
   /**

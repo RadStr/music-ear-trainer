@@ -1,0 +1,2 @@
+31-12-26:00-03-38 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+The event listener for next round button click is the same for all games. Extract it and jsut add a reference to it instead of redefining it over and over. Similarly for endGame and for reset, that being said the end game or reset may be slightly different for different gaems I did not check. But still for the reset create at least a method that dcontains most of the shared stuff and the resets of certain games call it. Similarly for end game.

@@ -1289,11 +1289,12 @@ const APP_VIEW_STYLES: string = `
       min-height: 3.25rem;
       min-width: 6.5rem;
       padding: 0.72rem 1.25rem;
-      transition: background-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
     }
-    .app-games-button:hover {
+    .btn.app-games-button:not(:disabled):hover {
       background: #0b5c54;
-      box-shadow: 0 4px 0 #064e3b;
+      border-color: #064e3b;
+      box-shadow: 0 4px 0 #043d35;
       color: #fff;
       transform: translateY(-1px);
     }
