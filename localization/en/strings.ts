@@ -113,6 +113,8 @@ export const english = {
   "Reset keys": "Reset keys",
   "Next round": "Next round",
   "Failed guesses: {count} / {limit}": "Failed guesses: {count} / {limit}",
+  "Round: {round} / {limit}": "Round: {round} / {limit}",
+  "Score: {score}": "Score: {score}",
   "Hints used: {count} / {limit}": "Hints used: {count} / {limit}",
   "Your sequence": "Your sequence",
   "Chord and notes guessing": "Chord and notes guessing",

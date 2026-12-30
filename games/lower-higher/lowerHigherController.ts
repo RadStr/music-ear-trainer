@@ -9,9 +9,14 @@ import {
   octaveFirstMidi,
 } from "../octaveRange";
 import type { ComparisonAnswer, LowerHigherView } from "./lowerHigherView";
-import { DefaultGameStats, type GameStats } from "../gameStats";
+import {
+  DefaultGameStats,
+  type GameStats,
+  type RoundStats,
+} from "../gameStats";
 import { localize } from "../../localization";
 import { RoundLimit } from "../roundLimit";
+import { EndGameView } from "../endGameView";
 
 const NOTE_DURATION_SECONDS: number = 0.7;
 const NOTE_GAP_MILLISECONDS: number = 350;
@@ -36,8 +41,9 @@ export class LowerHigherController {
   private secondNote: number = 0;
   private gameActive: boolean = false;
   private answered: boolean = false;
-  private failedGuesses: number = 0;
-  private failureLimit: number = 3;
+  private roundNumber: number = 0;
+  private roundsAllowed: number = 5;
+  private endGameView: EndGameView | undefined;
   private playbackToken: number = 0;
   private playbackTimeout: number | undefined;
   private playbackVoice: PlayingAudio | undefined;
@@ -80,18 +86,20 @@ export class LowerHigherController {
   resetGame(): void {
     this.stats.reset();
     this.gameActive = false;
+    this.endGameView?.element.remove();
+    this.endGameView = undefined;
     this.stopPlayback();
     this.firstNote = 0;
     this.secondNote = 0;
     this.answered = false;
-    this.failedGuesses = 0;
-    this.failureLimit = this.view.failureLimitInput.valueAsNumber || 3;
+    this.roundNumber = 0;
+    this.roundsAllowed = 5;
     this.roundLimit.reset(this.view.roundLimitInput);
+    this.view.settingsPanel.hidden = false;
     this.view.gamePanel.hidden = true;
     this.view.form.hidden = false;
     this.view.startNewGameButton.hidden = true;
     this.view.settingsStatus.textContent = "";
-    this.view.failureLimitInput.setCustomValidity("");
     this.view.replayButton.hidden = false;
     this.view.replayButton.disabled = true;
     this.view.nextRoundButton.hidden = true;
@@ -101,7 +109,8 @@ export class LowerHigherController {
     }
     this.view.status.textContent = "";
     this.view.details.replaceChildren();
-    this.updateAttemptsOutput();
+    this.view.roundOutput.textContent = localize("Round: 0 / 0");
+    this.view.scoreOutput.textContent = localize("Score: 0");
   }
 
   /**
@@ -115,26 +124,20 @@ export class LowerHigherController {
     }
     this.view.settingsStatus.textContent = "";
 
-    const failureLimit: number = this.view.failureLimitInput.valueAsNumber;
-    if (!Number.isInteger(failureLimit) || failureLimit < 1 || failureLimit > 10) {
-      this.view.failureLimitInput.setCustomValidity(
-        localize("Enter a whole number from 1 to 10."),
-      );
-      this.view.failureLimitInput.reportValidity();
-      return;
-    }
-    this.view.failureLimitInput.setCustomValidity("");
-
-    this.failureLimit = failureLimit;
     if (!this.roundLimit.reset(this.view.roundLimitInput)) {
       return;
     }
-    this.failedGuesses = 0;
+    this.roundsAllowed = this.view.roundLimitInput.valueAsNumber;
+    this.roundNumber = 0;
+    this.stats.reset();
     this.gameActive = true;
     this.view.form.hidden = true;
     this.view.startNewGameButton.hidden = false;
     this.view.gamePanel.hidden = false;
-    this.updateAttemptsOutput();
+    this.view.roundOutput.textContent = localize(
+      `Round: 0 / ${this.roundsAllowed}`,
+    );
+    this.view.scoreOutput.textContent = localize("Score: 0");
     this.startRound();
   }
 
@@ -148,6 +151,7 @@ export class LowerHigherController {
     if (!this.roundLimit.startRound()) {
       return;
     }
+    this.roundNumber += 1;
     this.stopPlayback();
     this.answered = false;
     const octaves: number[] = this.view.octaveFieldset.selectedOctaves();
@@ -174,6 +178,12 @@ export class LowerHigherController {
     this.secondNote = second;
     this.view.status.textContent = "";
     this.view.details.replaceChildren();
+    this.view.roundOutput.textContent = localize(
+      `Round: ${this.roundNumber} / ${this.roundsAllowed}`,
+    );
+    this.view.scoreOutput.textContent = localize(
+      `Score: ${this.stats.summary().points}`,
+    );
     this.view.replayButton.disabled = false;
     this.view.replayButton.hidden = false;
     this.view.nextRoundButton.hidden = true;
@@ -260,22 +270,23 @@ export class LowerHigherController {
         setGuessFeedback(button, true);
       }
     }
-    if (!isCorrect) {
-      this.failedGuesses += 1;
-    }
-    this.updateAttemptsOutput();
+    const round: RoundStats = {
+      wrongGuesses: isCorrect ? 0 : 1,
+      correctGuesses: isCorrect ? 1 : 0,
+      points: isCorrect ? 1 : 0,
+    };
+    this.stats.recordRound(round);
+    this.view.scoreOutput.textContent = localize(
+      `Score: ${this.stats.summary().points}`,
+    );
     this.renderAnswerDetails();
     if (isCorrect) {
       for (const effect of this.winEffects) {
         effect.trigger(localize("Correct!"));
       }
     }
-    if (this.failedGuesses >= this.failureLimit) {
-      this.gameActive = false;
-      this.view.replayButton.hidden = true;
-      this.view.status.textContent = isCorrect
-        ? "Correct! Well done."
-        : "No guesses left. Start a new game when ready.";
+    if (this.roundLimit.complete) {
+      this.endGame();
     } else {
       this.view.nextRoundButton.hidden = this.roundLimit.complete;
       this.view.status.textContent = isCorrect
@@ -311,9 +322,16 @@ export class LowerHigherController {
     this.view.details.replaceChildren(details);
   }
 
-  private updateAttemptsOutput(): void {
-    this.view.attemptsOutput.textContent =
-      `Failed guesses: ${this.failedGuesses} / ${this.failureLimit}`;
+  private endGame(): void {
+    this.gameActive = false;
+    this.answered = true;
+    this.stopPlayback();
+    this.view.replayButton.hidden = true;
+    this.view.nextRoundButton.hidden = true;
+    this.view.settingsPanel.hidden = true;
+    this.view.gamePanel.hidden = true;
+    this.endGameView = new EndGameView(this.stats.summary());
+    this.view.element.append(this.endGameView.element);
   }
 
   private showPlaybackError(error: unknown): void {

@@ -773,11 +773,13 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
       false,
     );
 
-    assert.equal(await game.locator("#lower-higher-failure-limit").isVisible(), true);
+    assert.equal(await game.locator("#lower-higher-failure-limit").count(), 0);
+    assert.equal(await game.locator("#lower-higher-round-limit").inputValue(), "5");
+    await game.locator("#lower-higher-round-limit").fill("2");
 
     // Deterministic notes: first B6 (MIDI 95), second F♯4 (MIDI 66) -> first is higher.
     await page.evaluate(() => {
-      const values = [0.999999, 0.5, 0.1, 0.2];
+      const values = [0.999999, 0.5, 0.1];
       let index = 0;
       Math.random = () => values[index++ % values.length];
     });
@@ -799,11 +801,18 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
       await game.locator(".lower-higher-details").textContent(),
       /B6.*F♯4.*higher than the second/,
     );
+    assert.match(await game.locator(".lower-higher-round").textContent(), /Round: 1 \/ 2/);
+    assert.match(await game.locator(".lower-higher-score").textContent(), /Score: 1/);
     assert.equal(
       await game.getByRole("button", { name: "Next round" }).isVisible(),
       true,
     );
 
+    await page.evaluate(() => {
+      const values = [0, 0.5, 0.1];
+      let index = 0;
+      Math.random = () => values[index++ % values.length];
+    });
     await game.getByRole("button", { name: "Next round" }).click();
     assert.equal(await game.locator(".lower-higher-details").textContent(), "");
     assert.equal(
@@ -812,15 +821,6 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
         .evaluate((button) => button.disabled),
       false,
     );
-
-    await page.evaluate(() => {
-      const values = [0, 0.5, 0.1, 0.2];
-      let index = 0;
-      Math.random = () => values[index++ % values.length];
-    });
-    await game.getByRole("button", { name: "Start a new game" }).click();
-    await game.getByRole("button", { name: "Start new game" }).click();
-    // Deterministic notes: first C2 (MIDI 36), second F♯4 (MIDI 66) -> first is lower.
     await game.getByRole("button", { name: "Higher", exact: true }).click();
     assert.deepEqual(
       await game.locator(".lower-higher-answers button").evaluateAll((buttons) =>
@@ -839,6 +839,25 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     assert.match(
       await game.locator(".lower-higher-details").textContent(),
       /The first note is lower than the second/,
+    );
+    assert.equal(await game.locator(".lower-higher-panel").isVisible(), false);
+    assert.equal(await game.locator(".lower-higher-settings").isVisible(), false);
+    assert.deepEqual(
+      await game.locator(".end-game-stats").evaluate((list) =>
+        Array.from(list.querySelectorAll("div")).map((row) => [
+          row.querySelector("dt").textContent,
+          row.querySelector("dd").textContent,
+        ]),
+      ),
+      [
+        ["Wrong guesses", "1"],
+        ["Correct guesses", "1"],
+        ["Points", "1"],
+        ["Total guesses", "2"],
+        ["Average score per round", "0.50"],
+        ["Maximum score", "1"],
+        ["Rounds", "2"],
+      ],
     );
 
     await game.getByRole("button", { name: "Back to keyboard" }).click();

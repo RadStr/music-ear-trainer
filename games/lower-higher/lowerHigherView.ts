@@ -1,7 +1,6 @@
 import { ensureGuessFeedbackStyles } from "../guessFeedback";
 import {
   createLiveStatus,
-  createNumberControl,
   createOctaveFieldset,
   createPrimarySubmitButton,
   type NumberControlView,
@@ -13,22 +12,23 @@ export type ComparisonAnswer = "lower" | "same" | "higher";
 
 export interface LowerHigherView {
   readonly element: HTMLElement;
+  readonly settingsPanel: HTMLElement;
   readonly backButton: HTMLButtonElement;
   readonly startNewGameButton: HTMLButtonElement;
   readonly form: HTMLFormElement;
   readonly octaveFieldset: OctaveFieldsetView;
-  readonly failureLimitInput: HTMLInputElement;
   readonly roundLimitInput: HTMLInputElement;
   readonly settingsStatus: HTMLOutputElement;
   readonly startButton: HTMLButtonElement;
   readonly gamePanel: HTMLElement;
   readonly replayButton: HTMLButtonElement;
   readonly nextRoundButton: HTMLButtonElement;
+  readonly roundOutput: HTMLOutputElement;
+  readonly scoreOutput: HTMLOutputElement;
   readonly answerButtons: readonly {
     readonly answer: ComparisonAnswer;
     readonly button: HTMLButtonElement;
   }[];
-  readonly attemptsOutput: HTMLOutputElement;
   readonly status: HTMLOutputElement;
   readonly details: HTMLDivElement;
 }
@@ -205,6 +205,11 @@ export function createLowerHigherView(): LowerHigherView {
       font-weight: 600;
       margin-top: 1rem;
     }
+    .lower-higher-round,
+    .lower-higher-score {
+      display: block;
+      margin-top: 0.5rem;
+    }
     .lower-higher-details {
       margin-top: 0.75rem;
     }
@@ -234,21 +239,13 @@ export function createLowerHigherView(): LowerHigherView {
     "Octaves for the notes",
   );
 
-  const failureLimit: NumberControlView = createNumberControl(
-    "lower-higher-failure-limit",
-    "Allowed failed guesses (1–10)",
-    1,
-    10,
-    3,
-  );
   const roundLimit: NumberControlView =
-    createRoundLimitControl("lower-higher-round-limit");
+    createRoundLimitControl("lower-higher-round-limit", 5);
 
   const startButton: HTMLButtonElement = createPrimarySubmitButton("Start new game");
   const settingsStatus: HTMLOutputElement = createLiveStatus("lower-higher-status");
   form.append(
     octaveFieldset.fieldset,
-    failureLimit.label,
     roundLimit.label,
     startButton,
     settingsStatus,
@@ -263,9 +260,14 @@ export function createLowerHigherView(): LowerHigherView {
   const answersHeading: HTMLHeadingElement = document.createElement("h2");
   answersHeading.textContent = "Is the first note lower, the same, or higher?";
 
-  const attemptsOutput: HTMLOutputElement = document.createElement("output");
-  attemptsOutput.textContent = "Failed guesses: 0 / 3";
-  attemptsOutput.setAttribute("aria-live", "polite");
+  const roundOutput: HTMLOutputElement = document.createElement("output");
+  roundOutput.className = "lower-higher-round";
+  roundOutput.textContent = "Round: 0 / 0";
+  roundOutput.setAttribute("aria-live", "polite");
+  const scoreOutput: HTMLOutputElement = document.createElement("output");
+  scoreOutput.className = "lower-higher-score";
+  scoreOutput.textContent = "Score: 0";
+  scoreOutput.setAttribute("aria-live", "polite");
   const status: HTMLOutputElement = createLiveStatus("lower-higher-status");
   const details: HTMLDivElement = document.createElement("div");
   details.className = "lower-higher-details";
@@ -276,7 +278,8 @@ export function createLowerHigherView(): LowerHigherView {
     actions.element,
     answersHeading,
     actions.answersList,
-    attemptsOutput,
+    roundOutput,
+    scoreOutput,
     status,
     details,
   );
@@ -284,11 +287,11 @@ export function createLowerHigherView(): LowerHigherView {
 
   return {
     element,
+    settingsPanel,
     backButton: navigation.backButton,
     startNewGameButton: navigation.startNewGameButton,
     form,
     octaveFieldset,
-    failureLimitInput: failureLimit.input,
     roundLimitInput: roundLimit.input,
     settingsStatus,
     startButton,
@@ -296,7 +299,8 @@ export function createLowerHigherView(): LowerHigherView {
     replayButton: actions.replayButton,
     nextRoundButton: actions.nextRoundButton,
     answerButtons: actions.answerButtons,
-    attemptsOutput,
+    roundOutput,
+    scoreOutput,
     status,
     details,
   };

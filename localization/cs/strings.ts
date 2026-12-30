@@ -115,6 +115,8 @@ export const czech = {
   "Reset keys": "Vymazat tóny",
   "Next round": "Další kolo",
   "Failed guesses: {count} / {limit}": "Chybné pokusy: {count} / {limit}",
+  "Round: {round} / {limit}": "Kolo: {round} / {limit}",
+  "Score: {score}": "Skóre: {score}",
   "Hints used: {count} / {limit}": "Použité nápovědy: {count} / {limit}",
   "Your sequence": "Vaše posloupnost",
   "Chord and notes guessing": "Hádání akordů a tónů",
