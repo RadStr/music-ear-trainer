@@ -1,8 +1,24 @@
-31-12-26:00-03-38 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+31-12-26:00-03-38 [GitHub Copilot; model: gpt-6-luna] [tokens: 1080364 (input: 1066410, cache_read: 1025937, cache_write: 40434, output: 13954)] [API estimate: $0.02 USD]
 The event listener for next round button click is the same for all games. Extract it and jsut add a reference to it instead of redefining it over and over. Similarly for endGame and for reset, that being said the end game or reset may be slightly different for different gaems I did not check. But still for the reset create at least a method that dcontains most of the shared stuff and the resets of certain games call it. Similarly for end game.
 
-31-12-26:00-10-17 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+31-12-26:00-08-53 [GitHub Copilot; model: gpt-6-luna] [tokens: 706516 (input: 702610, cache_read: 697225, cache_write: 5364, output: 3906)] [API estimate: $0.01 USD]
+Follow-up to 31-12-26:00-03-38 (shared game lifecycle implementation): Commit it
+
+31-12-26:00-10-17 [GitHub Copilot; model: gpt-6-luna] [tokens: 1437043 (input: 1425203, cache_read: 1396715, cache_write: 28452, output: 11840)] [API estimate: $0.02 USD]
 The next button and end game is fine, but the reset game view could share many more things, for example the hint stuff and so on
 
-31-12-26:00-26-42 [GitHub Copilot; model: unavailable] [tokens: unavailable] [API estimate: unavailable]
+31-12-26:00-15-12 [GitHub Copilot; model: gpt-6-luna] [tokens: 659074 (input: 658247, cache_read: 656656, cache_write: 1576, output: 827)] [API estimate: $0.01 USD]
+Follow-up to 31-12-26:00-10-17 (sharing game reset and hint logic): Commit it
+
+31-12-26:00-26-42 [GitHub Copilot; model: gpt-6-luna] [tokens: 7556382 (input: 7515510, cache_read: 7435460, cache_write: 79924, output: 40872)] [API estimate: $0.10 USD]
 Improve the styling of the increment/decrement buttons for text fields with numbers. They are too small and do not look good. Try to make them slightly bigger and with better style that more fits witth the rest of the page.
+
+31-12-26:00-41-37 [GitHub Copilot; model: gpt-6-luna] [tokens: 1067347 (input: 1066701, cache_read: 1064900, cache_write: 1786, output: 646)] [API estimate: $0.01 USD]
+Follow-up to 31-12-26:00-26-42 (numeric input steppers): Commit it
+
+31-12-26:00-42-26 [GitHub Copilot; model: gpt-6-luna] [tokens: 3327155 (input: 3274497, cache_read: 3167652, cache_write: 106743, output: 52658)] [API estimate: $0.07 USD]
+1) Put the hints used and guess count at the right top right, above the keyboard.
+2) Why are you not updating tokens used and api prices?
+
+31-12-26:12-02-28 [GitHub Copilot; model: gpt-6-luna] [tokens: pending] [API estimate: pending]
+Commit it.

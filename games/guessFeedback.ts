@@ -54,6 +54,17 @@ export function ensureGuessFeedbackStyles(): void {
   const styles: HTMLStyleElement = document.createElement("style");
   styles.id = "guess-feedback-styles";
   styles.textContent = `
+    .game-counters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1rem;
+      justify-content: flex-end;
+      margin-bottom: 0.5rem;
+      text-align: right;
+    }
+    .game-counters > output {
+      white-space: nowrap;
+    }
     .guess-feedback-list button.guess-feedback--correct {
       background: #e6f4ea;
       border-color: #188038;

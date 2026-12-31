@@ -337,6 +337,67 @@ describe("learning-by-ear browser app", { timeout: 60_000 }, () => {
     );
   });
 
+  test("game hint and guess counters are right-aligned above the keyboard", async () => {
+    const gameLayouts = [
+      {
+        name: "Guess octave game",
+        panel: ".octave-game-panel",
+        keyboardClass: "octave-game-keyboard",
+        guessLabel: "Guesses used",
+      },
+      {
+        name: "Note sequence game",
+        panel: ".note-sequence-game-panel",
+        keyboardClass: null,
+        guessLabel: "Failed guesses",
+      },
+      {
+        name: "Chord and notes game",
+        panel: ".pitch-game-view--chords .pitch-game-panel",
+        keyboardClass: "pitch-game-keyboard",
+        guessLabel: "Failed guesses",
+      },
+      {
+        name: "Scale guessing game",
+        panel: ".pitch-game-view--scales .pitch-game-panel",
+        keyboardClass: "pitch-game-keyboard",
+        guessLabel: "Failed guesses",
+      },
+    ];
+
+    for (const gameLayout of gameLayouts) {
+      await openGame(page, gameLayout.name);
+      const panel = page.locator(gameLayout.panel);
+      const counters = panel.locator(".game-counters");
+      assert.equal(await counters.count(), 1);
+
+      const outputs = await counters.locator(":scope > output").allTextContents();
+      assert.equal(outputs.length, 2);
+      assert.match(outputs[0], new RegExp(`^${gameLayout.guessLabel}: 0 / \\d+$`));
+      assert.match(outputs[1], /^Hints used: 0 \/ \d+$/);
+      const alignment = await counters.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { justifyContent: style.justifyContent, textAlign: style.textAlign };
+      });
+      assert.ok(
+        ["flex-end", "flow-end", "end"].includes(alignment.justifyContent),
+      );
+      assert.equal(alignment.textAlign, "right");
+      assert.equal(
+        await counters.evaluate((element) => element.nextElementSibling?.tagName),
+        "DIV",
+      );
+      if (gameLayout.keyboardClass) {
+        assert.equal(
+          await counters.evaluate((element) => element.nextElementSibling?.className),
+          gameLayout.keyboardClass,
+        );
+      }
+
+      await returnHome(page);
+    }
+  });
+
   test("keyboard settings dialog reverts unsaved changes on Close and closes on backdrop click", async () => {
     const keyboardSettingsButton = page.getByRole("button", { name: "Keyboard settings" });
     const keyboardSettingsDialog = page.getByRole("dialog", { name: "Keyboard settings" });

@@ -293,6 +293,9 @@ export function createNoteSequenceView(): NoteSequenceView {
   const hintsOutput: HTMLOutputElement = document.createElement("output");
   hintsOutput.textContent = "Hints used: 0 / 3";
   hintsOutput.setAttribute("aria-live", "polite");
+  const counters: HTMLDivElement = document.createElement("div");
+  counters.className = "game-counters";
+  counters.append(attemptsOutput, hintsOutput);
   const guessHeading: HTMLHeadingElement = document.createElement("h2");
   guessHeading.textContent = "Your sequence";
   const guessList: HTMLOListElement = document.createElement("ol");
@@ -307,9 +310,8 @@ export function createNoteSequenceView(): NoteSequenceView {
   );
   gamePanel.append(
     actions.element,
+    counters,
     keyboardContainer,
-    attemptsOutput,
-    hintsOutput,
     guessHeading,
     guessList,
     status,

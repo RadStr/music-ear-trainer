@@ -421,6 +421,9 @@ export function createPitchIdentificationView(
   const hintsOutput: HTMLOutputElement = document.createElement("output");
   hintsOutput.textContent = "Hints used: 0 / 3";
   hintsOutput.setAttribute("aria-live", "polite");
+  const counters: HTMLDivElement = document.createElement("div");
+  counters.className = "game-counters";
+  counters.append(attemptsOutput, hintsOutput);
   const guessHeading: HTMLHeadingElement = document.createElement("h2");
   guessHeading.textContent = kind === "chords" ? "Your notes" : "Your answer";
   const guessList: HTMLOListElement = document.createElement("ol");
@@ -471,10 +474,9 @@ export function createPitchIdentificationView(
   );
   gamePanel.append(
     actions.element,
+    counters,
     keyboardContainer,
     answerOptions,
-    attemptsOutput,
-    hintsOutput,
     guessHeading,
     guessList,
     status,

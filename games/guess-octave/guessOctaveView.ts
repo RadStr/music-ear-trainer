@@ -287,6 +287,9 @@ export function createGuessOctaveView(): GuessOctaveView {
   const hintsOutput: HTMLOutputElement = document.createElement("output");
   hintsOutput.textContent = "Hints used: 0 / 3";
   hintsOutput.setAttribute("aria-live", "polite");
+  const counters: HTMLDivElement = document.createElement("div");
+  counters.className = "game-counters";
+  counters.append(attemptsOutput, hintsOutput);
   const roundOutput: HTMLOutputElement = document.createElement("output");
   roundOutput.className = "octave-game-round";
   roundOutput.textContent = "Round: 0 / 0";
@@ -311,9 +314,8 @@ export function createGuessOctaveView(): GuessOctaveView {
   settingsPanel.append(navigation.element, heading, instructions, form);
   gamePanel.append(
     actions.element,
+    counters,
     keyboardContainer,
-    attemptsOutput,
-    hintsOutput,
     roundOutput,
     scoreOutput,
     guessHeading,
